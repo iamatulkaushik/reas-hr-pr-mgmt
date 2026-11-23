@@ -51,8 +51,8 @@ Friend NotInheritable Class PayslipListForm
 
         Dim bar As FlowLayoutPanel = CreateButtonBar()
         _exit.Text = "Exit"
-        _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
+        AddHandler _exit.Click, Sub(sender As Object, e As EventArgs) Close()
         _load.Text = "Load"
         _load.AutoSize = True
         bar.Controls.Add(_exit)

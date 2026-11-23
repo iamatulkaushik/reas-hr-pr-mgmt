@@ -75,8 +75,8 @@ Public NotInheritable Class ReportScreen
         _show.AutoSize = True
         _close.Text = "Close"
         _close.AutoSize = True
-        _close.DialogResult = DialogResult.Cancel
         CancelButton = _close
+        AddHandler _close.Click, Sub(sender As Object, e As EventArgs) Close()
         bar.Controls.Add(_show)
         bar.Controls.Add(_close)
         AddHandler _show.Click, Sub(sender As Object, e As EventArgs) DoShow()
