@@ -18,6 +18,7 @@ Public NotInheritable Class PayrollShellModule
     Private Const TdsSort As Integer = 460
     Private Const LockSort As Integer = 485
     Private Const BonusSort As Integer = 486
+    Private Const PackSort As Integer = 405
 
     Private ReadOnly _items As IReadOnlyList(Of ShellItem)
 
@@ -31,6 +32,8 @@ Public NotInheritable Class PayrollShellModule
                           Function() CType(New PayrollExportForm(services, PayrollFileKind.Esic, CanExport(permissions, ModuleKey.Statutory)), Form)),
             New ShellItem(New MenuEntry("payroll.export.bank", PayrollGroup, "Bank file", ModuleKey.Payroll, PlanFeature.BankFiles, BankSort),
                           Function() CType(New PayrollExportForm(services, PayrollFileKind.BankFile, CanExport(permissions, ModuleKey.Payroll)), Form)),
+            New ShellItem(New MenuEntry("payroll.pack", PayrollGroup, "Monthly Pack", ModuleKey.Statutory, PlanFeature.EpfEsi, PackSort),
+                          Function() CType(New MonthlyPackForm(services, CanChange(permissions)), Form)),
             New ShellItem(New MenuEntry("payroll.tds", PayrollGroup, "Income tax declaration", ModuleKey.Payroll, PlanFeature.Tds, TdsSort),
                           Function() CType(New TdsDeclarationForm(services), Form)),
             New ShellItem(New MenuEntry("payroll.loans", PayrollGroup, "Loans", ModuleKey.Payroll, PlanFeature.Loans, LoanSort),
@@ -54,6 +57,11 @@ Public NotInheritable Class PayrollShellModule
     ''' <summary>Only enables or disables the button. The service checks Export again.</summary>
     Private Shared Function CanExport(permissions As IPermissionService, moduleKey As ModuleKey) As Boolean
         Return permissions.IsAllowed(moduleKey, PermissionAction.Export)
+    End Function
+
+    ''' <summary>Only enables or disables the buttons. The service checks Create or Edit again.</summary>
+    Private Shared Function CanChange(permissions As IPermissionService) As Boolean
+        Return permissions.IsAllowed(ModuleKey.Statutory, PermissionAction.Create) OrElse permissions.IsAllowed(ModuleKey.Statutory, PermissionAction.Edit)
     End Function
 
     Public ReadOnly Property Items As IReadOnlyList(Of ShellItem) Implements IShellModule.Items

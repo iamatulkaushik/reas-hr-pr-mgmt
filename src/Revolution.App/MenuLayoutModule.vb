@@ -43,6 +43,7 @@ Public NotInheritable Class MenuLayoutModule
     Private Const HolidayScreen As String = "attendance.roster.holidays"
     Private Const WeeklyOffScreen As String = "attendance.roster.weeklyoff"
     Private Const ShiftAssignScreen As String = "attendance.roster.assign"
+    Private Const PackScreen As String = "payroll.pack"
     Private Const EcrScreen As String = "payroll.export.ecr"
     Private Const EsicScreen As String = "payroll.export.esic"
     Private Const BankScreen As String = "payroll.export.bank"
@@ -157,6 +158,7 @@ Public NotInheritable Class MenuLayoutModule
     ''' The register and return forms are listed as planned; Haryana forms come first.
     ''' </summary>
     Private Sub AddCompliance()
+        AddScreen("compliance.monthly.pack", MonthlyGroup, "Monthly Pack", ModuleKey.Statutory, PlanFeature.EpfEsi, 590, PackScreen)
         AddScreen("compliance.monthly.epfo", MonthlyGroup, "EPFO (ECR file)", ModuleKey.Statutory, PlanFeature.EpfEsi, 600, EcrScreen)
         AddScreen("compliance.monthly.esic", MonthlyGroup, "ESIC (upload sheet)", ModuleKey.Statutory, PlanFeature.EpfEsi, 610, EsicScreen)
         AddPlanned("compliance.halfyearly.form20cl", HalfYearlyGroup, "Form 20 CL", ModuleKey.Statutory, Nothing, 620)
