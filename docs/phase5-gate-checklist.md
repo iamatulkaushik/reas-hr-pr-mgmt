@@ -54,7 +54,7 @@ PLAN lists payslip reports in Phase 5. ADR 0005 moved reports to ReportStudio, w
 - [ ] Owner decides: close Phase 5 on `PayslipService` output and the on-screen payslip, with report layouts in Phase 9; or hold Phase 5 for the layouts.
 
 ## H. CI
-- [ ] CI is green on `main` on windows-latest. CI does not start SQL Server, so section C is manual until Sigma adds a SQL Server service.
+- [ ] CI is green on `main` on windows-latest. The `database` CI job starts SQL Server 2022 (since 2026-11-10); section C items can become database tests there.
 
 ## Not part of this gate (blocked on a TAN)
 Form 130 Part A import test, FVU validation of a Form 138 file. Both wait for the company TAN.
