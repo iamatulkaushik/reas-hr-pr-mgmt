@@ -1,7 +1,8 @@
 /* 0352_pay_pack_tds.sql
    ADR 0027, Monthly Pack. Brave lane 0300-0399. Idempotent (CREATE OR ALTER). Never edit after merge. Needs 0323 and 0351.
    pay.usp_Pack_Figures: same four result sets as 0351; result set 3 gains TdsAmount (sum of the run lines' TdsAmount) and TdsCount (lines with tax deducted),
-   both zero until the run is approved, locked or paid. */
+   both zero until the run is approved, locked or paid.
+   The run is now the regular run only (RunNo 1). Arrears and bonus runs (RunNo 2 and up) were able to replace it, which would have shown their totals as the month's EPF, ESI and TDS. */
 SET XACT_ABORT ON;
 GO
 CREATE OR ALTER PROCEDURE pay.usp_Pack_Figures @PeriodStart DATE
@@ -14,7 +15,7 @@ BEGIN
     DECLARE @RunID INT, @Status TINYINT, @From DATE, @To DATE;
     SELECT TOP (1) @RunID = r.RunID, @Status = r.StatusID, @From = r.PeriodFrom, @To = r.PeriodTo
     FROM pay.PayrollRun r
-    WHERE r.CompanyID = @CompanyID AND r.PeriodTo >= @PeriodStart AND r.PeriodTo <= EOMONTH(@PeriodStart)
+    WHERE r.CompanyID = @CompanyID AND r.RunNo = 1 AND r.PeriodTo >= @PeriodStart AND r.PeriodTo <= EOMONTH(@PeriodStart)
     ORDER BY CASE WHEN r.StatusID >= 4 THEN 0 ELSE 1 END, r.RunNo DESC;
     DECLARE @Approved BIT = CASE WHEN @RunID IS NOT NULL AND @Status >= 4 THEN 1 ELSE 0 END;
 

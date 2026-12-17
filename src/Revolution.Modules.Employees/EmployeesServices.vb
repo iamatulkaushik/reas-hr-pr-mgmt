@@ -1,3 +1,4 @@
+Imports Revolution.Core
 ''' <summary>The services of the Employees module, built once by EmployeesModule.Compose and handed to its forms.</summary>
 Public NotInheritable Class EmployeesServices
     Public Sub New(factories As FactoryService, departments As DepartmentService, designations As DesignationService,
@@ -36,4 +37,9 @@ Public NotInheritable Class EmployeesServices
     Public ReadOnly Property Family As EmployeeFamilyService
     Public ReadOnly Property Export As EmployeeExportService
     Public ReadOnly Property Statutory As EmployeeStatutoryService
+
+    ''' <summary>The row handler for the Multiple Employee and Bulk Import Employee list (ADR 0025).</summary>
+    Public Function CreateBulkHandler() As IBulkRowHandler
+        Return New EmployeeBulkHandler(New EmployeeBulkGateway(Me), Function() Date.Today)
+    End Function
 End Class
