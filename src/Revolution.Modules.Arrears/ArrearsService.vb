@@ -3,7 +3,7 @@ Imports Revolution.Core
 Imports Revolution.Modules.Payroll
 
 ''' <summary>
-''' Arrears use cases: add a claim from the calculator's answer, list, open, cancel, and the report. Needs the BasicPayroll plan feature and Payroll permissions:
+''' Arrears use cases: add a claim from the calculator's answer, list, open, cancel, and the report. Needs the Arrears plan feature and Payroll permissions:
 ''' View to list, open and report, Create to add a claim, Edit to cancel one. A claim is never deleted. Audit text holds no amounts.
 ''' Contributions are worked at the rates of each wage month (Owner, 2026-11-01): the caller passes each month's rate rows in its ArrearsMonthInput.
 ''' </summary>

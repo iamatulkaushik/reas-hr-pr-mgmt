@@ -115,7 +115,7 @@ Public Class MonthlyPackTests
 
     Private Shared Function Approved(Optional epfEmployee As Decimal = 1000D) As PackFigures
         Return New PackFigures("Acme", 41, PayrollRunStatus.Approved, New Date(2026, 10, 31), epfEmployee, 833D, 167D, 50D, 100D, 20, 200D, 500D, 18,
-                               New List(Of PackStateAmount) From {New PackStateAmount(6, "Haryana", 2400D, 12)})
+                               New List(Of PackStateAmount) From {New PackStateAmount(6, "Haryana", 2400D, 12)}, 7500D, 4)
     End Function
 
     Private Shared Function Unapproved(status As PayrollRunStatus?) As PackFigures
@@ -174,10 +174,19 @@ Public Class MonthlyPackTests
     End Sub
 
     <Fact>
-    Public Sub Tds_IsNotReady_BecausePayrollDoesNotCalculateItYet()
+    Public Sub Tds_IsReady_WithTheMonthsTaxDeducted()
+        Dim tds = LineOf(ComplianceKind.Tds)
+        Assert.Equal(PackStatus.Ready, tds.Status)
+        Assert.Equal(7500D, tds.AmountPayable.Value)
+        Assert.Equal(4, tds.EmployeeCount)
+    End Sub
+
+    <Fact>
+    Public Sub Tds_IsNotReady_WhenThePayrollIsNotApproved()
+        _repo.Figures = Unapproved(PayrollRunStatus.Draft)
         Dim tds = LineOf(ComplianceKind.Tds)
         Assert.Equal(PackStatus.NotReady, tds.Status)
-        Assert.Contains("not calculated", tds.Message, StringComparison.Ordinal)
+        Assert.False(_service.Generate(October, tds, Folder).Succeeded)
     End Sub
 
     <Fact>
@@ -267,7 +276,6 @@ Public Class MonthlyPackTests
         Assert.False(_service.Generate(October, epf, Folder).Succeeded)
         _perms.Allowed.Add(PermissionAction.Export)
         Assert.False(_service.Generate(October, epf, "  ").Succeeded)
-        Assert.False(_service.Generate(October, LineOf(ComplianceKind.Tds), Folder).Succeeded)
         Assert.Empty(_writer.Saved)
     End Sub
 

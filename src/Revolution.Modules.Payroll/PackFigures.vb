@@ -5,7 +5,8 @@
 Public NotInheritable Class PackFigures
     Public Sub New(companyName As String, runId As Integer?, runStatus As PayrollRunStatus?, periodTo As Date?,
                    epfEmployee As Decimal, epfEmployerEpf As Decimal, epfEmployerEps As Decimal, edli As Decimal, epfAdmin As Decimal, epfCount As Integer,
-                   esiEmployee As Decimal, esiEmployer As Decimal, esiCount As Integer, professionalTax As IReadOnlyList(Of PackStateAmount))
+                   esiEmployee As Decimal, esiEmployer As Decimal, esiCount As Integer, professionalTax As IReadOnlyList(Of PackStateAmount),
+                   Optional tdsAmount As Decimal = 0D, Optional tdsCount As Integer = 0)
         Me.CompanyName = If(companyName, String.Empty)
         Me.RunId = runId
         Me.RunStatus = runStatus
@@ -20,6 +21,8 @@ Public NotInheritable Class PackFigures
         Me.EsiEmployer = esiEmployer
         Me.EsiCount = esiCount
         Me.ProfessionalTax = If(professionalTax, New List(Of PackStateAmount)())
+        Me.TdsAmount = tdsAmount
+        Me.TdsCount = tdsCount
     End Sub
 
     Public ReadOnly Property CompanyName As String
@@ -36,6 +39,10 @@ Public NotInheritable Class PackFigures
     Public ReadOnly Property EsiEmployer As Decimal
     Public ReadOnly Property EsiCount As Integer
     Public ReadOnly Property ProfessionalTax As IReadOnlyList(Of PackStateAmount)
+
+    ''' <summary>Income tax deducted from salary in the run (sum of the lines' TdsAmount) and the employees it was deducted from.</summary>
+    Public ReadOnly Property TdsAmount As Decimal
+    Public ReadOnly Property TdsCount As Integer
 
     ''' <summary>True when the month has a run that is approved, locked or paid, so its figures may be used.</summary>
     Public ReadOnly Property HasApprovedRun As Boolean

@@ -3,7 +3,7 @@ Imports Revolution.Core
 Imports Revolution.Modules.Payroll
 
 ''' <summary>
-''' The arrear ECR for one wage month, from the open arrears claims. Needs Export on Statutory and the BasicPayroll plan feature. The UAN is released by the Employees export
+''' The arrear ECR for one wage month, from the open arrears claims. Needs Export on Statutory and the Arrears plan feature. The UAN is released by the Employees export
 ''' (ADR 0019) only for the employees in the file. An employee with no valid UAN is left out and named in Problems by code. A month with an overpayment cannot go
 ''' in the file, because EPFO takes arrear amounts as positive: the build is refused and the codes are named. The audit text holds no id and no amount.
 ''' </summary>

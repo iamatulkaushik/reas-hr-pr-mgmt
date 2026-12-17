@@ -3,7 +3,7 @@ Imports Revolution.Core
 Imports Revolution.Modules.Payroll
 
 ''' <summary>
-''' Pays the open arrears claims in an off-cycle run (RunNo 2 and up) for a pay month (Owner, 2026-11-03: head by head, no tax in this run). Needs the BasicPayroll plan feature and Payroll Create.
+''' Pays the open arrears claims in an off-cycle run (RunNo 2 and up) for a pay month (Owner, 2026-11-03: head by head, no tax in this run). Needs the Arrears plan feature and Payroll Create.
 ''' The run is made empty, the claims are marked Paid by it (all or none, so two people cannot pay one claim twice), and the lines are saved; if the lines cannot be saved the claims are
 ''' put back to Open. The run then goes through the normal approve, lock and pay steps, and cannot be processed like a regular run. The attendance month of the period must be closed,
 ''' as for any run. A claim that cannot be paid is left Open and named in Problems by employee code. An overpaid claim stays Open, is named in Recoveries, and is taken by the next regular run as

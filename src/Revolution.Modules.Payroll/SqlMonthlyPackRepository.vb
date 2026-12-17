@@ -49,6 +49,8 @@ Public NotInheritable Class SqlMonthlyPackRepository
                         Dim esiEmployee = reader.GetDecimal(reader.GetOrdinal("EsiEmployee"))
                         Dim esiEmployer = reader.GetDecimal(reader.GetOrdinal("EsiEmployer"))
                         Dim esiCount = reader.GetInt32(reader.GetOrdinal("EsiCount"))
+                        Dim tdsAmount = reader.GetDecimal(reader.GetOrdinal("TdsAmount"))
+                        Dim tdsCount = reader.GetInt32(reader.GetOrdinal("TdsCount"))
                         Dim states As New List(Of PackStateAmount)()
                         reader.NextResult()
                         While reader.Read()
@@ -56,7 +58,7 @@ Public NotInheritable Class SqlMonthlyPackRepository
                                                            reader.GetDecimal(reader.GetOrdinal("Amount")), reader.GetInt32(reader.GetOrdinal("EmployeeCount"))))
                         End While
                         Return New PackFigures(company, runId, status, periodTo, epfEmployee, epfEmployerEpf, epfEmployerEps, edli, epfAdmin, epfCount,
-                                               esiEmployee, esiEmployer, esiCount, states)
+                                               esiEmployee, esiEmployer, esiCount, states, tdsAmount, tdsCount)
                     End Using
                 End Using
             End Using

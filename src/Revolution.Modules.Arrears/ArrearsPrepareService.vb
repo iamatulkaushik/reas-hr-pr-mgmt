@@ -4,7 +4,7 @@ Imports Revolution.Modules.Payroll
 
 ''' <summary>
 ''' Works out an arrears claim for an employee over wage months, to look at before it is saved. For each month: the approved or locked regular run that paid it,
-''' the employee's stored line in it, and the same month worked again with the salary in force now. Needs the BasicPayroll plan feature and Payroll Create.
+''' the employee's stored line in it, and the same month worked again with the salary in force now. Needs the Arrears plan feature and Payroll Create.
 ''' Rates are those of each wage month (Owner, 2026-11-01). Nothing is stored here: save with ArrearsService.Create.
 ''' </summary>
 Public NotInheritable Class ArrearsPrepareService

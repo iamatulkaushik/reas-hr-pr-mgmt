@@ -5,7 +5,7 @@ Imports Revolution.Core
 ''' The Monthly Pack (ADR 0027): one line per statutory item for the open company and a month, with status, amount, employees and due date; files for the ready lines;
 ''' and the Associate's record of what was filed and paid. Figures come only from the month's approved, locked or paid payroll.
 ''' Lines: EPF and ESIC (plan feature EpfEsi), professional tax per state with an amount (ProfessionalTax), TDS (Tds), and labour welfare for a state whose rule falls due in the month.
-''' TDS and labour welfare are always Not ready for now, with the reason: payroll does not calculate tax deducted yet, and the Haryana labour welfare wage definition and due date are open (CA pack part G).
+''' TDS is the month's tax deducted from salary (run lines' TdsAmount), ready like EPF once the payroll is approved. Labour welfare is always Not ready for now: the Haryana wage definition and due date are open (CA pack part G).
 ''' Needs View on Statutory to read, Export to make files and Edit to mark Filed or Paid. Audit text never holds an amount or an id.
 ''' </summary>
 Public NotInheritable Class MonthlyPackService
@@ -15,7 +15,6 @@ Public NotInheritable Class MonthlyPackService
     Private Const MaxReferenceLength As Integer = 40
     Private Const NoPayroll As String = "There is no payroll for this month yet."
     Private Const NotApproved As String = "Payroll for this month is not approved yet."
-    Private Const TdsNotInPayroll As String = "Tax deducted from salary is not calculated in payroll yet."
     Private Const LwfOpen As String = "Labour welfare is not calculated yet: its wage definition and due date are still open."
     Private Const DateNotVerified As String = "Date not verified"
     Private Const DateNotSet As String = "Date not set"
@@ -160,7 +159,7 @@ Public NotInheritable Class MonthlyPackService
             Next
         End If
         If _entitlements.IsEnabled(PlanFeature.Tds) Then
-            lines.Add(Line(periodStart, ComplianceKind.Tds, "Tax deducted from salary (TDS)", Nothing, String.Empty, Nothing, 0, TdsNotInPayroll, filings, Nothing))
+            lines.Add(Line(periodStart, ComplianceKind.Tds, "Tax deducted from salary (TDS)", Nothing, String.Empty, figures.TdsAmount, figures.TdsCount, reason, filings, Nothing))
         End If
         For Each state In _repository.LwfStates(periodStart)
             lines.Add(Line(periodStart, ComplianceKind.LabourWelfare, $"Labour welfare - {state.StateName}", state.StateId, state.StateName, Nothing, 0, LwfOpen, filings, Nothing))
