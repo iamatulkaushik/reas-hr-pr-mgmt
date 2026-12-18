@@ -10,4 +10,4 @@
   4. `MenuLayoutModule.vb`: screen keys `assets.list`, `assets.types`, `assets.recoveries`; `AddScreen` lines in ProcessGroup with `ModuleKey.Assets`, `PlanFeature.AssetsAndExpenses`, titles "Assets", "Asset types", "Asset recoveries", sort 620, 630, 640 (free; change if you prefer). The planned report line `reports.detailed.assets` (770) stays.
   5. Review and restyle the plain forms.
 - Workaround until done: none, the screens cannot be opened.
-- Sigma's decision (accepted / changed / rejected) and date:
+- Sigma's decision (accepted / changed / rejected) and date: accepted 2026-12-18. Sort 620, 630, 640 are free in the Process group (sort numbers are per group). Process group is right for now. Associates do not see these items (migration 0034 removes their rows for Assets and Expenses; the Operator keeps Expenses View and Create only, so the Operator sees Expense claims but not Assets). Sigma wires solution, App project, Program.vb and MenuLayoutModule in one patch after the UI projects are on main.

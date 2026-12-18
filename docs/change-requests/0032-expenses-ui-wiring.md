@@ -10,4 +10,4 @@
   4. `MenuLayoutModule.vb`: screen keys `expenses.claims` and `expenses.categories`; `AddScreen("expenses.claims", ProcessGroup, "Expense claims", ModuleKey.Expenses, PlanFeature.AssetsAndExpenses, 600, ExpenseClaimsScreen)` and `AddScreen("expenses.categories", ProcessGroup, "Expense categories", ModuleKey.Expenses, PlanFeature.AssetsAndExpenses, 610, ExpenseCategoriesScreen)`. Sort numbers 600 and 610 are free; change them if you prefer.
   5. Review and restyle the plain forms.
 - Workaround until done: none, the screens cannot be opened.
-- Sigma's decision (accepted / changed / rejected) and date:
+- Sigma's decision (accepted / changed / rejected) and date: accepted 2026-12-18. Sort 600 and 610 are free in the Process group (sort numbers are per group; 600 and 610 also exist in Compliance|Monthly, no clash). Process group is right for now. Associates do not see these items (migration 0034 removes their rows for Assets and Expenses; the Operator keeps Expenses View and Create only, so the Operator sees Expense claims but not Assets). Sigma wires solution, App project, Program.vb and MenuLayoutModule in one patch after the UI projects are on main.

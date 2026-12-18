@@ -7,6 +7,8 @@ Public NotInheritable Class AssociateAdminService
 
     Private Const MaxCompanyNameLength As Integer = 200
     Private Const MinUserNameLength As Integer = 3
+    Private Const MinReasonLength As Integer = 5
+    Private Const MaxReasonLength As Integer = 200
     Private Const MaxUserNameLength As Integer = 100
 
     Private ReadOnly _repository As IAssociateAdminRepository
@@ -46,6 +48,47 @@ Public NotInheritable Class AssociateAdminService
             _audit.Record(New AuditEntry(ModuleKey.Security, "CompanyCreated", "Company", created.Value.ToString(Globalization.CultureInfo.InvariantCulture), name))
         End If
         Return created
+    End Function
+
+    Public Function CreateCompany(details As NewCompanyDetails) As OperationResult(Of Integer) Implements IAssociateAdminService.CreateCompany
+        If Not _permissions.IsAllowed(ModuleKey.Security, PermissionAction.Create) Then
+            Return OperationResult(Of Integer).Fail("You do not have permission to create a company.")
+        End If
+        If details Is Nothing Then
+            Return OperationResult(Of Integer).Fail("Enter the company details.")
+        End If
+        Dim clean = CompanyDetailsValidator.Normalise(details)
+        Dim problems = CompanyDetailsValidator.Check(clean)
+        If problems.Count > 0 Then
+            Return OperationResult(Of Integer).Fail(problems(0).Message)
+        End If
+        Dim created = _repository.CreateCompany(clean)
+        If created.Succeeded Then
+            _audit.Record(New AuditEntry(ModuleKey.Security, "CompanyCreated", "Company", created.Value.ToString(Globalization.CultureInfo.InvariantCulture), clean.CompanyName))
+        End If
+        Return created
+    End Function
+
+    Public Function ListStates() As OperationResult(Of IReadOnlyList(Of StateOption)) Implements IAssociateAdminService.ListStates
+        If Not _permissions.IsAllowed(ModuleKey.Security, PermissionAction.Create) Then
+            Return OperationResult(Of IReadOnlyList(Of StateOption)).Fail("You do not have permission to create a company.")
+        End If
+        Return OperationResult(Of IReadOnlyList(Of StateOption)).Ok(_repository.ListStates())
+    End Function
+
+    Public Function CloseCompany(companyId As Integer, reason As String) As OperationResult Implements IAssociateAdminService.CloseCompany
+        If Not _permissions.IsAllowed(ModuleKey.Security, PermissionAction.Create) Then
+            Return OperationResult.Fail("You do not have permission to close a company.")
+        End If
+        Dim why = If(reason, String.Empty).Trim()
+        If why.Length < MinReasonLength OrElse why.Length > MaxReasonLength Then
+            Return OperationResult.Fail($"Enter the reason for closing, {MinReasonLength} to {MaxReasonLength} characters.")
+        End If
+        Dim closed = _repository.CloseCompany(companyId, why)
+        If closed.Succeeded Then
+            _audit.Record(New AuditEntry(ModuleKey.Security, "CompanyClosed", "Company", companyId.ToString(Globalization.CultureInfo.InvariantCulture), why))
+        End If
+        Return closed
     End Function
 
     Public Function CreateOwner(companyId As Integer, userName As String, temporaryPassword As String) As OperationResult(Of Integer) Implements IAssociateAdminService.CreateOwner

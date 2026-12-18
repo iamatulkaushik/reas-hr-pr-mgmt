@@ -2,7 +2,7 @@ Imports Revolution.Core
 
 ''' <summary>
 ''' The columns of the Multiple Employee and Bulk Import Employee list (ADR 0025, work order phase3b-plan-sigma.md section 2). The required columns are what the single screen refuses to save without.
-''' Section and Grade are not columns: the company has no section or grade masters to look them up in. Salary is not part of the import.
+''' Section and Grade are matched by name or code against the existing masters (there are no screens for them yet): blank is allowed, an unknown name is a row error. Salary is not part of the import.
 ''' </summary>
 Public NotInheritable Class EmployeeBulkTemplate
     Private Sub New()
@@ -19,7 +19,9 @@ Public NotInheritable Class EmployeeBulkTemplate
     Public Const ColUnit As String = "Unit"
     Public Const ColFather As String = "Father or Spouse Name"
     Public Const ColDepartment As String = "Department"
+    Public Const ColSection As String = "Section"
     Public Const ColDesignation As String = "Designation"
+    Public Const ColGrade As String = "Grade"
     Public Const ColMarital As String = "Marital Status"
     Public Const ColNationality As String = "Nationality"
     Public Const ColMobile As String = "Mobile"
@@ -43,7 +45,9 @@ Public NotInheritable Class EmployeeBulkTemplate
             New ImportColumn(ColUnit, True, "A unit code or name of this company.", "Unit 1", {"Factory", "Branch"}),
             New ImportColumn(ColFather, False, "Father or spouse name.", "Mohan Kumar"),
             New ImportColumn(ColDepartment, False, "Name or code from the unit's departments.", "Stitching"),
+            New ImportColumn(ColSection, False, "Name or code from the department's sections. Needs a Department.", "Line A"),
             New ImportColumn(ColDesignation, False, "Name or code from the designations.", "Operator"),
+            New ImportColumn(ColGrade, False, "Name or code from the grades.", "G1"),
             New ImportColumn(ColMarital, False, "Single, Married, Widowed or Divorced.", "Single"),
             New ImportColumn(ColNationality, False, "Leave empty for Indian.", "Indian"),
             New ImportColumn(ColMobile, False, "10 digits starting 6 to 9.", "9876543210", {"Mobile No"}),

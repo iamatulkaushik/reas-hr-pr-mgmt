@@ -19,6 +19,69 @@ Public Class AssociateAdminServiceTests
     End Function
 
     <Fact>
+    Public Sub CreateCompany_WithDetails_CleansChecksAndAudits()
+        Dim repo As FakeAssociateAdminRepository = Nothing
+        Dim audit As FakeAuditRepository = Nothing
+        Dim details As New NewCompanyDetails With {.CompanyName = " Gamma Foods ", .Pan = "aaacr1234f", .StateId = 6}
+        Dim r = Build(True, repo, audit).CreateCompany(details)
+        Assert.True(r.Succeeded)
+        Assert.Equal("Gamma Foods", repo.DetailsCreated(0).CompanyName)
+        Assert.Equal("AAACR1234F", repo.DetailsCreated(0).Pan)
+        Assert.True(audit.Entries.Any(Function(e) e.Action = "CompanyCreated"))
+    End Sub
+
+    <Fact>
+    Public Sub CreateCompany_WithBadPan_FailsBeforeTheDatabase()
+        Dim repo As FakeAssociateAdminRepository = Nothing
+        Dim audit As FakeAuditRepository = Nothing
+        Dim r = Build(True, repo, audit).CreateCompany(New NewCompanyDetails With {.CompanyName = "Gamma Foods", .Pan = "123"})
+        Assert.False(r.Succeeded)
+        Assert.Equal(0, repo.DetailsCreated.Count)
+    End Sub
+
+    <Fact>
+    Public Sub CreateCompany_WithDetails_WithoutPermission_Fails()
+        Dim repo As FakeAssociateAdminRepository = Nothing
+        Dim audit As FakeAuditRepository = Nothing
+        Dim r = Build(False, repo, audit).CreateCompany(New NewCompanyDetails With {.CompanyName = "Gamma Foods"})
+        Assert.False(r.Succeeded)
+        Assert.Equal(0, repo.DetailsCreated.Count)
+    End Sub
+
+    <Fact>
+    Public Sub ListStates_NeedsPermission()
+        Dim repo As FakeAssociateAdminRepository = Nothing
+        Dim audit As FakeAuditRepository = Nothing
+        Assert.False(Build(False, repo, audit).ListStates().Succeeded)
+        Assert.Equal(2, Build(True, repo, audit).ListStates().Value.Count)
+    End Sub
+
+    <Fact>
+    Public Sub CloseCompany_WithoutPermission_Fails()
+        Dim repo As FakeAssociateAdminRepository = Nothing
+        Dim audit As FakeAuditRepository = Nothing
+        Assert.False(Build(False, repo, audit).CloseCompany(9, "Business closed").Succeeded)
+        Assert.Equal(0, repo.ClosedCompanies.Count)
+    End Sub
+
+    <Fact>
+    Public Sub CloseCompany_ReasonTooShort_Fails()
+        Dim repo As FakeAssociateAdminRepository = Nothing
+        Dim audit As FakeAuditRepository = Nothing
+        Assert.False(Build(True, repo, audit).CloseCompany(9, " abc ").Succeeded)
+        Assert.Equal(0, repo.ClosedCompanies.Count)
+    End Sub
+
+    <Fact>
+    Public Sub CloseCompany_WithReason_ClosesAndAudits()
+        Dim repo As FakeAssociateAdminRepository = Nothing
+        Dim audit As FakeAuditRepository = Nothing
+        Assert.True(Build(True, repo, audit).CloseCompany(9, "  Business closed  ").Succeeded)
+        Assert.Equal("9:Business closed", repo.ClosedCompanies(0))
+        Assert.True(audit.Entries.Any(Function(e) e.Action = "CompanyClosed"))
+    End Sub
+
+    <Fact>
     Public Sub CreateCompany_WithoutPermission_Fails()
         Dim repo As FakeAssociateAdminRepository = Nothing
         Dim audit As FakeAuditRepository = Nothing

@@ -102,6 +102,8 @@ Public Class ShellForm
         Dim fileMenu As New ToolStripMenuItem("&File")
         Dim selectItem As New ToolStripMenuItem("Select &Company...") With {.Enabled = CanSwitchCompany(), .Image = ShellMenuBuilder.MenuImage(AppIcon.CompanySwitch, DeviceDpi)}
         AddHandler selectItem.Click, AddressOf OnSwitchCompany
+        Dim newCompanyItem As New ToolStripMenuItem("&New Company...") With {.Enabled = CanCreateCompany(), .ToolTipText = "Create a company with its details."}
+        AddHandler newCompanyItem.Click, AddressOf OnNewCompany
         Dim yearItem As New ToolStripMenuItem("&Financial Year...") With {.Enabled = False, .ToolTipText = "Planned: not available yet.", .Image = ShellMenuBuilder.MenuImage(AppIcon.Calendar, DeviceDpi)}
         Dim passwordItem As New ToolStripMenuItem("Change &Password...") With {.Image = ShellMenuBuilder.MenuImage(AppIcon.Key, DeviceDpi)}
         AddHandler passwordItem.Click, AddressOf OnChangePassword
@@ -109,14 +111,19 @@ Public Class ShellForm
         AddHandler signOutItem.Click, AddressOf OnSignOut
         Dim exitItem As New ToolStripMenuItem("E&xit") With {.Image = ShellMenuBuilder.MenuImage(AppIcon.[Exit], DeviceDpi)}
         AddHandler exitItem.Click, Sub(sender As Object, args As EventArgs) Close()
-        fileMenu.DropDownItems.AddRange(New ToolStripItem() {selectItem, yearItem, passwordItem, signOutItem, New ToolStripSeparator(), exitItem})
+        fileMenu.DropDownItems.AddRange(New ToolStripItem() {newCompanyItem, selectItem, yearItem, passwordItem, signOutItem, New ToolStripSeparator(), exitItem})
         Return fileMenu
     End Function
 
     ''' <summary>True when the signed-in user works on more than one company. The auth service decides; the shell never checks a role name.</summary>
     Private Function CanSwitchCompany() As Boolean
         Dim companies = _services.Auth.ListCompanies()
-        Return companies.Succeeded AndAlso companies.Value.Count > 1
+        Return companies.Succeeded AndAlso (companies.Value.Count > 1 OrElse CanCreateCompany())
+    End Function
+
+    ''' <summary>True when the user may create companies (Create on Security: the Associate). The picker behind Select Company also adds the Owner login, so it stays open for them with one company.</summary>
+    Private Function CanCreateCompany() As Boolean
+        Return _services.Permissions.IsAllowed(ModuleKey.Security, PermissionAction.Create)
     End Function
 
     ''' <summary>Every signed-in user changes their own password: no permission is needed, the current password is asked for (ADR 0022).</summary>
@@ -144,7 +151,13 @@ Public Class ShellForm
         ClearValidation()
         Dim screen As Form = item.OpenScreen.Invoke()
         _openScreens.Add(screen)
-        AddHandler screen.FormClosed, Sub(sender As Object, args As FormClosedEventArgs) _openScreens.Remove(screen)
+        AddHandler screen.FormClosed, Sub(sender As Object, args As FormClosedEventArgs)
+                                          _openScreens.Remove(screen)
+                                          Dim closing = TryCast(screen, CloseCompanyForm)
+                                          If closing IsNot Nothing AndAlso closing.CompanyWasClosed Then
+                                              OnCompanyClosed()
+                                          End If
+                                      End Sub
         screen.Show(Me)
     End Sub
 
@@ -173,6 +186,43 @@ Public Class ShellForm
                 RebuildMenu()
             End If
         End Using
+    End Sub
+
+    Private Sub OnNewCompany(sender As Object, args As EventArgs)
+        Dim createdId As Integer
+        Using dialog As New NewCompanyForm(_services.AssociateAdmin)
+            If dialog.ShowDialog(Me) <> DialogResult.OK Then
+                Return
+            End If
+            createdId = dialog.CreatedCompanyId
+        End Using
+        Dim answer = MessageBox.Show(Me, "The company is created. Open it now? Opening it closes the open screens and unsaved work is lost.", Text,
+                                     MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+        If answer <> DialogResult.Yes Then
+            ShowStatus("Company created. Use File > Select Company to open it.")
+            Return
+        End If
+        If Not CloseOpenScreens() Then
+            ShowError("A screen did not close, so the new company was not opened. Use File > Select Company to open it.")
+            Return
+        End If
+        Dim opened = _services.Auth.SelectCompany(createdId)
+        If Not opened.Succeeded Then
+            ShowError(opened.Message)
+            Return
+        End If
+        RebuildMenu()
+    End Sub
+
+    ''' <summary>The company was closed for good: the user leaves it. Signing out is the safe exit; the next sign-in lists only the companies still open.</summary>
+    Private Sub OnCompanyClosed()
+        MessageBox.Show(Me, "The company is closed. You will be signed out. Sign in again to choose another company.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
+        If Not CloseOpenScreens() Then
+            ShowError("The company is closed. Close the other screens and use File > Sign Out.")
+            Return
+        End If
+        _signOutRequested = True
+        Close()
     End Sub
 
     Private Sub OnSignOut(sender As Object, args As EventArgs)

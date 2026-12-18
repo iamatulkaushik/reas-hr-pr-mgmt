@@ -17,6 +17,8 @@ Public NotInheritable Class EmployeeBulkHandler
     Private _units As IReadOnlyList(Of FactoryItem)
     Private _departments As IReadOnlyList(Of DepartmentItem)
     Private _designations As IReadOnlyList(Of DesignationItem)
+    Private _sections As IReadOnlyList(Of SectionItem)
+    Private _grades As IReadOnlyList(Of GradeItem)
 
     Public Sub New(gateway As IEmployeeBulkGateway, today As Func(Of Date))
         If gateway Is Nothing Then Throw New ArgumentNullException(NameOf(gateway))
@@ -51,7 +53,7 @@ Public NotInheritable Class EmployeeBulkHandler
         If created.Value.IdWarning.Length > 0 Then note &= ". The ids were not saved: " & created.Value.IdWarning
         If parsed.Bank IsNot Nothing Then
             Dim bank As OperationResult = _gateway.SaveBank(created.Value.EmployeeId, parsed.Bank)
-            If Not bank.Succeeded Then note &= ". The bank details were not saved: " & bank.Message
+            If Not bank.Succeeded Then note = "Employee saved, bank failed: " & bank.Message & ". " & note
         End If
         Return OperationResult(Of String).Ok(note)
     End Function
@@ -74,7 +76,9 @@ Public NotInheritable Class EmployeeBulkHandler
         Dim unit As FactoryItem = ReadUnit(row, problems)
         If unit IsNot Nothing Then placement.FactoryId = unit.FactoryId
         placement.DepartmentId = ReadDepartment(row, unit, problems)
+        placement.SectionId = ReadSection(row, placement.DepartmentId, problems)
         placement.DesignationId = ReadDesignation(row, problems)
+        placement.GradeId = ReadGrade(row, problems)
         Dim marital As Integer = ReadPick(row, EmployeeBulkTemplate.ColMarital, EmployeeLookups.MaritalStatuses, False, problems)
         If marital > 0 Then placement.MaritalStatusId = marital
         placement.FatherOrSpouseName = Cell(row, EmployeeBulkTemplate.ColFather)
@@ -120,6 +124,16 @@ Public NotInheritable Class EmployeeBulkHandler
             Dim designations = _gateway.Designations()
             If Not designations.Succeeded Then Return "The designations could not be read: " & designations.Message
             _designations = designations.Value
+        End If
+        If _sections Is Nothing Then
+            Dim sections = _gateway.Sections()
+            If Not sections.Succeeded Then Return "The sections could not be read: " & sections.Message
+            _sections = sections.Value
+        End If
+        If _grades Is Nothing Then
+            Dim grades = _gateway.Grades()
+            If Not grades.Succeeded Then Return "The grades could not be read: " & grades.Message
+            _grades = grades.Value
         End If
         Return String.Empty
     End Function
@@ -202,6 +216,33 @@ Public NotInheritable Class EmployeeBulkHandler
             Return Nothing
         End If
         Return found.DesignationId
+    End Function
+
+    Private Function ReadSection(row As ImportRow, departmentId As Integer?, problems As List(Of String)) As Integer?
+        Dim text As String = ImportTemplate.Normalize(Cell(row, EmployeeBulkTemplate.ColSection))
+        If text.Length = 0 Then Return Nothing
+        If Not departmentId.HasValue Then
+            If Cell(row, EmployeeBulkTemplate.ColDepartment).Length = 0 Then problems.Add(EmployeeBulkTemplate.ColDepartment & " is required when " & EmployeeBulkTemplate.ColSection & " is filled.")
+            Return Nothing
+        End If
+        Dim found As SectionItem = _sections.FirstOrDefault(Function(s) s.DepartmentId = departmentId.Value AndAlso
+                                       (ImportTemplate.Normalize(s.Code) = text OrElse ImportTemplate.Normalize(s.Name) = text))
+        If found Is Nothing Then
+            problems.Add(EmployeeBulkTemplate.ColSection & " is not in the list for that department.")
+            Return Nothing
+        End If
+        Return found.SectionId
+    End Function
+
+    Private Function ReadGrade(row As ImportRow, problems As List(Of String)) As Integer?
+        Dim text As String = ImportTemplate.Normalize(Cell(row, EmployeeBulkTemplate.ColGrade))
+        If text.Length = 0 Then Return Nothing
+        Dim found As GradeItem = _grades.FirstOrDefault(Function(g) ImportTemplate.Normalize(g.Code) = text OrElse ImportTemplate.Normalize(g.Name) = text)
+        If found Is Nothing Then
+            problems.Add(EmployeeBulkTemplate.ColGrade & " is not in your list.")
+            Return Nothing
+        End If
+        Return found.GradeId
     End Function
 
     Private NotInheritable Class ParsedRow

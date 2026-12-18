@@ -61,13 +61,24 @@ Public Module Program
             New AttendanceShellModule(AttendanceModule.Compose(services.Host), services.Permissions, New ExcelTableImporter(), services.Host.Exporter, services.Session),
             New PayrollShellModule(PayrollModule.Compose(services.Host, employees.Export), services.Permissions),
             New ArrearsShellModule(ArrearsModule.Compose(services.Host, employees.Export)),
-            New ReportsShellModule(New SqlReportDataSource(services.Factory), Function() services.Entitlements.IsEnabled(PlanFeature.Tds))}
+            New ReportsShellModule(New SqlReportDataSource(services.Factory), Function() services.Entitlements.IsEnabled(PlanFeature.Tds)),
+            New CompanyAdminShellModule(services.AssociateAdmin, services.Session, Function() CurrentCompanyName(services))}
         Dim layout As New MenuLayoutModule(sources)
         Return New List(Of IShellModule) From {
             layout,
             New LicenceShellModule(services.LicenceAdmin, services.LicenceIssue),
             New UserAdminShellModule(services.UserPasswordAdmin, services.Session),
             New IconMapShellModule(Function() layout.Items, Function() sources.SelectMany(Function(m) m.Items).ToList(), services.Permissions)}
+    End Function
+
+    Private Function CurrentCompanyName(services As AppServices) As String
+        Dim companies = services.Auth.ListCompanies()
+        Dim current = services.Session.Current
+        If current Is Nothing OrElse Not companies.Succeeded Then
+            Return String.Empty
+        End If
+        Dim match = companies.Value.FirstOrDefault(Function(c) c.CompanyId = current.CompanyId)
+        Return If(match Is Nothing, String.Empty, match.CompanyName)
     End Function
 
     ''' <summary>Login, then the company picker for a user who works on several companies. False when the user cancels.</summary>

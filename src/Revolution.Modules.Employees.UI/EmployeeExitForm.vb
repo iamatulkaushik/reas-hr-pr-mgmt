@@ -1,0 +1,172 @@
+Imports System.Drawing
+Imports System.Globalization
+Imports System.Windows.Forms
+Imports Revolution.Modules.Employees
+
+''' <summary>
+''' Disable / Retire screen, plain version for testing (Brave; Sigma restyles it). Search an employee, then record that the employee left, retired, died or absconded, with an exit date (not before joining),
+''' or reactivate one who has left. The rules are the service's: Edit permission on Employees, an active employee, exit date on or after the joining date. Full and final settlement is a separate screen.
+''' </summary>
+Friend NotInheritable Class EmployeeExitForm
+    Inherits BaseForm
+
+    Private Const FormWidth As Integer = 1100
+    Private Const FormHeight As Integer = 680
+    Private Const DateFormat As String = "dd-MM-yyyy"
+    Private Const Caption As String = "Disable / Retire"
+
+    Private ReadOnly _services As EmployeesServices
+    Private ReadOnly _canEdit As Boolean
+    Private ReadOnly _search As New TextBox()
+    Private ReadOnly _includeLeft As New CheckBox()
+    Private ReadOnly _reason As New ComboBox()
+    Private ReadOnly _exitDate As New DateTimePicker()
+    Private ReadOnly _grid As New DataGridView()
+    Private ReadOnly _find As New Button()
+    Private ReadOnly _record As New Button()
+    Private ReadOnly _reactivate As New Button()
+    Private ReadOnly _exit As New Button()
+
+    Public Sub New(services As EmployeesServices, canEdit As Boolean)
+        MyBase.New(Caption, "Record that an employee left, or bring one back.")
+        If services Is Nothing Then Throw New ArgumentNullException(NameOf(services))
+        _services = services
+        _canEdit = canEdit
+        ClientSize = New Size(FormWidth, FormHeight)
+        BuildLayout()
+    End Sub
+
+    Private Sub BuildLayout()
+        ConfigureGrid()
+        Content.Controls.Add(_grid)
+
+        _search.MaxLength = 100
+        _includeLeft.Text = "Include employees who have left"
+        _includeLeft.AutoSize = True
+        _reason.DropDownStyle = ComboBoxStyle.DropDownList
+        _reason.Items.Add(EmployeeStatus.Left.ToString())
+        _reason.Items.Add(EmployeeStatus.Retired.ToString())
+        _reason.Items.Add(EmployeeStatus.Deceased.ToString())
+        _reason.Items.Add(EmployeeStatus.Absconded.ToString())
+        _reason.SelectedIndex = 0
+
+        Dim layout As TableLayoutPanel = CreateFormLayout()
+        AddField(layout, "Search (name or code)", _search)
+        AddField(layout, "List", _includeLeft)
+        AddField(layout, "Reason for leaving", _reason)
+        AddField(layout, "Exit date", _exitDate)
+
+        Dim bar As FlowLayoutPanel = CreateButtonBar()
+        _exit.Text = "Exit"
+        _exit.DialogResult = DialogResult.Cancel
+        CancelButton = _exit
+        bar.Controls.Add(_exit)
+        AddButton(bar, _reactivate, "Reactivate", Sub() DoReactivate())
+        AddButton(bar, _record, "Record exit", Sub() DoRecordExit())
+        AddButton(bar, _find, "Find", Sub() DoFind())
+        _record.Enabled = _canEdit
+        _reactivate.Enabled = _canEdit
+    End Sub
+
+    Private Shared Sub AddButton(bar As FlowLayoutPanel, button As Button, text As String, action As Action)
+        button.Text = text
+        button.AutoSize = True
+        bar.Controls.Add(button)
+        AddHandler button.Click, Sub(sender As Object, e As EventArgs) action()
+    End Sub
+
+    Private Sub ConfigureGrid()
+        _grid.Dock = DockStyle.Fill
+        _grid.ReadOnly = True
+        _grid.AllowUserToAddRows = False
+        _grid.AllowUserToDeleteRows = False
+        _grid.RowHeadersVisible = False
+        _grid.AutoGenerateColumns = False
+        _grid.MultiSelect = False
+        _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+        _grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        AddColumn(NameOf(Line.Code), "Code", 10)
+        AddColumn(NameOf(Line.Name), "Name", 22)
+        AddColumn(NameOf(Line.Unit), "Unit", 14)
+        AddColumn(NameOf(Line.Department), "Department", 14)
+        AddColumn(NameOf(Line.Designation), "Designation", 14)
+        AddColumn(NameOf(Line.Joined), "Joined", 10)
+        AddColumn(NameOf(Line.State), "Status", 10)
+    End Sub
+
+    Private Sub AddColumn(property_ As String, header As String, weight As Single)
+        _grid.Columns.Add(New DataGridViewTextBoxColumn With {.DataPropertyName = property_, .HeaderText = header, .FillWeight = weight, .Name = property_})
+    End Sub
+
+    Private Sub DoFind()
+        ClearValidation()
+        Dim result As OperationResult(Of IReadOnlyList(Of EmployeeSummary)) = _services.Employees.List(_search.Text, Nothing, Not _includeLeft.Checked)
+        If Not result.Succeeded Then
+            ShowError(result.Message)
+            Return
+        End If
+        _grid.DataSource = result.Value.Select(Function(e) New Line(e)).ToList()
+        ShowStatus($"{result.Value.Count.ToString(CultureInfo.InvariantCulture)} employees.")
+    End Sub
+
+    Private Function Picked() As Line
+        Dim line As Line = TryCast(If(_grid.CurrentRow Is Nothing, Nothing, _grid.CurrentRow.DataBoundItem), Line)
+        If line Is Nothing Then ShowError("Pick an employee in the list first.")
+        Return line
+    End Function
+
+    Private Sub DoRecordExit()
+        ClearValidation()
+        Dim line As Line = Picked()
+        If line Is Nothing Then Return
+        Dim status As EmployeeStatus = CType(_reason.SelectedIndex + EmployeeStatus.Left, EmployeeStatus)
+        Dim ask As String = $"Record {status} on {_exitDate.Value.Date.ToString(DateFormat, CultureInfo.InvariantCulture)} for {line.Code} {line.Name}?"
+        If MessageBox.Show(Me, ask, Caption, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) <> DialogResult.Yes Then Return
+        Finish(_services.Employees.RecordExit(line.EmployeeId, _exitDate.Value.Date, status), _exitDate, "The exit is recorded.")
+    End Sub
+
+    Private Sub DoReactivate()
+        ClearValidation()
+        Dim line As Line = Picked()
+        If line Is Nothing Then Return
+        Dim ask As String = $"Reactivate {line.Code} {line.Name}?"
+        If MessageBox.Show(Me, ask, Caption, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) <> DialogResult.Yes Then Return
+        Finish(_services.Employees.Reactivate(line.EmployeeId), _grid, "The employee is active again.")
+    End Sub
+
+    Private Sub Finish(result As OperationResult, field As Control, done As String)
+        If Not result.Succeeded Then
+            SetFieldError(field, result.Message)
+            ShowError(result.Message)
+            Return
+        End If
+        DoFind()
+        ShowStatus(done)
+    End Sub
+
+    Protected Overrides Sub OnRefreshRequested()
+        DoFind()
+    End Sub
+
+    Private NotInheritable Class Line
+        Public Sub New(item As EmployeeSummary)
+            EmployeeId = item.EmployeeId
+            Code = item.EmpCode
+            Name = item.FullName
+            Unit = item.FactoryName
+            Department = item.DepartmentName
+            Designation = item.DesignationName
+            Joined = item.JoinDate.ToString(DateFormat, CultureInfo.InvariantCulture)
+            State = item.Status.ToString()
+        End Sub
+
+        Public ReadOnly Property EmployeeId As Integer
+        Public ReadOnly Property Code As String
+        Public ReadOnly Property Name As String
+        Public ReadOnly Property Unit As String
+        Public ReadOnly Property Department As String
+        Public ReadOnly Property Designation As String
+        Public ReadOnly Property Joined As String
+        Public ReadOnly Property State As String
+    End Class
+End Class

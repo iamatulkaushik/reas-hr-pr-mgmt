@@ -52,6 +52,17 @@ Friend NotInheritable Class FakeOrgMasterRepository
         Return item.DepartmentId
     End Function
 
+    Public Property Sections As New List(Of SectionItem)()
+    Public Property Grades As New List(Of GradeItem)()
+
+    Public Function ListSections(activeOnly As Boolean) As IReadOnlyList(Of SectionItem) Implements IOrgMasterRepository.ListSections
+        Return Sections.Where(Function(s) Not activeOnly OrElse s.IsActive).ToList()
+    End Function
+
+    Public Function ListGrades(activeOnly As Boolean) As IReadOnlyList(Of GradeItem) Implements IOrgMasterRepository.ListGrades
+        Return Grades.Where(Function(g) Not activeOnly OrElse g.IsActive).ToList()
+    End Function
+
     Public Function ListDesignations(activeOnly As Boolean) As IReadOnlyList(Of DesignationItem) Implements IOrgMasterRepository.ListDesignations
         Return Designations.Where(Function(d) Not activeOnly OrElse d.IsActive).ToList()
     End Function

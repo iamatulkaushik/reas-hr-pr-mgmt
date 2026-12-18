@@ -23,6 +23,14 @@ Friend NotInheritable Class EmployeeBulkGateway
         Return _services.Designations.List(True)
     End Function
 
+    Public Function Sections() As OperationResult(Of IReadOnlyList(Of SectionItem)) Implements IEmployeeBulkGateway.Sections
+        Return _services.Reference.ListSections(True)
+    End Function
+
+    Public Function Grades() As OperationResult(Of IReadOnlyList(Of GradeItem)) Implements IEmployeeBulkGateway.Grades
+        Return _services.Reference.ListGrades(True)
+    End Function
+
     Public Function Create(draft As EmployeeDraft, placement As EmployeePlacement) As OperationResult(Of NewEmployee) Implements IEmployeeBulkGateway.Create
         Return _services.Employees.Create(draft, placement)
     End Function

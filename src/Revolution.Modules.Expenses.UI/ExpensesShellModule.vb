@@ -11,13 +11,17 @@ Public NotInheritable Class ExpensesShellModule
 
     Private ReadOnly _items As IReadOnlyList(Of ShellItem)
 
-    Public Sub New(services As ExpensesServices)
+    ''' <summary>With the permission service the buttons the signed-in user may not use are disabled (the service still refuses them). Without it every button is enabled.</summary>
+    Public Sub New(services As ExpensesServices, Optional permissions As IPermissionService = Nothing)
         If services Is Nothing Then Throw New ArgumentNullException(NameOf(services))
+        Dim canCreate As Boolean = permissions Is Nothing OrElse permissions.IsAllowed(ModuleKey.Expenses, PermissionAction.Create)
+        Dim canEdit As Boolean = permissions Is Nothing OrElse permissions.IsAllowed(ModuleKey.Expenses, PermissionAction.Edit)
+        Dim canApprove As Boolean = permissions Is Nothing OrElse permissions.IsAllowed(ModuleKey.Expenses, PermissionAction.Approve)
         _items = New List(Of ShellItem) From {
             New ShellItem(New MenuEntry("expenses.claims", ProcessGroup, "Expense claims", ModuleKey.Expenses, PlanFeature.AssetsAndExpenses, ClaimsSort),
-                          Function() CType(New ExpenseClaimsForm(services), Form)),
+                          Function() CType(New ExpenseClaimsForm(services, canCreate, canApprove, canEdit), Form)),
             New ShellItem(New MenuEntry("expenses.categories", ProcessGroup, "Expense categories", ModuleKey.Expenses, PlanFeature.AssetsAndExpenses, CategoriesSort),
-                          Function() CType(New ExpenseCategoriesForm(services), Form))}
+                          Function() CType(New ExpenseCategoriesForm(services, canCreate OrElse canEdit), Form))}
     End Sub
 
     Public ReadOnly Property Items As IReadOnlyList(Of ShellItem) Implements IShellModule.Items

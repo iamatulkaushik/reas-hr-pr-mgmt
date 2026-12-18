@@ -17,6 +17,7 @@ Friend NotInheritable Class ExpenseCategoriesForm
     Private Shared ReadOnly Indian As CultureInfo = CultureInfo.GetCultureInfo("en-IN")
 
     Private ReadOnly _services As ExpensesServices
+    Private ReadOnly _canSave As Boolean
     Private ReadOnly _name As New TextBox()
     Private ReadOnly _perClaim As New NumericUpDown()
     Private ReadOnly _perMonth As New NumericUpDown()
@@ -29,10 +30,11 @@ Friend NotInheritable Class ExpenseCategoriesForm
     Private ReadOnly _exit As New Button()
     Private _pickedId As Integer?
 
-    Public Sub New(services As ExpensesServices)
+    Public Sub New(services As ExpensesServices, canSave As Boolean)
         MyBase.New("Expense categories", "Add or change the categories claims are made under.")
         If services Is Nothing Then Throw New ArgumentNullException(NameOf(services))
         _services = services
+        _canSave = canSave
         ClientSize = New Size(FormWidth, FormHeight)
         BuildLayout()
         DoLoad()
@@ -69,6 +71,7 @@ Friend NotInheritable Class ExpenseCategoriesForm
         AddButton(bar, _save, "Save", Sub() DoSave())
         AddButton(bar, _newOne, "New", Sub() ClearEditor())
         AddButton(bar, _load, "Load", Sub() DoLoad())
+        _save.Enabled = _canSave
         AddHandler _grid.SelectionChanged, Sub(sender As Object, e As EventArgs) OnPick()
     End Sub
 

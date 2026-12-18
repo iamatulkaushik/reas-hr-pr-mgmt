@@ -151,7 +151,44 @@ Public Class EmployeeBulkHandlerTests
         values(EmployeeBulkTemplate.ColIfsc) = "SBIN0001234"
         Dim result = _handler.Save(RowOf(values))
         Assert.True(result.Succeeded)
-        Assert.Contains("The bank details were not saved: Bank is closed.", result.Value)
+        Assert.StartsWith("Employee saved, bank failed: Bank is closed.", result.Value)
+        Assert.Contains("Code EMP-00101", result.Value)
+    End Sub
+
+    <Fact>
+    Public Sub Save_ValidSectionAndGrade_AreMatchedByNameOrCode()
+        Dim values = Valid()
+        values(EmployeeBulkTemplate.ColSection) = "line a"
+        values(EmployeeBulkTemplate.ColGrade) = "G1"
+        Assert.True(_handler.Save(RowOf(values)).Succeeded)
+        Assert.Equal(CType(5, Integer?), _gateway.LastPlacement.SectionId)
+        Assert.Equal(CType(2, Integer?), _gateway.LastPlacement.GradeId)
+    End Sub
+
+    <Fact>
+    Public Sub Validate_BlankSectionAndGrade_AreAllowed()
+        Assert.Equal(String.Empty, _handler.Validate(RowOf(Valid())))
+    End Sub
+
+    <Fact>
+    Public Sub Validate_UnknownSectionOrGrade_IsARowError()
+        Assert.Contains("Section is not in the list for that department.", _handler.Validate(With1(EmployeeBulkTemplate.ColSection, "Nowhere")))
+        Assert.Contains("Grade is not in your list.", _handler.Validate(With1(EmployeeBulkTemplate.ColGrade, "Nowhere")))
+    End Sub
+
+    <Fact>
+    Public Sub Validate_SectionOfAnotherDepartment_IsRefused()
+        Dim values = Valid()
+        values(EmployeeBulkTemplate.ColSection) = "Dispatch"
+        Assert.Contains("Section is not in the list for that department.", _handler.Validate(RowOf(values)))
+    End Sub
+
+    <Fact>
+    Public Sub Validate_SectionWithoutDepartment_NamesTheDepartmentColumn()
+        Dim values = Valid()
+        values.Remove(EmployeeBulkTemplate.ColDepartment)
+        values(EmployeeBulkTemplate.ColSection) = "Line A"
+        Assert.Contains("Department is required when Section is filled.", _handler.Validate(RowOf(values)))
     End Sub
 
     <Fact>
@@ -164,6 +201,7 @@ Public Class EmployeeBulkHandlerTests
     Public Sub Template_HasTheRequiredColumnsOfTheSingleScreen()
         Dim required = EmployeeBulkTemplate.Build().Columns.Where(Function(c) c.Required).Select(Function(c) c.Name).ToList()
         Assert.Equal(8, required.Count)
+        Assert.False(required.Contains(EmployeeBulkTemplate.ColSection))
         Assert.Contains(EmployeeBulkTemplate.ColUnit, required)
     End Sub
 
@@ -198,6 +236,19 @@ Public Class EmployeeBulkHandlerTests
             Dim list As IReadOnlyList(Of DesignationItem) = New List(Of DesignationItem) From {
                 New DesignationItem With {.DesignationId = 4, .Code = "OP", .Name = "Operator"}}
             Return OperationResult(Of IReadOnlyList(Of DesignationItem)).Ok(list)
+        End Function
+
+        Public Function Sections() As OperationResult(Of IReadOnlyList(Of SectionItem)) Implements IEmployeeBulkGateway.Sections
+            Dim list As IReadOnlyList(Of SectionItem) = New List(Of SectionItem) From {
+                New SectionItem With {.SectionId = 5, .DepartmentId = 3, .Code = "LA", .Name = "Line A"},
+                New SectionItem With {.SectionId = 6, .DepartmentId = 9, .Code = "DP", .Name = "Dispatch"}}
+            Return OperationResult(Of IReadOnlyList(Of SectionItem)).Ok(list)
+        End Function
+
+        Public Function Grades() As OperationResult(Of IReadOnlyList(Of GradeItem)) Implements IEmployeeBulkGateway.Grades
+            Dim list As IReadOnlyList(Of GradeItem) = New List(Of GradeItem) From {
+                New GradeItem With {.GradeId = 2, .Code = "G1", .Name = "Grade One", .Level = 1}}
+            Return OperationResult(Of IReadOnlyList(Of GradeItem)).Ok(list)
         End Function
 
         Public Function Create(draft As EmployeeDraft, placement As EmployeePlacement) As OperationResult(Of NewEmployee) Implements IEmployeeBulkGateway.Create

@@ -2,12 +2,31 @@ Imports System.ComponentModel
 Imports System.Drawing
 Imports System.Windows.Forms
 
-''' <summary>Asks for a company name and creates the company for the signed-in Associate. A new company starts on the Copper plan.</summary>
+''' <summary>Creates a company for the signed-in Associate with its employer details (name, address, state, PAN, TAN, GSTIN, EPF, ESIC, PT, employee code prefix). Only the name is required; the rest can be completed later under Master, Company, Basic. A new company starts on the Copper plan.</summary>
 Public NotInheritable Class NewCompanyForm
     Inherits BaseForm
 
+    Private Const DialogWidth As Integer = 540
+    Private Const DialogHeight As Integer = 700
+    Private Const ChooseLater As String = "(choose later)"
+
     Private ReadOnly _admin As IAssociateAdminService
+    Private ReadOnly _noState As New StateOption(0, ChooseLater)
     Private ReadOnly _nameBox As New TextBox()
+    Private ReadOnly _legalBox As New TextBox()
+    Private ReadOnly _address1Box As New TextBox()
+    Private ReadOnly _address2Box As New TextBox()
+    Private ReadOnly _cityBox As New TextBox()
+    Private ReadOnly _stateBox As New ComboBox()
+    Private ReadOnly _pincodeBox As New TextBox()
+    Private ReadOnly _panBox As New TextBox()
+    Private ReadOnly _tanBox As New TextBox()
+    Private ReadOnly _gstinBox As New TextBox()
+    Private ReadOnly _epfBox As New TextBox()
+    Private ReadOnly _esiBox As New TextBox()
+    Private ReadOnly _ptBox As New TextBox()
+    Private ReadOnly _prefixBox As New TextBox()
+    Private ReadOnly _fields As New Dictionary(Of String, Control)()
     Private ReadOnly _save As New Button()
     Private ReadOnly _cancel As New Button()
 
@@ -22,13 +41,43 @@ Public NotInheritable Class NewCompanyForm
     Public Property CreatedCompanyId As Integer
 
     Private Sub BuildLayout()
-        ClientSize = New Size(420, 260)
+        ClientSize = New Size(DialogWidth, DialogHeight)
         FormBorderStyle = FormBorderStyle.FixedDialog
         MaximizeBox = False
         MinimizeBox = False
-        _nameBox.MaxLength = 200
+        Limit(_nameBox, 200)
+        Limit(_legalBox, 200)
+        Limit(_address1Box, 150)
+        Limit(_address2Box, 150)
+        Limit(_cityBox, 100)
+        Limit(_pincodeBox, 6)
+        Limit(_panBox, 10)
+        Limit(_tanBox, 10)
+        Limit(_gstinBox, 15)
+        Limit(_epfBox, 30)
+        Limit(_esiBox, 17)
+        Limit(_ptBox, 30)
+        Limit(_prefixBox, 10)
+        _prefixBox.Text = "EMP"
+        _stateBox.DropDownStyle = ComboBoxStyle.DropDownList
+        _stateBox.Items.Add(_noState)
+        _stateBox.SelectedIndex = 0
         Dim layout = CreateDialogLayout()
-        AddField(layout, "Company name", _nameBox)
+        layout.AutoScroll = True
+        Register(layout, "CompanyName", "Company name", _nameBox)
+        Register(layout, "LegalName", "Legal name (if different)", _legalBox)
+        Register(layout, "AddressLine1", "Address line 1", _address1Box)
+        Register(layout, "AddressLine2", "Address line 2", _address2Box)
+        Register(layout, "City", "City", _cityBox)
+        Register(layout, "State", "State", _stateBox)
+        Register(layout, "Pincode", "Pincode", _pincodeBox)
+        Register(layout, "Pan", "PAN", _panBox)
+        Register(layout, "Tan", "TAN", _tanBox)
+        Register(layout, "Gstin", "GSTIN", _gstinBox)
+        Register(layout, "EpfEstablishmentCode", "EPF establishment code", _epfBox)
+        Register(layout, "EsiEmployerCode", "ESIC employer code (17 digits)", _esiBox)
+        Register(layout, "PtRegistrationNo", "Professional tax registration no.", _ptBox)
+        Register(layout, "EmployeeCodePrefix", "Employee code prefix", _prefixBox)
         Dim bar = CreateDialogButtonBar()
         _save.Text = "Create"
         _cancel.Text = "Cancel"
@@ -40,22 +89,83 @@ Public NotInheritable Class NewCompanyForm
         AddHandler _save.Click, AddressOf OnSaveClick
     End Sub
 
+    Private Shared Sub Limit(box As TextBox, maxLength As Integer)
+        box.MaxLength = maxLength
+    End Sub
+
+    Private Sub Register(layout As TableLayoutPanel, key As String, caption As String, input As Control)
+        _fields(key) = input
+        AddField(layout, caption, input)
+    End Sub
+
+    Protected Overrides Sub OnLoad(e As EventArgs)
+        MyBase.OnLoad(e)
+        LoadStatesAsync()
+    End Sub
+
+    Private Async Sub LoadStatesAsync()
+        Dim result As OperationResult(Of IReadOnlyList(Of StateOption)) = Nothing
+        Try
+            Await RunBusyAsync(Function()
+                                   Return Task.Run(Sub()
+                                                       result = _admin.ListStates()
+                                                   End Sub)
+                               End Function)
+        Catch
+            ShowError("The list of states could not be loaded. You can create the company now and choose the state later.")
+            Return
+        End Try
+        If Not result.Succeeded Then
+            ShowError(result.Message)
+            Return
+        End If
+        For Each state In result.Value
+            _stateBox.Items.Add(state)
+        Next
+    End Sub
+
     Protected Overrides Sub OnSaveRequested()
         _save.PerformClick()
     End Sub
 
+    Private Function ReadDetails() As NewCompanyDetails
+        Dim chosen = TryCast(_stateBox.SelectedItem, StateOption)
+        Return New NewCompanyDetails With {
+            .CompanyName = _nameBox.Text,
+            .LegalName = _legalBox.Text,
+            .AddressLine1 = _address1Box.Text,
+            .AddressLine2 = _address2Box.Text,
+            .City = _cityBox.Text,
+            .StateId = If(chosen Is Nothing OrElse chosen.StateId = 0, New Integer?(), New Integer?(chosen.StateId)),
+            .Pincode = _pincodeBox.Text,
+            .Pan = _panBox.Text,
+            .Tan = _tanBox.Text,
+            .Gstin = _gstinBox.Text,
+            .EpfEstablishmentCode = _epfBox.Text,
+            .EsiEmployerCode = _esiBox.Text,
+            .PtRegistrationNo = _ptBox.Text,
+            .EmployeeCodePrefix = _prefixBox.Text
+        }
+    End Function
+
     Private Async Sub OnSaveClick(sender As Object, e As EventArgs)
         ClearValidation()
-        If String.IsNullOrWhiteSpace(_nameBox.Text) Then
-            SetFieldError(_nameBox, "Enter the company name.")
+        Dim details = CompanyDetailsValidator.Normalise(ReadDetails())
+        Dim problems = CompanyDetailsValidator.Check(details)
+        If problems.Count > 0 Then
+            For Each problem In problems
+                Dim field As Control = Nothing
+                If _fields.TryGetValue(problem.Field, field) Then
+                    SetFieldError(field, problem.Message)
+                End If
+            Next
             Return
         End If
-        Dim name = _nameBox.Text
         Dim result As OperationResult(Of Integer) = Nothing
         Try
             Await RunBusyAsync(Function()
                                    Return Task.Run(Sub()
-                                                       result = _admin.CreateCompany(name)
+                                                       result = _admin.CreateCompany(details)
                                                    End Sub)
                                End Function)
         Catch

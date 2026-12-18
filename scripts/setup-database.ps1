@@ -26,7 +26,7 @@ if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
 }
 if (-not (Test-Path 'database\migrations')) { throw "database\migrations not found. Run this from the repository (scripts folder)." }
 
-if (-not $Server)   { $Server   = Ask 'SQL Server name' 'DESKTOP-I2SNL1U\SQLEXPRESS' }
+if (-not $Server)   { $Server   = Ask 'SQL Server name' 'DESKTOP-79LK0NI' }
 if (-not $Database) { $Database = Ask 'Database name' 'HRMS' }
 if (-not $PSBoundParameters.ContainsKey('SqlLogin')) {
     $SqlLogin = (Ask 'Sign in with a SQL login instead of Windows login? (y/n)' 'n') -match '^[yY]'

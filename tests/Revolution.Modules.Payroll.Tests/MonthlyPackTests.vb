@@ -120,7 +120,7 @@ Public Class MonthlyPackTests
 
     Private Shared Function Unapproved(status As PayrollRunStatus?) As PackFigures
         Return New PackFigures("Acme", If(status.HasValue, 41, CType(Nothing, Integer?)), status, If(status.HasValue, New Date(2026, 10, 31), CType(Nothing, Date?)),
-                               0D, 0D, 0D, 0D, 0D, 0, 0D, 0D, 0, New List(Of PackStateAmount)())
+                               0D, 0D, 0D, 0D, 0D, 0, 0D, 0D, 0, New List(Of PackStateAmount)(), 0D, 0, If(status.HasValue, 1, 0), If(status.HasValue, 1, 0))
     End Function
 
     Private Function Pack() As MonthlyPack
@@ -179,6 +179,25 @@ Public Class MonthlyPackTests
         Assert.Equal(PackStatus.Ready, tds.Status)
         Assert.Equal(7500D, tds.AmountPayable.Value)
         Assert.Equal(4, tds.EmployeeCount)
+    End Sub
+
+    <Fact>
+    Public Sub Tds_IsNotReady_WhenAnArrearsOrBonusRunOfTheMonthIsStillOpen_ButEpfStaysReady()
+        _repo.Figures = New PackFigures("Acme", 41, PayrollRunStatus.Approved, New Date(2026, 10, 31), 1000D, 833D, 167D, 50D, 100D, 20, 200D, 500D, 18,
+                                        New List(Of PackStateAmount)(), 7500D, 4, 2, 1)
+        Assert.Equal(PackStatus.Ready, LineOf(ComplianceKind.Epf).Status)
+        Dim tds = LineOf(ComplianceKind.Tds)
+        Assert.Equal(PackStatus.NotReady, tds.Status)
+        Assert.Contains("arrears or bonus", tds.Message)
+        Assert.False(_service.Generate(October, tds, Folder).Succeeded)
+    End Sub
+
+    <Fact>
+    Public Sub Tds_IsReady_WhenOnlyABonusRunIsApprovedAndTheRegularRunIsMissing()
+        _repo.Figures = New PackFigures("Acme", Nothing, Nothing, Nothing, 0D, 0D, 0D, 0D, 0D, 0, 0D, 0D, 0, New List(Of PackStateAmount)(), 3000D, 2, 1, 0)
+        Dim tds = LineOf(ComplianceKind.Tds)
+        Assert.Equal(PackStatus.Ready, tds.Status)
+        Assert.Equal(3000D, tds.AmountPayable.Value)
     End Sub
 
     <Fact>

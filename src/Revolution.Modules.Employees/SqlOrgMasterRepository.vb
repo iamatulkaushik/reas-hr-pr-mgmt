@@ -74,6 +74,18 @@ Public NotInheritable Class SqlOrgMasterRepository
                      AddressOf ReadDesignation)
     End Function
 
+    Public Function ListSections(activeOnly As Boolean) As IReadOnlyList(Of SectionItem) Implements IOrgMasterRepository.ListSections
+        Return Query(Of SectionItem)("mst.usp_Section_List",
+                     Sub(cmd) cmd.Parameters.Add("@ActiveOnly", SqlDbType.Bit).Value = activeOnly,
+                     AddressOf ReadSection)
+    End Function
+
+    Public Function ListGrades(activeOnly As Boolean) As IReadOnlyList(Of GradeItem) Implements IOrgMasterRepository.ListGrades
+        Return Query(Of GradeItem)("mst.usp_Grade_List",
+                     Sub(cmd) cmd.Parameters.Add("@ActiveOnly", SqlDbType.Bit).Value = activeOnly,
+                     AddressOf ReadGrade)
+    End Function
+
     Public Function SaveDesignation(item As DesignationItem) As Integer Implements IOrgMasterRepository.SaveDesignation
         Return SaveRow("mst.usp_Designation_Save",
                        Sub(cmd)
@@ -166,6 +178,24 @@ Public NotInheritable Class SqlOrgMasterRepository
             .Code = reader.GetString(reader.GetOrdinal("DepartmentCode")),
             .Name = reader.GetString(reader.GetOrdinal("DepartmentName")),
             .IsHazardous = reader.GetBoolean(reader.GetOrdinal("IsHazardous")),
+            .IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive"))}
+    End Function
+
+    Private Shared Function ReadSection(reader As SqlDataReader) As SectionItem
+        Return New SectionItem With {
+            .SectionId = reader.GetInt32(reader.GetOrdinal("SectionID")),
+            .DepartmentId = reader.GetInt32(reader.GetOrdinal("DepartmentID")),
+            .Code = reader.GetString(reader.GetOrdinal("SectionCode")),
+            .Name = reader.GetString(reader.GetOrdinal("SectionName")),
+            .IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive"))}
+    End Function
+
+    Private Shared Function ReadGrade(reader As SqlDataReader) As GradeItem
+        Return New GradeItem With {
+            .GradeId = reader.GetInt32(reader.GetOrdinal("GradeID")),
+            .Code = reader.GetString(reader.GetOrdinal("GradeCode")),
+            .Name = reader.GetString(reader.GetOrdinal("GradeName")),
+            .Level = reader.GetInt32(reader.GetOrdinal("GradeLevel")),
             .IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive"))}
     End Function
 

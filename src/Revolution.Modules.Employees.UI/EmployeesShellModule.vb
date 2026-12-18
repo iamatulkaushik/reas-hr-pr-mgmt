@@ -10,6 +10,8 @@ Public NotInheritable Class EmployeesShellModule
     Public Const BulkImportKey As String = "employees.bulk.import"
     Private Const BulkMultipleSort As Integer = 210
     Private Const BulkImportSort As Integer = 220
+    Public Const ExitKey As String = "employees.exit"
+    Private Const ExitSort As Integer = 280
 
     Private ReadOnly _services As EmployeesServices
     Private ReadOnly _permissions As IPermissionService
@@ -23,8 +25,8 @@ Public NotInheritable Class EmployeesShellModule
     End Sub
 
     ''' <summary>
-    ''' With an importer, an exporter and the session, the Multiple Employee and Bulk Import Employee list screens are offered too ("employees.bulk.multiple" and "employees.bulk.import").
-    ''' Without them those two screens are not offered, and the menu layout keeps them as planned.
+    ''' With an importer, an exporter and the session, the Multiple Employee, Bulk Import Employee and Disable / Retire screens are offered too ("employees.bulk.multiple", "employees.bulk.import" and "employees.exit").
+    ''' Without them those three screens are not offered, and the menu layout keeps them as planned.
     ''' </summary>
     Public Sub New(services As EmployeesServices, permissions As IPermissionService, importer As ITableImporter, exporter As ITableExporter, session As ISessionContext)
         If services Is Nothing Then Throw New ArgumentNullException(NameOf(services))
@@ -52,6 +54,7 @@ Public NotInheritable Class EmployeesShellModule
         If _importer IsNot Nothing AndAlso _exporter IsNot Nothing AndAlso _session IsNot Nothing Then
             items.Add(New ShellItem(EmployeeEntry(BulkMultipleKey, "Multiple Employee", BulkMultipleSort), Function() BulkForm("Multiple Employee", False)))
             items.Add(New ShellItem(EmployeeEntry(BulkImportKey, "Bulk Import Employee", BulkImportSort), Function() BulkForm("Bulk Import Employee", True)))
+            items.Add(New ShellItem(EmployeeEntry(ExitKey, "Disable / Retire", ExitSort), Function() CType(New EmployeeExitForm(_services, CanEditEmployees()), Form)))
         End If
         Return items
     End Function

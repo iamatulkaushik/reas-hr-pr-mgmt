@@ -28,6 +28,7 @@ Public NotInheritable Class MenuLayoutModule
     Private Const CaReportsGroup As String = "Reports|CA Reports"
 
     ' Entry keys of the screens the feature modules offer.
+    Private Const ShutScreen As String = "company.shut"
     Private Const EmployeeScreen As String = "masters.employee"
     Private Const FactoryScreen As String = "masters.factory"
     Private Const DepartmentScreen As String = "masters.department"
@@ -89,7 +90,7 @@ Public NotInheritable Class MenuLayoutModule
         AddScreen("master.company.units", UnitsGroup, "Units", ModuleKey.Masters, Nothing, 120, FactoryScreen)
         ' Shifts and Holidays sit under Master as agreed but belong to the Attendance module, so they follow its permission and plan feature.
         AddScreen("master.company.shifts", UnitsGroup, "Shifts", ModuleKey.Attendance, PlanFeature.Attendance, 130, ShiftScreen)
-        AddPlanned("master.company.shut", CompanyGroup, "Shut", ModuleKey.Masters, Nothing, 140)
+        AddScreen("master.company.shut", CompanyGroup, "Shut", ModuleKey.Security, Nothing, 140, ShutScreen)
         AddScreen("master.department", MasterGroup, "Department", ModuleKey.Masters, Nothing, 150, DepartmentScreen)
         AddScreen("master.designation", MasterGroup, "Designation", ModuleKey.Masters, Nothing, 160, DesignationScreen)
         AddPlanned("master.dailywages", MasterGroup, "Daily Wages", ModuleKey.Masters, Nothing, 170)

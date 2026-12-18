@@ -19,6 +19,9 @@ Friend NotInheritable Class ExpenseClaimsForm
     Private Shared ReadOnly Indian As CultureInfo = CultureInfo.GetCultureInfo("en-IN")
 
     Private ReadOnly _services As ExpensesServices
+    Private ReadOnly _canCreate As Boolean
+    Private ReadOnly _canApprove As Boolean
+    Private ReadOnly _canCancel As Boolean
     Private ReadOnly _employeeId As New NumericUpDown()
     Private ReadOnly _status As New ComboBox()
     Private ReadOnly _useDates As New CheckBox()
@@ -37,10 +40,13 @@ Friend NotInheritable Class ExpenseClaimsForm
     Private ReadOnly _cancel As New Button()
     Private ReadOnly _exit As New Button()
 
-    Public Sub New(services As ExpensesServices)
+    Public Sub New(services As ExpensesServices, canCreate As Boolean, canApprove As Boolean, canCancel As Boolean)
         MyBase.New("Expense claims", "Enter, approve, reject, pay or cancel expense claims.")
         If services Is Nothing Then Throw New ArgumentNullException(NameOf(services))
         _services = services
+        _canCreate = canCreate
+        _canApprove = canApprove
+        _canCancel = canCancel
         ClientSize = New Size(FormWidth, FormHeight)
         BuildLayout()
     End Sub
@@ -89,6 +95,11 @@ Friend NotInheritable Class ExpenseClaimsForm
         AddButton(bar, _approve, "Approve", Sub() DoDecide(True))
         AddButton(bar, _newClaim, "New claim", Sub() DoNewClaim())
         AddButton(bar, _load, "Load", Sub() DoLoad())
+        _newClaim.Enabled = _canCreate
+        _approve.Enabled = _canApprove
+        _reject.Enabled = _canApprove
+        _pay.Enabled = _canApprove
+        _cancel.Enabled = _canCancel
     End Sub
 
     Private Shared Sub AddButton(bar As FlowLayoutPanel, button As Button, text As String, action As Action)

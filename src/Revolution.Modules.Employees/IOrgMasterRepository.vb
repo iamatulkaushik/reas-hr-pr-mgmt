@@ -15,4 +15,8 @@ Public Interface IOrgMasterRepository
     Function ListDesignations(activeOnly As Boolean) As IReadOnlyList(Of DesignationItem)
 
     Function SaveDesignation(item As DesignationItem) As Integer
+
+    Function ListSections(activeOnly As Boolean) As IReadOnlyList(Of SectionItem)
+
+    Function ListGrades(activeOnly As Boolean) As IReadOnlyList(Of GradeItem)
 End Interface
