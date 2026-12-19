@@ -30,6 +30,9 @@ Public NotInheritable Class MenuLayoutModule
     ' Entry keys of the screens the feature modules offer.
     Private Const ShutScreen As String = "company.shut"
     Private Const EmployeeScreen As String = "masters.employee"
+    Private Const BulkMultipleEmployeeScreen As String = "employees.bulk.multiple"
+    Private Const BulkImportEmployeeScreen As String = "employees.bulk.import"
+    Private Const ExitEmployeeScreen As String = "employees.exit"
     Private Const FactoryScreen As String = "masters.factory"
     Private Const DepartmentScreen As String = "masters.department"
     Private Const DesignationScreen As String = "masters.designation"
@@ -100,15 +103,15 @@ Public NotInheritable Class MenuLayoutModule
     Private Sub AddEmployee()
         Dim feature As PlanFeature? = PlanFeature.Employees
         AddScreen("employee.add.single", AddEmployeeGroup, "Single Employee", ModuleKey.Employees, feature, 200, EmployeeScreen)
-        AddPlanned("employee.add.multiple", AddEmployeeGroup, "Multiple Employee", ModuleKey.Employees, feature, 210)
-        AddPlanned("employee.add.import", AddEmployeeGroup, "Bulk Import Employee", ModuleKey.Employees, feature, 220)
+        AddScreen("employee.add.multiple", AddEmployeeGroup, "Multiple Employee", ModuleKey.Employees, feature, 210, BulkMultipleEmployeeScreen)
+        AddScreen("employee.add.import", AddEmployeeGroup, "Bulk Import Employee", ModuleKey.Employees, feature, 220, BulkImportEmployeeScreen)
         ' One Employee screen holds all the tabs, so these open it until separate screens exist.
         AddScreen("employee.update.basic", UpdateEmployeeGroup, "Basic", ModuleKey.Employees, feature, 230, EmployeeScreen)
         AddScreen("employee.update.employment", UpdateEmployeeGroup, "Employment", ModuleKey.Employees, feature, 240, EmployeeScreen)
         AddScreen("employee.update.statutory", UpdateEmployeeGroup, "Statutory", ModuleKey.Employees, feature, 250, EmployeeScreen)
         AddScreen("employee.update.nomination", UpdateEmployeeGroup, "Nomination", ModuleKey.Employees, feature, 260, EmployeeScreen)
         AddPlanned("employee.update.education", UpdateEmployeeGroup, "Education", ModuleKey.Employees, feature, 270)
-        AddPlanned("employee.retire", EmployeeGroup, "Disable / Retire", ModuleKey.Employees, feature, 280)
+        AddScreen("employee.retire", EmployeeGroup, "Disable / Retire", ModuleKey.Employees, feature, 280, ExitEmployeeScreen)
         AddPlanned("employee.delete", EmployeeGroup, "Delete", ModuleKey.Employees, feature, 290)
     End Sub
 
