@@ -121,13 +121,62 @@ Public Class TdsDeclarationServiceTests
     End Sub
 
     <Fact>
-    Public Sub Save_Locked_ReturnsDatabaseMessage_NoAudit()
+    Public Sub Save_Locked_IsRefusedBeforeAnyWrite_NoAudit()
         _repo.Existing = Header(TdsDeclarationStatus.Locked)
+        Dim r = _service.Save(101, 2026, TdsRegime.Old, _noItems, _noRents, Nothing)
+        Assert.False(r.Succeeded)
+        Assert.Contains("locked", r.Message)
+        Assert.DoesNotContain("SaveDeclaration", _repo.Calls)
+        Assert.Empty(_audit.Entries)
+    End Sub
+
+    <Fact>
+    Public Sub Save_Draft_DatabaseFailure_IsReturned_NoAudit()
+        _repo.Existing = Header(TdsDeclarationStatus.Draft)
         _repo.SaveFailure = "The declaration is locked."
         Dim r = _service.Save(101, 2026, TdsRegime.Old, _noItems, _noRents, Nothing)
         Assert.False(r.Succeeded)
         Assert.Equal("The declaration is locked.", r.Message)
         Assert.Empty(_audit.Entries)
+    End Sub
+
+    Private Sub StoreRentWithPan()
+        _repo.Existing = Header(TdsDeclarationStatus.Draft)
+        _repo.Rents = New List(Of TdsRentView) From {New TdsRentView(1, 202604, 202606, 5000D, "Pune", "A Kumar", "Friend", Nothing, "234F")}
+    End Sub
+
+    <Fact>
+    Public Sub Save_BlankPanForALandlordWhoseStoredPan_IsRefusedBeforeAnyWrite()
+        StoreRentWithPan()
+        Dim small As New List(Of TdsRentInput) From {New TdsRentInput(202604, 202606, 6000D, "Pune", "a kumar ", "Friend", Nothing, Nothing)}
+        Dim r = _service.Save(101, 2026, TdsRegime.Old, _noItems, small, Nothing)
+        Assert.False(r.Succeeded)
+        Assert.Contains("A Kumar", r.Message)
+        Assert.Empty(_repo.Calls)
+        Assert.Empty(_audit.Entries)
+    End Sub
+
+    <Fact>
+    Public Sub Save_StoredPanRetyped_IsSaved()
+        StoreRentWithPan()
+        Dim small As New List(Of TdsRentInput) From {New TdsRentInput(202604, 202606, 6000D, "Pune", "A Kumar", "Friend", Nothing, "ABCPK1234F")}
+        Assert.True(_service.Save(101, 2026, TdsRegime.Old, _noItems, small, Nothing).Succeeded)
+    End Sub
+
+    <Fact>
+    Public Sub Save_StoredPanRemovedOnPurpose_IsSaved()
+        StoreRentWithPan()
+        Dim small As New List(Of TdsRentInput) From {New TdsRentInput(202604, 202606, 6000D, "Pune", "A Kumar", "Friend", "7 Mall Road", Nothing, TdsLandlordPanOption.NoPanDeclared)}
+        Assert.True(_service.Save(101, 2026, TdsRegime.Old, _noItems, small, Nothing).Succeeded)
+        Assert.Null(_repo.RentsWritten(0).PanEnc)
+    End Sub
+
+    <Fact>
+    Public Sub Save_LandlordWithoutStoredPan_BlankPanIsFine()
+        _repo.Existing = Header(TdsDeclarationStatus.Draft)
+        _repo.Rents = New List(Of TdsRentView) From {New TdsRentView(1, 202604, 202606, 5000D, "Pune", "A Kumar", "Friend", Nothing, Nothing)}
+        Dim small As New List(Of TdsRentInput) From {New TdsRentInput(202604, 202606, 6000D, "Pune", "A Kumar", "Friend", Nothing, Nothing)}
+        Assert.True(_service.Save(101, 2026, TdsRegime.Old, _noItems, small, Nothing).Succeeded)
     End Sub
 
     <Fact>

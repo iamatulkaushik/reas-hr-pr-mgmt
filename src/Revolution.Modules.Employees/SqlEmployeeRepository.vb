@@ -92,6 +92,25 @@ Public NotInheritable Class SqlEmployeeRepository
                 End Sub)
     End Sub
 
+    Public Function ExitPayrollRuns(employeeId As Integer, exitDate As Date) As IReadOnlyList(Of ExitPayrollRun) Implements IEmployeeRepository.ExitPayrollRuns
+        Dim rows As New List(Of ExitPayrollRun)()
+        EmployeeSql.Run(Sub()
+                Using conn = _factory.Open()
+                    Using cmd = StoredProcedure.CreateCommand(conn, "pay.usp_Run_ForExitDate")
+                        cmd.Parameters.Add("@EmployeeID", SqlDbType.Int).Value = employeeId
+                        cmd.Parameters.Add("@ExitDate", SqlDbType.Date).Value = exitDate.Date
+                        Using reader = cmd.ExecuteReader()
+                            While reader.Read()
+                                rows.Add(New ExitPayrollRun(Convert.ToInt32(reader("RunNo")), Convert.ToInt32(reader("StatusID")), reader.GetDateTime(reader.GetOrdinal("PeriodFrom")),
+                                                            reader.GetDateTime(reader.GetOrdinal("PeriodTo")), reader.GetBoolean(reader.GetOrdinal("HasLine"))))
+                            End While
+                        End Using
+                    End Using
+                End Using
+            End Sub)
+        Return rows
+    End Function
+
     Public Sub Reactivate(employeeId As Integer, userId As Integer?) Implements IEmployeeRepository.Reactivate
         Execute("mst.usp_Employee_Reactivate",
                 Sub(cmd)

@@ -99,8 +99,32 @@ Public NotInheritable Class EmployeeService
         Return OperationResult(Of IReadOnlyList(Of EmployeeSummary)).Ok(_repository.List(text, factoryId, activeOnly))
     End Function
 
-    ''' <summary>Records that an employee left, retired, died or absconded. The exit date cannot be before the joining date.</summary>
-    Public Function RecordExit(employeeId As Integer, exitDate As Date, status As EmployeeStatus) As OperationResult
+    ''' <summary>
+    ''' What payroll says about an exit date: Blocked when a Locked or Paid run the employee is in holds the date (a settlement is needed instead), a Warning when a run still open holds it
+    ''' (reprocess the run). Needs Edit, like the exit itself.
+    ''' </summary>
+    Public Function CheckExit(employeeId As Integer, exitDate As Date) As OperationResult(Of ExitAdvice)
+        If Not _permissions.IsAllowed(ModuleKey.Employees, PermissionAction.Edit) Then Return OperationResult(Of ExitAdvice).Fail(NotAllowed)
+        Dim runs As IReadOnlyList(Of ExitPayrollRun)
+        Try
+            runs = _repository.ExitPayrollRuns(employeeId, exitDate)
+        Catch ex As EmployeeRuleException
+            Return OperationResult(Of ExitAdvice).Fail(ex.Message)
+        End Try
+        Dim closed As ExitPayrollRun = runs.FirstOrDefault(Function(r) r.IsClosed AndAlso r.HasLine)
+        Dim opened As ExitPayrollRun = runs.FirstOrDefault(Function(r) Not r.IsClosed)
+        Dim blocked As String = If(closed Is Nothing, String.Empty,
+            $"The payroll for {{closed.PeriodFrom.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}} to {{closed.PeriodTo.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}} is already locked or paid with this employee in it. Settle the employee in a full and final settlement, or ask the Owner to record the exit anyway.")
+        Dim warning As String = If(opened Is Nothing, String.Empty,
+            $"A payroll run for {{opened.PeriodFrom.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}} to {{opened.PeriodTo.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}} is not locked yet. Reprocess it after the exit.")
+        Return OperationResult(Of ExitAdvice).Ok(New ExitAdvice(blocked, warning))
+    End Function
+
+    ''' <summary>
+    ''' Records that an employee left, retired, died or absconded. The exit date cannot be before the joining date, and cannot sit inside a Locked or Paid payroll the employee is in
+    ''' unless the Owner (Approve on Employees) overrules it.
+    ''' </summary>
+    Public Function RecordExit(employeeId As Integer, exitDate As Date, status As EmployeeStatus, Optional overrule As Boolean = False) As OperationResult
         If Not _permissions.IsAllowed(ModuleKey.Employees, PermissionAction.Edit) Then
             Return OperationResult.Fail(NotAllowed)
         End If
@@ -117,9 +141,15 @@ Public NotInheritable Class EmployeeService
         If exitDate.Date < current.JoinDate.Date Then
             Return OperationResult.Fail("Exit date cannot be before the joining date.")
         End If
+        Dim advice As OperationResult(Of ExitAdvice) = CheckExit(employeeId, exitDate)
+        If Not advice.Succeeded Then Return OperationResult.Fail(advice.Message)
+        If advice.Value.IsBlocked Then
+            If Not overrule Then Return OperationResult.Fail(advice.Value.Blocked)
+            If Not _permissions.IsAllowed(ModuleKey.Employees, PermissionAction.Approve) Then Return OperationResult.Fail("Only the Owner can record an exit inside a locked payroll.")
+        End If
         Return Execute(Sub() _repository.RecordExit(employeeId, exitDate, status, CurrentUserId()),
                        New AuditEntry(ModuleKey.Employees, "Exit", "Employee", Key(employeeId),
-                                      $"{status} on {exitDate.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}"))
+                                      $"{status} on {exitDate.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}{If(advice.Value.IsBlocked, ", Owner overruled the locked payroll", String.Empty)}"))
     End Function
 
     Public Function Reactivate(employeeId As Integer) As OperationResult

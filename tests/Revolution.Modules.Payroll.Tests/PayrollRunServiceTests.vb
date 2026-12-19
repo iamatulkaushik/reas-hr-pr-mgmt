@@ -396,6 +396,50 @@ Public Class PayrollRunServiceTests
     End Sub
 
     <Fact>
+    Public Sub MarkPaid_FinishesTheLoanRecoveriesFirst()
+        Dim id As Integer = _runs.AddRun(PayrollRunStatus.Locked)
+        _runs.Lines(id) = New List(Of RunLineResult) From {RunTestData.Line(101, 1000D)}
+        _runs.Installments.Add(New EmployeeInstallment(101, New OpenInstallment(1, 1, 202610, 1000D)))
+        Assert.True(_service.MarkPaid(id).Succeeded)
+        Assert.NotEmpty(_runs.Recoveries)
+        Assert.Equal(PayrollRunStatus.Paid, _runs.StatusOf(id))
+    End Sub
+
+    <Fact>
+    Public Sub MarkPaid_RecoveriesNotSaved_RunStaysLocked()
+        Dim id As Integer = _runs.AddRun(PayrollRunStatus.Locked)
+        _runs.Lines(id) = New List(Of RunLineResult) From {RunTestData.Line(101, 1000D)}
+        _runs.Installments.Add(New EmployeeInstallment(101, New OpenInstallment(1, 1, 202610, 1000D)))
+        _runs.FailRecoveryMessage = "Could not save."
+        _runs.FailRecoveryNumber = 50327
+        Dim r = _service.MarkPaid(id)
+        Assert.False(r.Succeeded)
+        Assert.Contains("Apply loan recoveries", r.Message)
+        Assert.Equal(PayrollRunStatus.Locked, _runs.StatusOf(id))
+    End Sub
+
+    <Fact>
+    Public Sub MarkPaid_RecoveriesAlreadyApplied_StillPays()
+        Dim id As Integer = _runs.AddRun(PayrollRunStatus.Locked)
+        _runs.Lines(id) = New List(Of RunLineResult) From {RunTestData.Line(101, 1000D)}
+        _runs.Installments.Add(New EmployeeInstallment(101, New OpenInstallment(1, 1, 202610, 1000D)))
+        _runs.FailRecoveryMessage = "Recoveries are already applied for this run."
+        _runs.FailRecoveryNumber = 50328
+        Assert.True(_service.MarkPaid(id).Succeeded)
+        Assert.Equal(PayrollRunStatus.Paid, _runs.StatusOf(id))
+    End Sub
+
+    <Fact>
+    Public Sub MarkPaid_AuditFails_SaysTheChangeIsSaved()
+        Dim id As Integer = _runs.AddRun(PayrollRunStatus.Locked)
+        _audit.Fail = True
+        Dim r = _service.MarkPaid(id)
+        Assert.False(r.Succeeded)
+        Assert.Contains("The change is saved", r.Message)
+        Assert.Equal(PayrollRunStatus.Paid, _runs.StatusOf(id))
+    End Sub
+
+    <Fact>
     Public Sub MarkPaid_ApprovedRun_IsRefused()
         Dim id As Integer = _runs.AddRun(PayrollRunStatus.Approved)
         Assert.False(_service.MarkPaid(id).Succeeded)

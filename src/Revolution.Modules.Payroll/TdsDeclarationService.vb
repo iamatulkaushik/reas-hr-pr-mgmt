@@ -62,17 +62,25 @@ Public NotInheritable Class TdsDeclarationService
         End Try
         Dim allowed As OperationResult = CheckAccess(If(existing Is Nothing, PermissionAction.Create, PermissionAction.Edit))
         If Not allowed.Succeeded Then Return OperationResult(Of Integer).Fail(allowed.Message)
+        ' Both checks run before the first write: the parts are saved one by one, so a locked declaration or a dropped PAN found later would leave a half-saved declaration.
+        If existing IsNot Nothing AndAlso existing.Status = TdsDeclarationStatus.Locked Then
+            Return OperationResult(Of Integer).Fail("The declaration is locked. Reopen it before changing it.")
+        End If
         Dim check As OperationResult = ValidateAll(employeeId, financialYear, regime, items, rents, prev)
         If Not check.Succeeded Then Return OperationResult(Of Integer).Fail(check.Message)
+        If existing IsNot Nothing Then
+            Dim kept As OperationResult = CheckStoredPans(existing.DeclarationId, rents)
+            If Not kept.Succeeded Then Return OperationResult(Of Integer).Fail(kept.Message)
+        End If
         Dim id As Integer
         Try
-            id = _repository.SaveDeclaration(employeeId, financialYear, regime, user.UserId)
-            _repository.ReplaceItems(id, items, user.UserId)
-            _repository.ReplaceRents(id, Protect(rents, user.CompanyId, id), user.UserId)
+            id = _repository.SaveDeclaration(employeeId, financialYear, regime)
+            _repository.ReplaceItems(id, items)
+            _repository.ReplaceRents(id, Protect(rents, user.CompanyId, id))
             If prev Is Nothing Then
-                _repository.ClearPrevEmployer(id, user.UserId)
+                _repository.ClearPrevEmployer(id)
             Else
-                _repository.SavePrevEmployer(id, prev, user.UserId)
+                _repository.SavePrevEmployer(id, prev)
             End If
         Catch ex As PayrollRuleException
             Return OperationResult(Of Integer).Fail(ex.Message)
@@ -97,7 +105,7 @@ Public NotInheritable Class TdsDeclarationService
         Dim allowed As OperationResult = CheckAccess(ActionFor(header.Status, status))
         If Not allowed.Succeeded Then Return allowed
         Try
-            _repository.SetStatus(header.DeclarationId, status, user.UserId)
+            _repository.SetStatus(header.DeclarationId, status)
         Catch ex As PayrollRuleException
             Return OperationResult.Fail(ex.Message)
         End Try
@@ -120,6 +128,28 @@ Public NotInheritable Class TdsDeclarationService
         checks = TdsDeclarationValidator.ValidateRents(rents, financialYear)
         If Not checks.Succeeded Then Return checks
         Return TdsDeclarationValidator.ValidatePrevEmployer(prev)
+    End Function
+
+    ''' <summary>
+    ''' The form never shows a stored PAN, and a blank PAN is saved as no PAN. A landlord whose PAN is stored must not lose it by a blank cell: the PAN is retyped, or another option is chosen on purpose
+    ''' (landlord has no PAN, or no HRA exemption claimed), which removes it. Landlords are matched by name, ignoring case and spaces at the ends.
+    ''' </summary>
+    Private Function CheckStoredPans(declarationId As Integer, rents As IReadOnlyList(Of TdsRentInput)) As OperationResult
+        Dim stored As IReadOnlyList(Of TdsRentView)
+        Try
+            stored = _repository.ListRents(declarationId)
+        Catch ex As PayrollRuleException
+            Return OperationResult.Fail(ex.Message)
+        End Try
+        For Each old As TdsRentView In stored.Where(Function(r) r.HasPan)
+            Dim name As String = If(old.LandlordName, String.Empty).Trim()
+            Dim dropped As Boolean = rents.Any(Function(n) String.Equals(If(n.LandlordName, String.Empty).Trim(), name, StringComparison.OrdinalIgnoreCase) AndAlso
+                                                  n.PanOption = TdsLandlordPanOption.PanGiven AndAlso String.IsNullOrWhiteSpace(n.LandlordPan))
+            If dropped Then
+                Return OperationResult.Fail($"The PAN of landlord {name} is stored but not shown here. Retype it, or choose 'Landlord has no PAN' or 'Do not claim HRA exemption' to remove it.")
+            End If
+        Next
+        Return OperationResult.Ok()
     End Function
 
     Private Function Protect(rents As IReadOnlyList(Of TdsRentInput), companyId As Integer, declarationId As Integer) As IReadOnlyList(Of TdsRentWrite)

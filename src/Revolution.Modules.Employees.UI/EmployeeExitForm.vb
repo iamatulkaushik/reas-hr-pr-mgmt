@@ -17,6 +17,8 @@ Friend NotInheritable Class EmployeeExitForm
 
     Private ReadOnly _services As EmployeesServices
     Private ReadOnly _canEdit As Boolean
+    Private ReadOnly _canOverrule As Boolean
+    Private ReadOnly _openSettlement As Action(Of Integer, Date)
     Private ReadOnly _search As New TextBox()
     Private ReadOnly _includeLeft As New CheckBox()
     Private ReadOnly _reason As New ComboBox()
@@ -25,13 +27,17 @@ Friend NotInheritable Class EmployeeExitForm
     Private ReadOnly _find As New Button()
     Private ReadOnly _record As New Button()
     Private ReadOnly _reactivate As New Button()
+    Private ReadOnly _settle As New Button()
     Private ReadOnly _exit As New Button()
 
-    Public Sub New(services As EmployeesServices, canEdit As Boolean)
+    ''' <summary>openSettlement (employee id, exit date) opens the Full and Final screen; without it that button is not shown. canOverrule is Approve on Employees.</summary>
+    Public Sub New(services As EmployeesServices, canEdit As Boolean, Optional canOverrule As Boolean = False, Optional openSettlement As Action(Of Integer, Date) = Nothing)
         MyBase.New(Caption, "Record that an employee left, or bring one back.")
         If services Is Nothing Then Throw New ArgumentNullException(NameOf(services))
         _services = services
         _canEdit = canEdit
+        _canOverrule = canOverrule
+        _openSettlement = openSettlement
         ClientSize = New Size(FormWidth, FormHeight)
         BuildLayout()
     End Sub
@@ -61,6 +67,7 @@ Friend NotInheritable Class EmployeeExitForm
         _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
         bar.Controls.Add(_exit)
+        If _openSettlement IsNot Nothing Then AddButton(bar, _settle, "Open Full and Final", Sub() DoSettle())
         AddButton(bar, _reactivate, "Reactivate", Sub() DoReactivate())
         AddButton(bar, _record, "Record exit", Sub() DoRecordExit())
         AddButton(bar, _find, "Find", Sub() DoFind())
@@ -120,9 +127,33 @@ Friend NotInheritable Class EmployeeExitForm
         Dim line As Line = Picked()
         If line Is Nothing Then Return
         Dim status As EmployeeStatus = CType(_reason.SelectedIndex + EmployeeStatus.Left, EmployeeStatus)
+        Dim advice As OperationResult(Of ExitAdvice) = _services.Employees.CheckExit(line.EmployeeId, _exitDate.Value.Date)
+        If Not advice.Succeeded Then
+            ShowError(advice.Message)
+            Return
+        End If
+        Dim overrule As Boolean = False
+        If advice.Value.IsBlocked Then
+            If Not _canOverrule Then
+                SetFieldError(_exitDate, advice.Value.Blocked)
+                ShowError(advice.Value.Blocked)
+                Return
+            End If
+            Dim sure As String = advice.Value.Blocked & Environment.NewLine & Environment.NewLine & "Record the exit anyway, as the Owner?"
+            If MessageBox.Show(Me, sure, Caption, MessageBoxButtons.YesNo, MessageBoxIcon.Stop, MessageBoxDefaultButton.Button2) <> DialogResult.Yes Then Return
+            overrule = True
+        End If
         Dim ask As String = $"Record {status} on {_exitDate.Value.Date.ToString(DateFormat, CultureInfo.InvariantCulture)} for {line.Code} {line.Name}?"
+        If advice.Value.Warning.Length > 0 Then ask &= Environment.NewLine & Environment.NewLine & advice.Value.Warning
         If MessageBox.Show(Me, ask, Caption, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) <> DialogResult.Yes Then Return
-        Finish(_services.Employees.RecordExit(line.EmployeeId, _exitDate.Value.Date, status), _exitDate, "The exit is recorded.")
+        Finish(_services.Employees.RecordExit(line.EmployeeId, _exitDate.Value.Date, status, overrule), _exitDate,
+               If(_openSettlement Is Nothing, "The exit is recorded.", "The exit is recorded. Use Open Full and Final to settle the employee."))
+    End Sub
+
+    Private Sub DoSettle()
+        Dim line As Line = Picked()
+        If line Is Nothing Then Return
+        _openSettlement(line.EmployeeId, _exitDate.Value.Date)
     End Sub
 
     Private Sub DoReactivate()

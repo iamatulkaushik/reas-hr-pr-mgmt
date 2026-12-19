@@ -19,14 +19,14 @@ Friend NotInheritable Class FakeTdsRepository
         Return Existing
     End Function
 
-    Public Function SaveDeclaration(employeeId As Integer, financialYear As Integer, regime As TdsRegime, userId As Integer?) As Integer Implements ITdsRepository.SaveDeclaration
+    Public Function SaveDeclaration(employeeId As Integer, financialYear As Integer, regime As TdsRegime) As Integer Implements ITdsRepository.SaveDeclaration
         If SaveFailure IsNot Nothing Then Throw New PayrollRuleException(SaveFailure)
         Calls.Add("SaveDeclaration")
         LastRegime = regime
         Return If(Existing Is Nothing, 1, Existing.DeclarationId)
     End Function
 
-    Public Sub SetStatus(declarationId As Integer, status As TdsDeclarationStatus, userId As Integer?) Implements ITdsRepository.SetStatus
+    Public Sub SetStatus(declarationId As Integer, status As TdsDeclarationStatus) Implements ITdsRepository.SetStatus
         If SaveFailure IsNot Nothing Then Throw New PayrollRuleException(SaveFailure)
         Calls.Add("SetStatus")
         LastStatus = status
@@ -36,7 +36,7 @@ Friend NotInheritable Class FakeTdsRepository
         Return Items
     End Function
 
-    Public Sub ReplaceItems(declarationId As Integer, newItems As IReadOnlyList(Of TdsItem), userId As Integer?) Implements ITdsRepository.ReplaceItems
+    Public Sub ReplaceItems(declarationId As Integer, newItems As IReadOnlyList(Of TdsItem)) Implements ITdsRepository.ReplaceItems
         Calls.Add("ReplaceItems")
         ItemsWritten = newItems
     End Sub
@@ -45,7 +45,7 @@ Friend NotInheritable Class FakeTdsRepository
         Return Rents
     End Function
 
-    Public Sub ReplaceRents(declarationId As Integer, newRents As IReadOnlyList(Of TdsRentWrite), userId As Integer?) Implements ITdsRepository.ReplaceRents
+    Public Sub ReplaceRents(declarationId As Integer, newRents As IReadOnlyList(Of TdsRentWrite)) Implements ITdsRepository.ReplaceRents
         Calls.Add("ReplaceRents")
         RentsWritten.AddRange(newRents)
     End Sub
@@ -54,11 +54,11 @@ Friend NotInheritable Class FakeTdsRepository
         Return Prev
     End Function
 
-    Public Sub SavePrevEmployer(declarationId As Integer, newPrev As TdsPrevEmployer, userId As Integer?) Implements ITdsRepository.SavePrevEmployer
+    Public Sub SavePrevEmployer(declarationId As Integer, newPrev As TdsPrevEmployer) Implements ITdsRepository.SavePrevEmployer
         Calls.Add("SavePrevEmployer")
     End Sub
 
-    Public Sub ClearPrevEmployer(declarationId As Integer, userId As Integer?) Implements ITdsRepository.ClearPrevEmployer
+    Public Sub ClearPrevEmployer(declarationId As Integer) Implements ITdsRepository.ClearPrevEmployer
         Calls.Add("ClearPrevEmployer")
     End Sub
 End Class

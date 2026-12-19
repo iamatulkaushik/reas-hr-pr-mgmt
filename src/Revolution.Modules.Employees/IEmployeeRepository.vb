@@ -15,6 +15,8 @@ Public Interface IEmployeeRepository
 
     Sub Reactivate(employeeId As Integer, userId As Integer?)
 
+    Function ExitPayrollRuns(employeeId As Integer, exitDate As Date) As IReadOnlyList(Of ExitPayrollRun)
+
     ''' <summary>Nothing when the employee has no statutory row yet.</summary>
     Function GetIdentifierLast4(employeeId As Integer) As IdentifierLast4
 

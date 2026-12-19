@@ -126,6 +126,75 @@ Public Class EmployeeServiceTests
         Assert.Equal("Left on 01-10-2026", _audit.Entries.Last().Details)
     End Sub
 
+    Private Function ActiveEmployeeId() As Integer
+        Dim id As Integer = _service.Create(EmployeeTestData.Draft(), EmployeeTestData.Placement()).Value.EmployeeId
+        Return id
+    End Function
+
+    <Fact>
+    Public Sub CheckExit_LockedRunWithTheEmployee_IsBlocked()
+        Dim id = ActiveEmployeeId()
+        _repo.ExitRuns.Add(New ExitPayrollRun(1, 5, New Date(2026, 10, 1), New Date(2026, 10, 31), True))
+        Dim advice = _service.CheckExit(id, New Date(2026, 10, 15)).Value
+        Assert.True(advice.IsBlocked)
+        Assert.Contains("01-10-2026 to 31-10-2026", advice.Blocked)
+    End Sub
+
+    <Fact>
+    Public Sub CheckExit_LockedRunWithoutTheEmployee_IsNotBlocked()
+        Dim id = ActiveEmployeeId()
+        _repo.ExitRuns.Add(New ExitPayrollRun(1, 6, New Date(2026, 10, 1), New Date(2026, 10, 31), False))
+        Assert.False(_service.CheckExit(id, New Date(2026, 10, 15)).Value.IsBlocked)
+    End Sub
+
+    <Fact>
+    Public Sub CheckExit_OpenRun_WarnsToReprocess()
+        Dim id = ActiveEmployeeId()
+        _repo.ExitRuns.Add(New ExitPayrollRun(1, 2, New Date(2026, 10, 1), New Date(2026, 10, 31), True))
+        Dim advice = _service.CheckExit(id, New Date(2026, 10, 15)).Value
+        Assert.False(advice.IsBlocked)
+        Assert.Contains("Reprocess", advice.Warning)
+    End Sub
+
+    <Fact>
+    Public Sub CheckExit_DateOutsideEveryRun_HasNothingToSay()
+        Dim id = ActiveEmployeeId()
+        _repo.ExitRuns.Add(New ExitPayrollRun(1, 5, New Date(2026, 9, 1), New Date(2026, 9, 30), True))
+        Dim advice = _service.CheckExit(id, New Date(2026, 10, 15)).Value
+        Assert.False(advice.IsBlocked)
+        Assert.Equal(String.Empty, advice.Warning)
+    End Sub
+
+    <Fact>
+    Public Sub RecordExit_InsideALockedPayroll_IsRefusedAndNothingChanges()
+        Dim id = ActiveEmployeeId()
+        _repo.ExitRuns.Add(New ExitPayrollRun(1, 6, New Date(2026, 10, 1), New Date(2026, 10, 31), True))
+        Dim r = _service.RecordExit(id, New Date(2026, 10, 15), EmployeeStatus.Left)
+        Assert.False(r.Succeeded)
+        Assert.True(_repo.Employees(id).IsActive)
+    End Sub
+
+    <Fact>
+    Public Sub RecordExit_LockedPayroll_OwnerCanOverrule_AndItIsAudited()
+        Dim id = ActiveEmployeeId()
+        _perms.Allowed.Add(PermissionAction.Approve)
+        _repo.ExitRuns.Add(New ExitPayrollRun(1, 6, New Date(2026, 10, 1), New Date(2026, 10, 31), True))
+        Assert.True(_service.RecordExit(id, New Date(2026, 10, 15), EmployeeStatus.Left, True).Succeeded)
+        Assert.False(_repo.Employees(id).IsActive)
+        Assert.Contains("overruled", _audit.Entries.Last().Details)
+    End Sub
+
+    <Fact>
+    Public Sub RecordExit_LockedPayroll_OverruleWithoutApprove_IsRefused()
+        Dim id = ActiveEmployeeId()
+        _perms.Allowed.Remove(PermissionAction.Approve)
+        _repo.ExitRuns.Add(New ExitPayrollRun(1, 6, New Date(2026, 10, 1), New Date(2026, 10, 31), True))
+        Dim r = _service.RecordExit(id, New Date(2026, 10, 15), EmployeeStatus.Left, True)
+        Assert.False(r.Succeeded)
+        Assert.Contains("Owner", r.Message)
+        Assert.True(_repo.Employees(id).IsActive)
+    End Sub
+
     <Fact>
     Public Sub RecordExit_BeforeJoinDate_IsRefused()
         Dim id = _service.Create(EmployeeTestData.Draft(), EmployeeTestData.Placement()).Value.EmployeeId

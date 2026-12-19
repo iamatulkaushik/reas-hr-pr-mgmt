@@ -80,6 +80,12 @@ Friend NotInheritable Class FakeEmployeeRepository
         Employees(employeeId).ExitDate = exitDate
     End Sub
 
+    Public ReadOnly ExitRuns As New List(Of ExitPayrollRun)()
+
+    Public Function ExitPayrollRuns(employeeId As Integer, exitDate As Date) As IReadOnlyList(Of ExitPayrollRun) Implements IEmployeeRepository.ExitPayrollRuns
+        Return ExitRuns.Where(Function(r) exitDate.Date >= r.PeriodFrom.Date AndAlso exitDate.Date <= r.PeriodTo.Date).ToList()
+    End Function
+
     Public Sub Reactivate(employeeId As Integer, userId As Integer?) Implements IEmployeeRepository.Reactivate
         Employees(employeeId).IsActive = True
         Employees(employeeId).Status = EmployeeStatus.Active

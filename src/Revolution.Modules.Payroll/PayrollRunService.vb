@@ -174,9 +174,13 @@ Public NotInheritable Class PayrollRunService
         Catch ex As PayrollRuleException
             If held Then AbandonRecoveries(runId, header.Status)
             Return OperationResult(Of Integer).Fail(ex.Message)
+        Catch ex As Exception When Not TypeOf ex Is PayrollRuleException
+            ' Any other failure of the data layer: put the claims back and send the Processed run to Draft, then let the caller see the failure.
+            AbandonRecoveries(runId, header.Status)
+            Throw
         End Try
         Dim logged As OperationResult = Log("Process", runId, $"{lines.Count.ToString(CultureInfo.InvariantCulture)} employees.")
-        If Not logged.Succeeded Then Return OperationResult(Of Integer).Fail(logged.Message)
+        If Not logged.Succeeded Then Return OperationResult(Of Integer).Fail("The lines are saved, but the audit entry failed: " & logged.Message)
         Return OperationResult(Of Integer).Ok(lines.Count)
     End Function
 
@@ -213,7 +217,7 @@ Public NotInheritable Class PayrollRunService
             ReleaseRecoveriesQuietly(runId)
             Return OperationResult.Fail(request.Message)
         End If
-        Return Log("Submit", runId, summary)
+        Return LogSaved("Submit", runId, summary)
     End Function
 
     ''' <summary>
@@ -245,7 +249,7 @@ Public NotInheritable Class PayrollRunService
             End If
             Return changed
         End If
-        Return Log("Approve", runId, String.Empty)
+        Return LogSaved("Approve", runId, String.Empty)
     End Function
 
     ''' <summary>Sends a processed or submitted run back to Draft so it can be processed again.</summary>
@@ -263,7 +267,7 @@ Public NotInheritable Class PayrollRunService
         If Not changed.Succeeded Then Return changed
         Dim released As OperationResult = ReleaseRecoveries(runId)
         If Not released.Succeeded Then Return OperationResult.Fail("The run is back in Draft but its arrears recoveries were not released: " & released.Message & " Process the run again.")
-        Return Log("ReturnToDraft", runId, String.Empty)
+        Return LogSaved("ReturnToDraft", runId, String.Empty)
     End Function
 
     ''' <summary>Locks an approved run and applies its loan recoveries. If the recoveries fail the run stays locked: use ApplyLoanRecoveries to retry.</summary>
@@ -280,7 +284,7 @@ Public NotInheritable Class PayrollRunService
         If Not applied.Succeeded Then
             Return OperationResult.Fail("The run is locked but its loan recoveries were not saved: " & applied.Message & " Use Apply loan recoveries to try again.")
         End If
-        Return Log("Lock", runId, String.Empty)
+        Return LogSaved("Lock", runId, String.Empty)
     End Function
 
     ''' <summary>
@@ -320,10 +324,10 @@ Public NotInheritable Class PayrollRunService
         If header.Status <> PayrollRunStatus.Locked Then Return OperationResult.Fail("Loan recoveries are written only for a locked run.")
         Dim applied As OperationResult = SaveRecoveries(header)
         If Not applied.Succeeded Then Return applied
-        Return Log("ApplyLoanRecoveries", runId, String.Empty)
+        Return LogSaved("ApplyLoanRecoveries", runId, String.Empty)
     End Function
 
-    ''' <summary>Reopens a locked run to Draft with a written reason of at least 10 characters, and reverses its loan recoveries.</summary>
+    ''' <summary>Reopens a locked run to Draft with a written reason of at least 10 characters, and reverses its loan recoveries (inside the status change since 0353; the call afterwards is a safety net).</summary>
     Public Function Reopen(runId As Integer, reason As String) As OperationResult
         Dim allowed As OperationResult = CheckAccess(PermissionAction.Reopen)
         If Not allowed.Succeeded Then Return allowed
@@ -343,7 +347,7 @@ Public NotInheritable Class PayrollRunService
         End Try
         Dim released As OperationResult = ReleaseRecoveries(runId)
         If Not released.Succeeded Then Return OperationResult.Fail("The run is open again but its arrears recoveries were not released: " & released.Message & " Process the run again.")
-        Return Log("Reopen", runId, String.Empty)
+        Return LogSaved("Reopen", runId, String.Empty)
     End Function
 
     ''' <summary>Marks a locked run as paid. A paid run cannot be reopened.</summary>
@@ -353,10 +357,13 @@ Public NotInheritable Class PayrollRunService
         Dim header As PayrollRunHeader = _runs.GetRun(runId)
         If header Is Nothing Then Return OperationResult.Fail("Run not found.")
         If header.Status <> PayrollRunStatus.Locked Then Return OperationResult.Fail("Only a locked run can be marked paid.")
+        ' A paid run has no way back and loan recoveries are written only for a locked run, so a failed Lock must be finished before the run is paid.
+        Dim applied As OperationResult = SaveRecoveries(header)
+        If Not applied.Succeeded Then Return OperationResult.Fail("The run is not marked paid because its loan recoveries are not saved: " & applied.Message & " Use Apply loan recoveries, then mark it paid.")
         Dim number As Integer
         Dim changed As OperationResult = Change(runId, PayrollRunStatus.Paid, "MarkPaid", Nothing, number)
         If Not changed.Succeeded Then Return changed
-        Return Log("MarkPaid", runId, String.Empty)
+        Return LogSaved("MarkPaid", runId, String.Empty)
     End Function
 
     ''' <summary>Puts the overpaid arrears claims held by the run back to Open. Nothing to do when the module has no ledger.</summary>
@@ -431,6 +438,13 @@ Public NotInheritable Class PayrollRunService
             Return OperationResult.Fail(ex.Message)
         End Try
         Return OperationResult.Ok()
+    End Function
+
+    ''' <summary>For a change that is already saved: when only the audit entry fails the message says so, so nobody repeats the change.</summary>
+    Private Function LogSaved(action As String, runId As Integer, details As String) As OperationResult
+        Dim logged As OperationResult = Log(action, runId, details)
+        If logged.Succeeded Then Return logged
+        Return OperationResult.Fail("The change is saved, but its audit entry failed: " & logged.Message)
     End Function
 
     Private Function Log(action As String, runId As Integer, details As String) As OperationResult

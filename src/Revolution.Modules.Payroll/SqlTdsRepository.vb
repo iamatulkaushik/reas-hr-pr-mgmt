@@ -32,14 +32,13 @@ Public NotInheritable Class SqlTdsRepository
         End Using
     End Function
 
-    Public Function SaveDeclaration(employeeId As Integer, financialYear As Integer, regime As TdsRegime, userId As Integer?) As Integer Implements ITdsRepository.SaveDeclaration
+    Public Function SaveDeclaration(employeeId As Integer, financialYear As Integer, regime As TdsRegime) As Integer Implements ITdsRepository.SaveDeclaration
         Try
             Using conn As SqlConnection = _factory.Open()
                 Using cmd As SqlCommand = StoredProcedure.CreateCommand(conn, "pay.usp_TdsDeclaration_Save")
                     cmd.Parameters.Add("@EmployeeID", SqlDbType.Int).Value = employeeId
                     cmd.Parameters.Add("@FinancialYear", SqlDbType.SmallInt).Value = CShort(financialYear)
                     cmd.Parameters.Add("@RegimeID", SqlDbType.TinyInt).Value = CByte(regime)
-                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = StoredProcedure.DbValue(userId)
                     Return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture)
                 End Using
             End Using
@@ -48,12 +47,11 @@ Public NotInheritable Class SqlTdsRepository
         End Try
     End Function
 
-    Public Sub SetStatus(declarationId As Integer, status As TdsDeclarationStatus, userId As Integer?) Implements ITdsRepository.SetStatus
+    Public Sub SetStatus(declarationId As Integer, status As TdsDeclarationStatus) Implements ITdsRepository.SetStatus
         Execute("pay.usp_TdsDeclaration_SetStatus",
                 Sub(cmd)
                     cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = declarationId
                     cmd.Parameters.Add("@StatusID", SqlDbType.TinyInt).Value = CByte(status)
-                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = StoredProcedure.DbValue(userId)
                 End Sub)
     End Sub
 
@@ -74,7 +72,7 @@ Public NotInheritable Class SqlTdsRepository
         Return items
     End Function
 
-    Public Sub ReplaceItems(declarationId As Integer, items As IReadOnlyList(Of TdsItem), userId As Integer?) Implements ITdsRepository.ReplaceItems
+    Public Sub ReplaceItems(declarationId As Integer, items As IReadOnlyList(Of TdsItem)) Implements ITdsRepository.ReplaceItems
         Dim numbered As New List(Of Object)()
         For index As Integer = 0 To items.Count - 1
             Dim item As TdsItem = items(index)
@@ -86,7 +84,6 @@ Public NotInheritable Class SqlTdsRepository
                 Sub(cmd)
                     cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = declarationId
                     cmd.Parameters.Add("@ItemsJson", SqlDbType.NVarChar, -1).Value = json
-                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = StoredProcedure.DbValue(userId)
                 End Sub)
     End Sub
 
@@ -109,7 +106,7 @@ Public NotInheritable Class SqlTdsRepository
         Return rents
     End Function
 
-    Public Sub ReplaceRents(declarationId As Integer, rents As IReadOnlyList(Of TdsRentWrite), userId As Integer?) Implements ITdsRepository.ReplaceRents
+    Public Sub ReplaceRents(declarationId As Integer, rents As IReadOnlyList(Of TdsRentWrite)) Implements ITdsRepository.ReplaceRents
         Dim rows As New List(Of Object)()
         For Each write As TdsRentWrite In rents
             rows.Add(New With {.No = write.RentNo, .From = write.Rent.FromMonthKey, .To = write.Rent.ToMonthKey, .Rent = write.Rent.MonthlyRent,
@@ -123,7 +120,6 @@ Public NotInheritable Class SqlTdsRepository
                 Sub(cmd)
                     cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = declarationId
                     cmd.Parameters.Add("@RentsJson", SqlDbType.NVarChar, -1).Value = json
-                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = StoredProcedure.DbValue(userId)
                 End Sub)
     End Sub
 
@@ -142,7 +138,7 @@ Public NotInheritable Class SqlTdsRepository
         End Using
     End Function
 
-    Public Sub SavePrevEmployer(declarationId As Integer, prev As TdsPrevEmployer, userId As Integer?) Implements ITdsRepository.SavePrevEmployer
+    Public Sub SavePrevEmployer(declarationId As Integer, prev As TdsPrevEmployer) Implements ITdsRepository.SavePrevEmployer
         Execute("pay.usp_TdsPrevEmployer_Save",
                 Sub(cmd)
                     cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = declarationId
@@ -153,15 +149,13 @@ Public NotInheritable Class SqlTdsRepository
                     AddMoney(cmd, "@ProvidentFund", prev.ProvidentFund)
                     AddMoney(cmd, "@ProfessionalTax", prev.ProfessionalTax)
                     AddMoney(cmd, "@TaxDeducted", prev.TaxDeducted)
-                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = StoredProcedure.DbValue(userId)
                 End Sub)
     End Sub
 
-    Public Sub ClearPrevEmployer(declarationId As Integer, userId As Integer?) Implements ITdsRepository.ClearPrevEmployer
+    Public Sub ClearPrevEmployer(declarationId As Integer) Implements ITdsRepository.ClearPrevEmployer
         Execute("pay.usp_TdsPrevEmployer_Clear",
                 Sub(cmd)
                     cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = declarationId
-                    cmd.Parameters.Add("@UserID", SqlDbType.Int).Value = StoredProcedure.DbValue(userId)
                 End Sub)
     End Sub
 
