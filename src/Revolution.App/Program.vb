@@ -1,5 +1,6 @@
 Imports System.Windows.Forms
 Imports Microsoft.Data.SqlClient
+Imports Revolution.Data
 Imports Revolution.Modules.Arrears
 Imports Revolution.Modules.Arrears.UI
 Imports Revolution.Modules.Attendance

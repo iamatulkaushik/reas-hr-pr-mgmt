@@ -2,7 +2,7 @@ Imports System.Drawing
 Imports System.Windows.Forms
 
 ''' <summary>
-''' Master > Company > Basic and Statutory: the open company's name and employer details. Basic shows name, legal name, address, state, pincode and the employee code prefix;
+''' Master > Company > Basic and Statutory (approved form layout: fields on top in as many columns as the width allows, the message line, then the buttons): the open company's name and employer details. Basic shows name, legal name, address, state, pincode and the employee code prefix;
 ''' Statutory shows PAN, TAN, GSTIN, EPF, ESIC and professional tax numbers. The half not shown is kept as loaded and saved unchanged.
 ''' </summary>
 Public NotInheritable Class CompanyProfileForm
@@ -13,9 +13,10 @@ Public NotInheritable Class CompanyProfileForm
         Statutory
     End Enum
 
-    Private Const DialogWidth As Integer = 540
-    Private Const BasicHeight As Integer = 520
-    Private Const StatutoryHeight As Integer = 400
+    Private Const ScreenWidth As Integer = 960
+    Private Const BasicHeight As Integer = 380
+    Private Const StatutoryHeight As Integer = 320
+    Private Const MaxFieldColumns As Integer = 3
     Private Const ChooseLater As String = "(not set)"
 
     Private ReadOnly _service As ICompanyProfileService
@@ -51,7 +52,7 @@ Public NotInheritable Class CompanyProfileForm
     End Sub
 
     Private Sub BuildLayout()
-        ClientSize = New Size(DialogWidth, If(_mode = ProfileMode.Basic, BasicHeight, StatutoryHeight))
+        ClientSize = New Size(ScreenWidth, If(_mode = ProfileMode.Basic, BasicHeight, StatutoryHeight))
         _nameBox.MaxLength = 200
         _legalBox.MaxLength = 200
         _address1Box.MaxLength = 150
@@ -68,45 +69,45 @@ Public NotInheritable Class CompanyProfileForm
         _stateBox.DropDownStyle = ComboBoxStyle.DropDownList
         _stateBox.Items.Add(_noState)
         _stateBox.SelectedIndex = 0
-        Dim layout = CreateDialogLayout()
-        layout.AutoScroll = True
+        Dim fields As New FieldGrid() With {.MaxColumns = MaxFieldColumns, .Dock = DockStyle.Top}
         If _mode = ProfileMode.Basic Then
-            Register(layout, "CompanyName", "Company name", _nameBox)
-            Register(layout, "LegalName", "Legal name", _legalBox)
-            Register(layout, "AddressLine1", "Address line 1", _address1Box)
-            Register(layout, "AddressLine2", "Address line 2", _address2Box)
-            Register(layout, "City", "City", _cityBox)
-            Register(layout, "State", "State", _stateBox)
-            Register(layout, "Pincode", "Pincode", _pincodeBox)
-            Register(layout, "EmployeeCodePrefix", "Employee code prefix (new employees only)", _prefixBox)
+            Register(fields, "CompanyName", "Company name", _nameBox)
+            Register(fields, "LegalName", "Legal name", _legalBox)
+            Register(fields, "AddressLine1", "Address line 1", _address1Box)
+            Register(fields, "AddressLine2", "Address line 2", _address2Box)
+            Register(fields, "City", "City", _cityBox)
+            Register(fields, "State", "State", _stateBox)
+            Register(fields, "Pincode", "Pincode", _pincodeBox)
+            Register(fields, "EmployeeCodePrefix", "Employee code prefix (new employees only)", _prefixBox)
         Else
-            Register(layout, "Pan", "PAN", _panBox)
-            Register(layout, "Tan", "TAN", _tanBox)
-            Register(layout, "Gstin", "GSTIN", _gstinBox)
-            Register(layout, "EpfEstablishmentCode", "EPF establishment code", _epfBox)
-            Register(layout, "EsiEmployerCode", "ESIC employer code (17 digits)", _esiBox)
-            Register(layout, "PtRegistrationNo", "Professional tax registration no.", _ptBox)
+            Register(fields, "Pan", "PAN", _panBox)
+            Register(fields, "Tan", "TAN", _tanBox)
+            Register(fields, "Gstin", "GSTIN", _gstinBox)
+            Register(fields, "EpfEstablishmentCode", "EPF establishment code", _epfBox)
+            Register(fields, "EsiEmployerCode", "ESIC employer code (17 digits)", _esiBox)
+            Register(fields, "PtRegistrationNo", "Professional tax registration no.", _ptBox)
         End If
-        For Each input In _fields.Values
-            input.Enabled = _canEdit
+        For Each editor In _fields.Values
+            editor.Enabled = _canEdit
         Next
-        Dim bar = CreateDialogButtonBar()
         _save.Text = "Save"
         _save.Enabled = False
         _close.Text = "Close"
         _close.DialogResult = DialogResult.Cancel
-        If _canEdit Then
-            bar.Controls.Add(_save)
-            AcceptButton = _save
-        End If
-        bar.Controls.Add(_close)
         CancelButton = _close
         AddHandler _save.Click, AddressOf OnSaveClick
+        Dim buttons As New List(Of Button)()
+        If _canEdit Then
+            buttons.Add(_save)
+            AcceptButton = _save
+        End If
+        buttons.Add(_close)
+        BuildStandardLayout(fields, buttons, New Panel())
     End Sub
 
-    Private Sub Register(layout As TableLayoutPanel, key As String, caption As String, input As Control)
-        _fields(key) = input
-        AddField(layout, caption, input)
+    Private Sub Register(grid As FieldGrid, key As String, caption As String, editor As Control)
+        _fields(key) = editor
+        grid.AddField(caption, editor)
     End Sub
 
     Protected Overrides Sub OnLoad(e As EventArgs)

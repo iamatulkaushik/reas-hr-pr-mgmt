@@ -114,9 +114,9 @@ Public NotInheritable Class EmployeeService
         Dim closed As ExitPayrollRun = runs.FirstOrDefault(Function(r) r.IsClosed AndAlso r.HasLine)
         Dim opened As ExitPayrollRun = runs.FirstOrDefault(Function(r) Not r.IsClosed)
         Dim blocked As String = If(closed Is Nothing, String.Empty,
-            $"The payroll for {{closed.PeriodFrom.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}} to {{closed.PeriodTo.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}} is already locked or paid with this employee in it. Settle the employee in a full and final settlement, or ask the Owner to record the exit anyway.")
+            $"The payroll for {closed.PeriodFrom.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)} to {closed.PeriodTo.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)} is already locked or paid with this employee in it. Settle the employee in a full and final settlement, or ask the Owner to record the exit anyway.")
         Dim warning As String = If(opened Is Nothing, String.Empty,
-            $"A payroll run for {{opened.PeriodFrom.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}} to {{opened.PeriodTo.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}} is not locked yet. Reprocess it after the exit.")
+            $"A payroll run for {opened.PeriodFrom.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)} to {opened.PeriodTo.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)} is not locked yet. Reprocess it after the exit.")
         Return OperationResult(Of ExitAdvice).Ok(New ExitAdvice(blocked, warning))
     End Function
 

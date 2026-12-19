@@ -6,8 +6,9 @@ Imports System.Windows.Forms
 Public NotInheritable Class NewCompanyForm
     Inherits BaseForm
 
-    Private Const DialogWidth As Integer = 540
-    Private Const DialogHeight As Integer = 700
+    Private Const DialogWidth As Integer = 700
+    Private Const DialogHeight As Integer = 460
+    Private Const DialogColumns As Integer = 2
     Private Const ChooseLater As String = "(choose later)"
 
     Private ReadOnly _admin As IAssociateAdminService
@@ -63,21 +64,22 @@ Public NotInheritable Class NewCompanyForm
         _stateBox.Items.Add(_noState)
         _stateBox.SelectedIndex = 0
         Dim layout = CreateDialogLayout()
-        layout.AutoScroll = True
-        Register(layout, "CompanyName", "Company name", _nameBox)
-        Register(layout, "LegalName", "Legal name (if different)", _legalBox)
-        Register(layout, "AddressLine1", "Address line 1", _address1Box)
-        Register(layout, "AddressLine2", "Address line 2", _address2Box)
-        Register(layout, "City", "City", _cityBox)
-        Register(layout, "State", "State", _stateBox)
-        Register(layout, "Pincode", "Pincode", _pincodeBox)
-        Register(layout, "Pan", "PAN", _panBox)
-        Register(layout, "Tan", "TAN", _tanBox)
-        Register(layout, "Gstin", "GSTIN", _gstinBox)
-        Register(layout, "EpfEstablishmentCode", "EPF establishment code", _epfBox)
-        Register(layout, "EsiEmployerCode", "ESIC employer code (17 digits)", _esiBox)
-        Register(layout, "PtRegistrationNo", "Professional tax registration no.", _ptBox)
-        Register(layout, "EmployeeCodePrefix", "Employee code prefix", _prefixBox)
+        Dim grid As New FieldGrid() With {.MaxColumns = DialogColumns, .Dock = DockStyle.Top}
+        layout.Controls.Add(grid)
+        Register(grid, "CompanyName", "Company name", _nameBox)
+        Register(grid, "LegalName", "Legal name (if different)", _legalBox)
+        Register(grid, "AddressLine1", "Address line 1", _address1Box)
+        Register(grid, "AddressLine2", "Address line 2", _address2Box)
+        Register(grid, "City", "City", _cityBox)
+        Register(grid, "State", "State", _stateBox)
+        Register(grid, "Pincode", "Pincode", _pincodeBox)
+        Register(grid, "Pan", "PAN", _panBox)
+        Register(grid, "Tan", "TAN", _tanBox)
+        Register(grid, "Gstin", "GSTIN", _gstinBox)
+        Register(grid, "EpfEstablishmentCode", "EPF establishment code", _epfBox)
+        Register(grid, "EsiEmployerCode", "ESIC employer code (17 digits)", _esiBox)
+        Register(grid, "PtRegistrationNo", "Professional tax registration no.", _ptBox)
+        Register(grid, "EmployeeCodePrefix", "Employee code prefix", _prefixBox)
         Dim bar = CreateDialogButtonBar()
         _save.Text = "Create"
         _cancel.Text = "Cancel"
@@ -93,9 +95,9 @@ Public NotInheritable Class NewCompanyForm
         box.MaxLength = maxLength
     End Sub
 
-    Private Sub Register(layout As TableLayoutPanel, key As String, caption As String, input As Control)
-        _fields(key) = input
-        AddField(layout, caption, input)
+    Private Sub Register(grid As FieldGrid, key As String, caption As String, editor As Control)
+        _fields(key) = editor
+        grid.AddField(caption, editor)
     End Sub
 
     Protected Overrides Sub OnLoad(e As EventArgs)
