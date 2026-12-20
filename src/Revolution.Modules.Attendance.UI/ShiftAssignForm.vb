@@ -200,4 +200,3 @@ Friend NotInheritable Class ShiftAssignForm
         ShowStatus("Shift assigned.")
     End Sub
 End Class
-End Class
