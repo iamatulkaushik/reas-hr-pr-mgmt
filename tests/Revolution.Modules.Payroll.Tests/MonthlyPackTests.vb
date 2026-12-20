@@ -338,9 +338,9 @@ Public Class MonthlyPackTests
     Public Sub GenerateAll_MakesTheReadyLines_AndASummary()
         Dim r = _service.GenerateAll(October, Folder)
         Assert.True(r.Succeeded, r.Message)
-        Assert.Equal({"ECR_202610.txt", "ESIC_202610.xls", "Pack_ProfessionalTax_Haryana_2026-10.xls", "Pack_2026-10.xls"}, _writer.Saved)
-        Assert.Equal(4, r.Value.Count)
-        Assert.Equal(3, _repo.Filings.Count)
+        Assert.Equal({"ECR_202610.txt", "ESIC_202610.xls", "Pack_ProfessionalTax_Haryana_2026-10.xls", "Pack_Tds_2026-10.xls", "Pack_2026-10.xls"}, _writer.Saved)
+        Assert.Equal(5, r.Value.Count)
+        Assert.Equal(4, _repo.Filings.Count)
     End Sub
 
     <Fact>
@@ -349,7 +349,7 @@ Public Class MonthlyPackTests
         Dim r = _service.GenerateAll(October, Folder)
         Assert.True(r.Succeeded)
         Assert.Contains(r.Value, Function(x) x.StartsWith("Not generated - ESIC", StringComparison.Ordinal))
-        Assert.Equal(2, _repo.Filings.Count)
+        Assert.Equal(3, _repo.Filings.Count)
     End Sub
 
     <Fact>
