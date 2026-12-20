@@ -18,7 +18,7 @@ Friend NotInheritable Class ShiftAssignForm
 
     Private ReadOnly _services As AttendanceServices
     Private ReadOnly _canEdit As Boolean
-    Private ReadOnly _search As New TextBox() With {}
+    Private ReadOnly _search As New TextBox()
     Private ReadOnly _employeeGrid As New DataGridView()
     Private ReadOnly _historyGrid As New DataGridView()
     Private ReadOnly _who As New Label() With {.AutoSize = True, .Font = New Font("Segoe UI", 10.5F, FontStyle.Bold)}
@@ -199,4 +199,5 @@ Friend NotInheritable Class ShiftAssignForm
         If _employeeGrid.CurrentRow IsNot Nothing Then ShowEmployee(DirectCast(_employeeGrid.CurrentRow.Tag, AttendanceSheetRow))
         ShowStatus("Shift assigned.")
     End Sub
+End Class
 End Class
