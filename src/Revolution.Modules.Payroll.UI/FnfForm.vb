@@ -45,10 +45,6 @@ Friend NotInheritable Class FnfForm
 
     Private Sub BuildLayout()
         ConfigureGrid()
-        _notes.Dock = DockStyle.Bottom
-        _notes.Height = NotesHeight
-        Content.Controls.Add(_grid)
-        Content.Controls.Add(_notes)
 
         _separation.Minimum = 1D
         _separation.Maximum = Integer.MaxValue
@@ -63,30 +59,35 @@ Friend NotInheritable Class FnfForm
         _employerEnded.AutoSize = True
         AddHandler _ruleBonus.CheckedChanged, Sub(sender As Object, e As EventArgs) _bonusPct.Enabled = Not _ruleBonus.Checked
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Separation id", _separation)
-        AddField(layout, "Bonus", _ruleBonus)
-        AddField(layout, "Bonus percentage (when not the minimum)", _bonusPct)
-        AddField(layout, "Arrears to recover (rupees, Owner's option)", _arrears)
-        AddField(layout, "Notice pay", _employerEnded)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Separation id", _separation)
+        AddField(fields, "Bonus", _ruleBonus)
+        AddField(fields, "Bonus percentage (when not the minimum)", _bonusPct)
+        AddField(fields, "Arrears to recover (rupees, Owner's option)", _arrears)
+        AddWideField(fields, "Notice pay", _employerEnded)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
+        ' The list area: the settlement lines, then the notes.
+        _notes.Dock = DockStyle.Fill
+        Dim lists As New TableLayoutPanel With {.ColumnCount = 1, .RowCount = 3, .Margin = New Padding(0)}
+        lists.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        lists.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        lists.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        lists.RowStyles.Add(New RowStyle(SizeType.Absolute, NotesHeight))
+        lists.Controls.Add(_grid, 0, 0)
+        lists.Controls.Add(New Label With {.Text = "Notes", .AutoSize = True, .Margin = New Padding(0, Theme.Space1, 0, 2)}, 0, 1)
+        lists.Controls.Add(_notes, 0, 2)
+
+        ' The buttons run right to left: Exit at the far left, then Prepare, Load saved, Save lines, Approve, Mark paid, Reopen.
         _exit.Text = "Exit"
         _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
-        For Each button As Button In {_reopen, _pay, _approve, _save, _loadSaved, _prepare}
-            button.AutoSize = True
-        Next
         _prepare.Text = "Prepare"
         _loadSaved.Text = "Load saved"
         _save.Text = "Save lines"
         _approve.Text = "Approve"
         _pay.Text = "Mark paid"
         _reopen.Text = "Reopen"
-        bar.Controls.Add(_exit)
-        For Each button As Button In {_reopen, _pay, _approve, _save, _loadSaved, _prepare}
-            bar.Controls.Add(button)
-        Next
+        BuildStandardLayout(fields, New Button() {_reopen, _pay, _approve, _save, _loadSaved, _prepare, _exit}, lists)
         AddHandler _prepare.Click, Sub(sender As Object, e As EventArgs) DoPrepare()
         AddHandler _loadSaved.Click, Sub(sender As Object, e As EventArgs) DoLoadSaved()
         AddHandler _save.Click, Sub(sender As Object, e As EventArgs) DoSave()

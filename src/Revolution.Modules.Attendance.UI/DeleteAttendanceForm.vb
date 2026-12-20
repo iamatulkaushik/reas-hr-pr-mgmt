@@ -29,10 +29,6 @@ Friend NotInheritable Class DeleteAttendanceForm
     End Sub
 
     Private Sub BuildLayout()
-        Dim top As New FlowLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True}
-        top.Controls.Add(New Label With {.Text = "Day", .AutoSize = True, .Margin = New Padding(0, 6, 6, 0)})
-        top.Controls.Add(_day)
-        _grid.Dock = DockStyle.Fill
         _grid.AllowUserToAddRows = False
         _grid.AllowUserToDeleteRows = False
         _grid.RowHeadersVisible = False
@@ -41,13 +37,13 @@ Friend NotInheritable Class DeleteAttendanceForm
         _grid.Columns.Add(New DataGridViewTextBoxColumn With {.HeaderText = "Code", .FillWeight = 20.0F, .ReadOnly = True})
         _grid.Columns.Add(New DataGridViewTextBoxColumn With {.HeaderText = "Employee", .FillWeight = 50.0F, .ReadOnly = True})
         _grid.Columns.Add(New DataGridViewTextBoxColumn With {.HeaderText = "Marked as", .FillWeight = 20.0F, .ReadOnly = True})
-        Dim bar = CreateButtonBar()
         _deleteButton.Enabled = _canDelete
-        bar.Controls.Add(_deleteButton)
-        bar.Controls.Add(_closeButton)
         CancelButton = _closeButton
-        Content.Controls.Add(_grid)
-        Content.Controls.Add(top)
+
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Day", _day)
+        BuildStandardLayout(fields, New Button() {_deleteButton, _closeButton}, _grid)
+
         AddHandler _day.ValueChanged, Sub(sender As Object, e As EventArgs) LoadDay()
         AddHandler _deleteButton.Click, Sub(sender As Object, e As EventArgs) DeleteTicked()
         AddHandler _grid.CurrentCellDirtyStateChanged, Sub(sender As Object, e As EventArgs) CommitTick()

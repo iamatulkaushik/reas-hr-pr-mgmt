@@ -10,16 +10,15 @@ Imports Revolution.Modules.Attendance
 Friend NotInheritable Class ShiftAssignForm
     Inherits BaseForm
 
-    Private Const ListWidth As Integer = 420
+    Private Const EmployeeListPercent As Single = 40.0F
     Private Const FormWidth As Integer = 960
     Private Const FormHeight As Integer = 560
-    Private Const GridHeight As Integer = 200
     Private Const DateFormat As String = "dd-MM-yyyy"
     Private Const OpenEnded As String = "Open"
 
     Private ReadOnly _services As AttendanceServices
     Private ReadOnly _canEdit As Boolean
-    Private ReadOnly _search As New TextBox() With {.Dock = DockStyle.Top}
+    Private ReadOnly _search As New TextBox() With {}
     Private ReadOnly _employeeGrid As New DataGridView()
     Private ReadOnly _historyGrid As New DataGridView()
     Private ReadOnly _who As New Label() With {.AutoSize = True, .Font = New Font("Segoe UI", 10.5F, FontStyle.Bold)}
@@ -41,31 +40,32 @@ Friend NotInheritable Class ShiftAssignForm
     End Sub
 
     Private Sub BuildLayout()
-        Dim listPanel As New Panel With {.Dock = DockStyle.Left, .Width = ListWidth}
         ConfigureGrid(_employeeGrid, New String() {"Code", "Employee"})
-        _employeeGrid.Dock = DockStyle.Fill
-        listPanel.Controls.Add(_employeeGrid)
-        listPanel.Controls.Add(_search)
-
-        Dim details As New Panel With {.Dock = DockStyle.Fill, .Padding = New Padding(Theme.Space2)}
-        Dim layout As New TableLayoutPanel With {.ColumnCount = 1, .Dock = DockStyle.Top, .AutoSize = True}
-        layout.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
         ConfigureGrid(_historyGrid, New String() {"Shift", "From", "To"})
-        _historyGrid.Height = GridHeight
-        _historyGrid.Dock = DockStyle.Top
-        layout.Controls.Add(_who)
-        layout.Controls.Add(_historyGrid)
-        AddField(layout, "New shift", _shift)
-        AddField(layout, "Effective from", _from)
-        details.Controls.Add(layout)
-
-        Content.Controls.Add(details)
-        Content.Controls.Add(listPanel)
-        Dim bar = CreateButtonBar()
         _assignButton.Enabled = _canEdit
-        bar.Controls.Add(_assignButton)
-        bar.Controls.Add(_closeButton)
         CancelButton = _closeButton
+
+        ' The list area: the employees on the left, the chosen employee's shift history on the right.
+        Dim lists As New TableLayoutPanel With {.ColumnCount = 2, .RowCount = 2, .Margin = New Padding(0)}
+        lists.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, EmployeeListPercent))
+        lists.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F - EmployeeListPercent))
+        lists.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        lists.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        lists.Controls.Add(New Label With {.Text = "Employees", .AutoSize = True, .Margin = New Padding(0, 0, 0, 2)}, 0, 0)
+        lists.Controls.Add(New Label With {.Text = "Shift history", .AutoSize = True, .Margin = New Padding(Theme.Space2, 0, 0, 2)}, 1, 0)
+        _employeeGrid.Dock = DockStyle.Fill
+        _historyGrid.Dock = DockStyle.Fill
+        _historyGrid.Margin = New Padding(Theme.Space2, 0, 0, 0)
+        lists.Controls.Add(_employeeGrid, 0, 1)
+        lists.Controls.Add(_historyGrid, 1, 1)
+
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Find employee (code or name)", _search)
+        AddField(fields, "Chosen employee", _who)
+        AddField(fields, "New shift", _shift)
+        AddField(fields, "Effective from", _from)
+        BuildStandardLayout(fields, New Button() {_assignButton, _closeButton}, lists)
+
         AddHandler _search.TextChanged, Sub(sender As Object, e As EventArgs) FillEmployees()
         AddHandler _employeeGrid.SelectionChanged, AddressOf OnEmployeeSelected
         AddHandler _assignButton.Click, Sub(sender As Object, e As EventArgs) Assign()

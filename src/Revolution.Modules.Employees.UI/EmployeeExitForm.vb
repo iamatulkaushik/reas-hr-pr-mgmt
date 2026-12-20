@@ -44,7 +44,6 @@ Friend NotInheritable Class EmployeeExitForm
 
     Private Sub BuildLayout()
         ConfigureGrid()
-        Content.Controls.Add(_grid)
 
         _search.MaxLength = 100
         _includeLeft.Text = "Include employees who have left"
@@ -56,29 +55,30 @@ Friend NotInheritable Class EmployeeExitForm
         _reason.Items.Add(EmployeeStatus.Absconded.ToString())
         _reason.SelectedIndex = 0
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Search (name or code)", _search)
-        AddField(layout, "List", _includeLeft)
-        AddField(layout, "Reason for leaving", _reason)
-        AddField(layout, "Exit date", _exitDate)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Search (name or code)", _search)
+        AddField(fields, "List", _includeLeft)
+        AddField(fields, "Reason for leaving", _reason)
+        AddField(fields, "Exit date", _exitDate)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
+        Dim buttons As New List(Of Button)()
+        AddButton(buttons, _find, "Find", Sub() DoFind())
+        AddButton(buttons, _record, "Record exit", Sub() DoRecordExit())
+        AddButton(buttons, _reactivate, "Reactivate", Sub() DoReactivate())
+        If _openSettlement IsNot Nothing Then AddButton(buttons, _settle, "Open Full and Final", Sub() DoSettle())
         _exit.Text = "Exit"
         _exit.DialogResult = DialogResult.Cancel
-        CancelButton = _exit
-        bar.Controls.Add(_exit)
-        If _openSettlement IsNot Nothing Then AddButton(bar, _settle, "Open Full and Final", Sub() DoSettle())
-        AddButton(bar, _reactivate, "Reactivate", Sub() DoReactivate())
-        AddButton(bar, _record, "Record exit", Sub() DoRecordExit())
-        AddButton(bar, _find, "Find", Sub() DoFind())
+        buttons.Add(_exit)
         _record.Enabled = _canEdit
         _reactivate.Enabled = _canEdit
+        CancelButton = _exit
+        AcceptButton = _find
+        BuildStandardLayout(fields, buttons, _grid)
     End Sub
 
-    Private Shared Sub AddButton(bar As FlowLayoutPanel, button As Button, text As String, action As Action)
+    Private Shared Sub AddButton(buttons As List(Of Button), button As Button, text As String, action As Action)
         button.Text = text
-        button.AutoSize = True
-        bar.Controls.Add(button)
+        buttons.Add(button)
         AddHandler button.Click, Sub(sender As Object, e As EventArgs) action()
     End Sub
 
@@ -136,7 +136,6 @@ Friend NotInheritable Class EmployeeExitForm
         If advice.Value.IsBlocked Then
             If Not _canOverrule Then
                 SetFieldError(_exitDate, advice.Value.Blocked)
-                ShowError(advice.Value.Blocked)
                 Return
             End If
             Dim sure As String = advice.Value.Blocked & Environment.NewLine & Environment.NewLine & "Record the exit anyway, as the Owner?"
@@ -168,7 +167,6 @@ Friend NotInheritable Class EmployeeExitForm
     Private Sub Finish(result As OperationResult, field As Control, done As String)
         If Not result.Succeeded Then
             SetFieldError(field, result.Message)
-            ShowError(result.Message)
             Return
         End If
         DoFind()

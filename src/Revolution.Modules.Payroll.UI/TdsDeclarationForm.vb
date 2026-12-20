@@ -52,7 +52,6 @@ Friend NotInheritable Class TdsDeclarationForm
         _tabs.TabPages.Add(GridPage("Rent", _rents, {"From month (yyyymm)", "To month (yyyymm)", "Monthly rent", "City", "Landlord", "Relationship", "Address", "Landlord PAN"}))
         _rents.Columns.Add(PanOptionColumn())
         _tabs.TabPages.Add(PrevPage())
-        Content.Controls.Add(_tabs)
 
         _employeeId.Minimum = 1D
         _employeeId.Maximum = Integer.MaxValue
@@ -63,21 +62,21 @@ Friend NotInheritable Class TdsDeclarationForm
         _regime.DataSource = [Enum].GetValues(GetType(TdsRegime))
         _regime.SelectedItem = TdsRegime.New
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Employee id", _employeeId)
-        AddField(layout, "Financial year starting in", _year)
-        AddField(layout, "Tax regime", _regime)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Employee id", _employeeId)
+        AddField(fields, "Financial year starting in", _year)
+        AddField(fields, "Tax regime", _regime)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
+        ' The buttons run right to left: Exit at the far left, then Load, Save declaration, Submit, Lock, Back to draft.
         _exit.Text = "Exit"
         _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
-        bar.Controls.Add(_exit)
-        For Each pair In {Tuple.Create(_draft, "Back to draft"), Tuple.Create(_lock, "Lock"), Tuple.Create(_submit, "Submit"), Tuple.Create(_save, "Save declaration"), Tuple.Create(_load, "Load")}
-            pair.Item1.Text = pair.Item2
-            pair.Item1.AutoSize = True
-            bar.Controls.Add(pair.Item1)
-        Next
+        _draft.Text = "Back to draft"
+        _lock.Text = "Lock"
+        _submit.Text = "Submit"
+        _save.Text = "Save declaration"
+        _load.Text = "Load"
+        BuildStandardLayout(fields, New Button() {_draft, _lock, _submit, _save, _load, _exit}, _tabs)
         AddHandler _load.Click, Sub(sender As Object, e As EventArgs) DoLoad()
         AddHandler _save.Click, Sub(sender As Object, e As EventArgs) DoSave()
         AddHandler _submit.Click, Sub(sender As Object, e As EventArgs) DoStatus(TdsDeclarationStatus.Submitted, "Submitted.")

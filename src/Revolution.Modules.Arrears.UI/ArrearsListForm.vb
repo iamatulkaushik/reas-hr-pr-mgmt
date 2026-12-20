@@ -40,7 +40,6 @@ Friend NotInheritable Class ArrearsListForm
 
     Private Sub BuildLayout()
         ConfigureGrid()
-        Content.Controls.Add(_grid)
 
         _employeeId.Minimum = 0D
         _employeeId.Maximum = Integer.MaxValue
@@ -52,32 +51,25 @@ Friend NotInheritable Class ArrearsListForm
         _includeCancelled.AutoSize = True
         _cancelReason.MaxLength = ArrearsService.MaxReasonLength
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Employee id (0 for everyone)", _employeeId)
-        AddField(layout, "Months", _useMonths)
-        AddField(layout, "First wage month", _fromMonth)
-        AddField(layout, "Last wage month", _toMonth)
-        AddField(layout, "Cancelled", _includeCancelled)
-        AddField(layout, "Reason to cancel the picked claim", _cancelReason)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Employee id (0 for everyone)", _employeeId)
+        AddField(fields, "First wage month", _fromMonth)
+        AddField(fields, "Last wage month", _toMonth)
+        AddField(fields, "Months", _useMonths)
+        AddField(fields, "Cancelled", _includeCancelled)
+        AddWideField(fields, "Reason to cancel the picked claim", _cancelReason)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
+        _load.Text = "Load"
+        _newClaim.Text = "New claim"
+        _payRun.Text = "Pay in a run"
+        _payRun.Visible = _services.Run IsNot Nothing
+        _cancel.Text = "Cancel claim"
         _exit.Text = "Exit"
         _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
-        _cancel.Text = "Cancel claim"
-        _cancel.AutoSize = True
-        _newClaim.Text = "New claim"
-        _newClaim.AutoSize = True
-        _load.Text = "Load"
-        _load.AutoSize = True
-        bar.Controls.Add(_exit)
-        bar.Controls.Add(_cancel)
-        _payRun.Text = "Pay in a run"
-        _payRun.AutoSize = True
-        _payRun.Visible = _services.Run IsNot Nothing
-        bar.Controls.Add(_payRun)
-        bar.Controls.Add(_newClaim)
-        bar.Controls.Add(_load)
+        AcceptButton = _load
+        BuildStandardLayout(fields, New Button() {_load, _newClaim, _payRun, _cancel, _exit}, _grid)
+
         AddHandler _load.Click, Sub(sender As Object, e As EventArgs) DoLoad()
         AddHandler _cancel.Click, Sub(sender As Object, e As EventArgs) DoCancel()
         AddHandler _newClaim.Click, Sub(sender As Object, e As EventArgs) DoNewClaim()
@@ -158,7 +150,6 @@ Friend NotInheritable Class ArrearsListForm
         Dim result As OperationResult = _services.Arrears.Cancel(picked.ClaimId, _cancelReason.Text)
         If Not result.Succeeded Then
             SetFieldError(_cancelReason, result.Message)
-            ShowError(result.Message)
             Return
         End If
         _cancelReason.Clear()

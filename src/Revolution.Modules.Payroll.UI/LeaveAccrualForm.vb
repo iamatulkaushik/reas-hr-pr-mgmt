@@ -42,7 +42,6 @@ Friend NotInheritable Class LeaveAccrualForm
 
     Private Sub BuildLayout()
         ConfigureGrid()
-        Content.Controls.Add(_grid)
 
         _leaveType.DropDownStyle = ComboBoxStyle.DropDownList
         _earned.DecimalPlaces = 2
@@ -65,30 +64,24 @@ Friend NotInheritable Class LeaveAccrualForm
         _month.CustomFormat = MonthFormat
         _month.ShowUpDown = True
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Leave type", _leaveType)
-        AddField(layout, "Days earned", _earned)
-        AddField(layout, "For every (days worked)", _per)
-        AddField(layout, "Fraction", _rounding)
-        AddField(layout, "Balance limit", _useCap)
-        AddField(layout, "Limit (days)", _cap)
-        AddField(layout, "Month to post", _month)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Leave type", _leaveType)
+        AddField(fields, "Days earned", _earned)
+        AddField(fields, "For every (days worked)", _per)
+        AddField(fields, "Fraction", _rounding)
+        AddField(fields, "Balance limit", _useCap)
+        AddField(fields, "Limit (days)", _cap)
+        AddField(fields, "Month to post", _month)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
+        ' The buttons run right to left: Exit at the far left, then Save rule, Preview month, Post month.
         _exit.Text = "Exit"
         _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
         _post.Text = "Post month"
-        _post.AutoSize = True
         _post.Enabled = False
         _preview.Text = "Preview month"
-        _preview.AutoSize = True
         _saveRule.Text = "Save rule"
-        _saveRule.AutoSize = True
-        bar.Controls.Add(_exit)
-        bar.Controls.Add(_post)
-        bar.Controls.Add(_preview)
-        bar.Controls.Add(_saveRule)
+        BuildStandardLayout(fields, New Button() {_post, _preview, _saveRule, _exit}, _grid)
         AddHandler _useCap.CheckedChanged, Sub(sender As Object, e As EventArgs) _cap.Enabled = _useCap.Checked
         AddHandler _leaveType.SelectedIndexChanged, Sub(sender As Object, e As EventArgs) ShowRule()
         AddHandler _month.ValueChanged, Sub(sender As Object, e As EventArgs) ForgetPreview()

@@ -27,10 +27,6 @@ Friend NotInheritable Class MonthlyViewForm
     End Sub
 
     Private Sub BuildLayout()
-        Dim top As New FlowLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True}
-        top.Controls.Add(New Label With {.Text = "Month", .AutoSize = True, .Margin = New Padding(0, 6, 6, 0)})
-        top.Controls.Add(_month)
-        _grid.Dock = DockStyle.Fill
         _grid.AllowUserToAddRows = False
         _grid.AllowUserToDeleteRows = False
         _grid.ReadOnly = True
@@ -39,12 +35,23 @@ Friend NotInheritable Class MonthlyViewForm
         For Each header In New String() {"Code", "Employee", "Days employed", "Present", "Half", "Weekly off", "Holiday", "Paid leave", "Absent", "OT hours", "Total", "Status"}
             _grid.Columns.Add(New DataGridViewTextBoxColumn With {.HeaderText = header, .FillWeight = If(header = "Employee", 26.0F, 10.0F)})
         Next
-        Dim bar = CreateButtonBar()
-        bar.Controls.Add(_closeButton)
         CancelButton = _closeButton
-        Content.Controls.Add(_grid)
-        Content.Controls.Add(_totals)
-        Content.Controls.Add(top)
+
+        ' The list area: the employees, then the totals line.
+        _totals.Dock = DockStyle.Fill
+        _totals.AutoSize = True
+        _totals.Margin = New Padding(0, Theme.Space1, 0, 0)
+        Dim rowsPanel As New TableLayoutPanel With {.ColumnCount = 1, .RowCount = 2, .Margin = New Padding(0)}
+        rowsPanel.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        rowsPanel.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        rowsPanel.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        rowsPanel.Controls.Add(_grid, 0, 0)
+        rowsPanel.Controls.Add(_totals, 0, 1)
+
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Month", _month)
+        BuildStandardLayout(fields, New Button() {_closeButton}, rowsPanel)
+
         AddHandler _month.ValueChanged, Sub(sender As Object, e As EventArgs) LoadRows()
     End Sub
 

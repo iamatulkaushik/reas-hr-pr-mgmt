@@ -13,7 +13,7 @@ Friend NotInheritable Class LeaveLedgerForm
 
     Private Const FormWidth As Integer = 1000
     Private Const FormHeight As Integer = 780
-    Private Const BalanceHeight As Integer = 150
+    Private Const BalancesPercent As Single = 35.0F
     Private Const MaxDays As Decimal = 366D
 
     Private ReadOnly _services As PayrollServices
@@ -48,9 +48,6 @@ Friend NotInheritable Class LeaveLedgerForm
     Private Sub BuildLayout()
         ConfigureGrid(_entries)
         ConfigureGrid(_balances)
-        _entries.Dock = DockStyle.Fill
-        _balances.Dock = DockStyle.Top
-        _balances.Height = BalanceHeight
         AddColumn(_balances, NameOf(BalanceRow.Name), "Leave type", 20, False)
         AddColumn(_balances, NameOf(BalanceRow.Accrued), "Accrued", 10, True)
         AddColumn(_balances, NameOf(BalanceRow.CarriedForward), "Carried forward", 12, True)
@@ -65,8 +62,6 @@ Friend NotInheritable Class LeaveLedgerForm
         AddColumn(_entries, NameOf(EntryRow.Days), "Days", 10, True)
         AddColumn(_entries, NameOf(EntryRow.Year), "Leave year", 10, False)
         AddColumn(_entries, NameOf(EntryRow.Note), "Note", 30, False)
-        Content.Controls.Add(_entries)
-        Content.Controls.Add(_balances)
 
         _employeeId.Minimum = 1D
         _employeeId.Maximum = Integer.MaxValue
@@ -87,29 +82,41 @@ Friend NotInheritable Class LeaveLedgerForm
         _maxCarry.DecimalPlaces = 2
         _maxCarry.Maximum = MaxDays
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Employee id", _employeeId)
-        AddField(layout, "Leave type", _leaveType)
-        AddField(layout, "Entry", _kind)
-        AddField(layout, "Date", _date)
-        AddField(layout, "Days", _days)
-        AddField(layout, "Note", _note)
-        AddField(layout, "New type: code", _typeCode)
-        AddField(layout, "New type: name", _typeName)
-        AddField(layout, "New type: encashment", _encashable)
-        AddField(layout, "New type: most days to encash (0 for no limit)", _maxEncash)
-        AddField(layout, "New type: most days to carry forward (0 for no limit)", _maxCarry)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Employee id", _employeeId)
+        AddField(fields, "Leave type", _leaveType)
+        AddField(fields, "Entry", _kind)
+        AddField(fields, "Date", _date)
+        AddField(fields, "Days", _days)
+        AddWideField(fields, "Note", _note)
+        AddField(fields, "New type: code", _typeCode)
+        AddField(fields, "New type: name", _typeName)
+        AddField(fields, "New type: encashment", _encashable)
+        AddField(fields, "New type: most days to encash (0 for no limit)", _maxEncash)
+        AddField(fields, "New type: most days to carry forward (0 for no limit)", _maxCarry)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
+        ' The list area: the balance of every leave type, then the ledger entries.
+        _balances.Dock = DockStyle.Fill
+        _entries.Dock = DockStyle.Fill
+        Dim lists As New TableLayoutPanel With {.ColumnCount = 1, .RowCount = 4, .Margin = New Padding(0)}
+        lists.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        lists.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        lists.RowStyles.Add(New RowStyle(SizeType.Percent, BalancesPercent))
+        lists.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        lists.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F - BalancesPercent))
+        lists.Controls.Add(New Label With {.Text = "Balances", .AutoSize = True, .Margin = New Padding(0, 0, 0, 2)}, 0, 0)
+        lists.Controls.Add(_balances, 0, 1)
+        lists.Controls.Add(New Label With {.Text = "Ledger entries", .AutoSize = True, .Margin = New Padding(0, Theme.Space1, 0, 2)}, 0, 2)
+        lists.Controls.Add(_entries, 0, 3)
+
+        ' The buttons run right to left: Exit at the far left, then Save leave type, Load, Post entry.
         _exit.Text = "Exit"
         _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
-        bar.Controls.Add(_exit)
-        For Each pair In {Tuple.Create(_saveType, "Save leave type"), Tuple.Create(_post, "Post entry"), Tuple.Create(_load, "Load")}
-            pair.Item1.Text = pair.Item2
-            pair.Item1.AutoSize = True
-            bar.Controls.Add(pair.Item1)
-        Next
+        _post.Text = "Post entry"
+        _load.Text = "Load"
+        _saveType.Text = "Save leave type"
+        BuildStandardLayout(fields, New Button() {_post, _load, _saveType, _exit}, lists)
         AddHandler _load.Click, Sub(sender As Object, e As EventArgs) DoLoad()
         AddHandler _post.Click, Sub(sender As Object, e As EventArgs) DoPost()
         AddHandler _saveType.Click, Sub(sender As Object, e As EventArgs) DoSaveType()

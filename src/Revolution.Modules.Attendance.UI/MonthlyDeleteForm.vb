@@ -30,10 +30,6 @@ Friend NotInheritable Class MonthlyDeleteForm
     End Sub
 
     Private Sub BuildLayout()
-        Dim top As New FlowLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True}
-        top.Controls.Add(New Label With {.Text = "Month", .AutoSize = True, .Margin = New Padding(0, 6, 6, 0)})
-        top.Controls.Add(_month)
-        _grid.Dock = DockStyle.Fill
         _grid.AllowUserToAddRows = False
         _grid.AllowUserToDeleteRows = False
         _grid.RowHeadersVisible = False
@@ -42,13 +38,13 @@ Friend NotInheritable Class MonthlyDeleteForm
         _grid.Columns.Add(New DataGridViewTextBoxColumn With {.HeaderText = "Code", .FillWeight = 20.0F, .ReadOnly = True})
         _grid.Columns.Add(New DataGridViewTextBoxColumn With {.HeaderText = "Employee", .FillWeight = 45.0F, .ReadOnly = True})
         _grid.Columns.Add(New DataGridViewTextBoxColumn With {.HeaderText = "Days entered", .FillWeight = 25.0F, .ReadOnly = True})
-        Dim bar = CreateButtonBar()
         _deleteButton.Enabled = _canDelete
-        bar.Controls.Add(_deleteButton)
-        bar.Controls.Add(_closeButton)
         CancelButton = _closeButton
-        Content.Controls.Add(_grid)
-        Content.Controls.Add(top)
+
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Month", _month)
+        BuildStandardLayout(fields, New Button() {_deleteButton, _closeButton}, _grid)
+
         AddHandler _month.ValueChanged, Sub(sender As Object, e As EventArgs) LoadRows()
         AddHandler _deleteButton.Click, Sub(sender As Object, e As EventArgs) DeleteTicked()
         AddHandler _grid.CurrentCellDirtyStateChanged, Sub(sender As Object, e As EventArgs) CommitTick()

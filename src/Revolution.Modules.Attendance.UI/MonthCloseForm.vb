@@ -7,6 +7,7 @@ Imports Revolution.Modules.Attendance
 Friend NotInheritable Class MonthCloseForm
     Inherits BaseForm
 
+    Private Const BlockersPercent As Single = 40.0F
     Private Const FormWidth As Integer = 900
     Private Const FormHeight As Integer = 580
     Private Const MonthFormat As String = "MM-yyyy"
@@ -40,16 +41,9 @@ Friend NotInheritable Class MonthCloseForm
         _month.CustomFormat = MonthFormat
         _month.ShowUpDown = True
         _month.MaxDate = Date.Today
-        Dim top As New FlowLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True}
-        top.Controls.Add(New Label With {.Text = "Month", .AutoSize = True, .Margin = New Padding(0, 6, 6, 0)})
-        top.Controls.Add(_month)
-        top.Controls.Add(_state)
         _state.AutoSize = True
-        _state.Margin = New Padding(Theme.Space2, 6, 0, 0)
+        _state.Margin = New Padding(0, 4, 0, 0)
 
-        _blockers.Dock = DockStyle.Top
-        _blockers.Height = 200
-        _history.Dock = DockStyle.Fill
         _history.View = View.Details
         _history.FullRowSelect = True
         _history.Columns.Add("Action", 90)
@@ -57,19 +51,31 @@ Friend NotInheritable Class MonthCloseForm
         _history.Columns.Add("User id", 80)
         _history.Columns.Add("Reason", 480)
 
-        Dim bar = CreateButtonBar()
+        ' The list area: the employees that block the close, then the close and reopen history.
+        _blockers.Dock = DockStyle.Fill
+        _history.Dock = DockStyle.Fill
+        Dim lists As New TableLayoutPanel With {.ColumnCount = 1, .RowCount = 4, .Margin = New Padding(0)}
+        lists.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        lists.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        lists.RowStyles.Add(New RowStyle(SizeType.Percent, BlockersPercent))
+        lists.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        lists.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F - BlockersPercent))
+        lists.Controls.Add(New Label With {.Text = "Employees that block the close", .AutoSize = True, .Margin = New Padding(0, 0, 0, 2)}, 0, 0)
+        lists.Controls.Add(_blockers, 0, 1)
+        lists.Controls.Add(New Label With {.Text = "Close and reopen history", .AutoSize = True, .Margin = New Padding(0, Theme.Space1, 0, 2)}, 0, 2)
+        lists.Controls.Add(_history, 0, 3)
+
         _closeButton.Text = "Close month"
         _reopenButton.Text = "Reopen..."
         _exitButton.Text = "Exit"
         _exitButton.DialogResult = DialogResult.Cancel
-        bar.Controls.Add(_closeButton)
-        bar.Controls.Add(_reopenButton)
-        bar.Controls.Add(_exitButton)
         CancelButton = _exitButton
 
-        Content.Controls.Add(_history)
-        Content.Controls.Add(_blockers)
-        Content.Controls.Add(top)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Month", _month)
+        AddField(fields, "State", _state)
+        BuildStandardLayout(fields, New Button() {_closeButton, _reopenButton, _exitButton}, lists)
+
         AddHandler _month.ValueChanged, Sub(sender As Object, e As EventArgs) RefreshView()
         AddHandler _closeButton.Click, Sub(sender As Object, e As EventArgs) CloseSelected()
         AddHandler _reopenButton.Click, Sub(sender As Object, e As EventArgs) ReopenSelected()

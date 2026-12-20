@@ -55,29 +55,26 @@ Friend NotInheritable Class MonthlySingleForm
     End Function
 
     Private Sub BuildLayout()
-        Dim table As New TableLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True, .ColumnCount = 2}
-        table.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
-        table.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
-        AddLine(table, "Month", _month)
-        AddLine(table, "Employee", _employee)
-        AddLine(table, "Days employed", _window)
-        AddLine(table, "Present days", _present)
-        AddLine(table, "Half days", _half)
-        AddLine(table, "Weekly off days", _weeklyOff)
-        AddLine(table, "Holiday days", _holiday)
-        AddLine(table, "Paid leave days", _paidLeave)
-        AddLine(table, "Absent days", _absent)
-        AddLine(table, "Overtime hours", _overtime)
-        AddLine(table, "Remarks", _remarks)
-        AddLine(table, "Total", _total)
-        Dim bar = CreateButtonBar()
         _saveButton.Enabled = _canEdit
         _fillRules.Enabled = _canEdit
-        bar.Controls.Add(_saveButton)
-        bar.Controls.Add(_fillRules)
-        bar.Controls.Add(_closeButton)
         CancelButton = _closeButton
-        Content.Controls.Add(table)
+
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Month", _month)
+        AddWideField(fields, "Employee", _employee)
+        AddField(fields, "Days employed", _window)
+        AddField(fields, "Present days", _present)
+        AddField(fields, "Half days", _half)
+        AddField(fields, "Weekly off days", _weeklyOff)
+        AddField(fields, "Holiday days", _holiday)
+        AddField(fields, "Paid leave days", _paidLeave)
+        AddField(fields, "Absent days", _absent)
+        AddField(fields, "Overtime hours", _overtime)
+        AddWideField(fields, "Remarks", _remarks)
+        AddField(fields, "Total", _total)
+        ' This screen has no list; the empty area below keeps the fields on top and the buttons in the same place as on every screen.
+        BuildStandardLayout(fields, New Button() {_saveButton, _fillRules, _closeButton}, New Panel())
+
         AddHandler _month.ValueChanged, Sub(sender As Object, e As EventArgs) LoadMonth()
         AddHandler _employee.SelectedIndexChanged, Sub(sender As Object, e As EventArgs) ShowEmployee()
         For Each box As NumericUpDown In New NumericUpDown() {_present, _half, _weeklyOff, _holiday, _paidLeave, _absent}
@@ -85,12 +82,6 @@ Friend NotInheritable Class MonthlySingleForm
         Next
         AddHandler _saveButton.Click, Sub(sender As Object, e As EventArgs) SaveRow()
         AddHandler _fillRules.Click, Sub(sender As Object, e As EventArgs) FillFromRules()
-    End Sub
-
-    Private Shared Sub AddLine(table As TableLayoutPanel, caption As String, control As Control)
-        table.Controls.Add(New Label With {.Text = caption, .AutoSize = True, .Margin = New Padding(0, 8, 12, 0)})
-        control.Margin = New Padding(0, 4, 0, 4)
-        table.Controls.Add(control)
     End Sub
 
     Protected Overrides Sub OnLoad(e As EventArgs)

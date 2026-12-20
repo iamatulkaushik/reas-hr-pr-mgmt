@@ -40,7 +40,6 @@ Friend NotInheritable Class BonusRunForm
 
     Private Sub BuildLayout()
         ConfigureGrid()
-        Content.Controls.Add(_grid)
 
         Dim lastYear As Integer = If(Date.Today.Month >= 4, Date.Today.Year - 1, Date.Today.Year - 2)
         _year.Minimum = MinYear
@@ -57,23 +56,18 @@ Friend NotInheritable Class BonusRunForm
         _payMonth.Maximum = 12D
         _payMonth.Value = Date.Today.Month
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Accounting year starting April", _year)
-        AddField(layout, "Bonus % (inside the rule's range)", _pct)
-        AddField(layout, "Pay year", _payYear)
-        AddField(layout, "Pay month", _payMonth)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Accounting year starting April", _year)
+        AddField(fields, "Bonus % (inside the rule's range)", _pct)
+        AddField(fields, "Pay year", _payYear)
+        AddField(fields, "Pay month", _payMonth)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
         _exit.Text = "Exit"
         _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
-        bar.Controls.Add(_exit)
         _make.Text = "Make bonus run"
-        _make.AutoSize = True
-        bar.Controls.Add(_make)
         _preview.Text = "Preview"
-        _preview.AutoSize = True
-        bar.Controls.Add(_preview)
+        BuildStandardLayout(fields, New Button() {_make, _preview, _exit}, _grid)
         AddHandler _preview.Click, Sub(sender As Object, e As EventArgs) DoPreview()
         AddHandler _make.Click, Sub(sender As Object, e As EventArgs) DoMake()
         AddHandler _year.ValueChanged, Sub(sender As Object, e As EventArgs) Invalidate_()

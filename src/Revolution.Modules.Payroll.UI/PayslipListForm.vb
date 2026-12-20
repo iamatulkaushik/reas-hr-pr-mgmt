@@ -35,31 +35,26 @@ Friend NotInheritable Class PayslipListForm
 
     Private Sub BuildLayout()
         ConfigureGrid()
-        Content.Controls.Add(_grid)
 
         _runId.Minimum = 1D
         _runId.Maximum = Integer.MaxValue
         _employeeId.Minimum = 0D
         _employeeId.Maximum = Integer.MaxValue
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Run id", _runId)
-        AddField(layout, "Employee id (0 for everyone)", _employeeId)
         _fullIds.Text = "Print full ids (approved runs, needs Export)"
         _fullIds.AutoSize = True
-        AddField(layout, "Ids", _fullIds)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Run id", _runId)
+        AddField(fields, "Employee id (0 for everyone)", _employeeId)
+        AddWideField(fields, "Ids", _fullIds)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
         _exit.Text = "Exit"
         CancelButton = _exit
         AddHandler _exit.Click, Sub(sender As Object, e As EventArgs) Close()
         _load.Text = "Load"
-        _load.AutoSize = True
-        bar.Controls.Add(_exit)
         _print.Text = "Print..."
-        _print.AutoSize = True
-        bar.Controls.Add(_load)
-        bar.Controls.Add(_print)
+        AcceptButton = _load
+        BuildStandardLayout(fields, New Button() {_load, _print, _exit}, _grid)
         AddHandler _load.Click, Sub(sender As Object, e As EventArgs) DoLoad()
         AddHandler _print.Click, Sub(sender As Object, e As EventArgs) DoPrint()
     End Sub

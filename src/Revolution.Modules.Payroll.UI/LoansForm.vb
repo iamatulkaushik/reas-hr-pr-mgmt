@@ -12,7 +12,7 @@ Friend NotInheritable Class LoansForm
 
     Private Const FormWidth As Integer = 1000
     Private Const FormHeight As Integer = 800
-    Private Const LoansHeight As Integer = 150
+    Private Const LoansPercent As Single = 30.0F
     Private Const MaxMoney As Decimal = 99999999D
 
     Private Shared ReadOnly Indian As CultureInfo = CultureInfo.GetCultureInfo("en-IN")
@@ -52,9 +52,6 @@ Friend NotInheritable Class LoansForm
     Private Sub BuildLayout()
         ConfigureGrid(_schedule)
         ConfigureGrid(_loans)
-        _schedule.Dock = DockStyle.Fill
-        _loans.Dock = DockStyle.Top
-        _loans.Height = LoansHeight
         _loans.MultiSelect = False
         _loans.SelectionMode = DataGridViewSelectionMode.FullRowSelect
         AddColumn(_loans, NameOf(LoanRow.LoanId), "Loan id", 8, False)
@@ -70,8 +67,6 @@ Friend NotInheritable Class LoansForm
         AddColumn(_schedule, NameOf(ScheduleRow.InterestPart), "Interest part", 14, True)
         AddColumn(_schedule, NameOf(ScheduleRow.Amount), "Instalment", 14, True)
         AddColumn(_schedule, NameOf(ScheduleRow.Recovered), "Recovered", 14, True)
-        Content.Controls.Add(_schedule)
-        Content.Controls.Add(_loans)
         AddHandler _loans.SelectionChanged, Sub(sender As Object, e As EventArgs) ShowSelectedSchedule()
 
         _employeeId.Minimum = 1D
@@ -97,30 +92,43 @@ Friend NotInheritable Class LoansForm
         _typeMax.Maximum = 600D
         _typeMax.Value = 24D
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Employee id", _employeeId)
-        AddField(layout, "Loan type", _loanType)
-        AddField(layout, "Principal (rupees)", _principal)
-        AddField(layout, "Installments", _installments)
-        AddField(layout, "First due year", _firstYear)
-        AddField(layout, "First due month", _firstMonth)
-        AddField(layout, "Sanction date", _sanctionDate)
-        AddField(layout, "New type: name", _typeName)
-        AddField(layout, "New type: interest method", _typeMethod)
-        AddField(layout, "New type: interest per year (%)", _typeInterest)
-        AddField(layout, "New type: most installments", _typeMax)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Employee id", _employeeId)
+        AddField(fields, "Loan type", _loanType)
+        AddField(fields, "Principal (rupees)", _principal)
+        AddField(fields, "Installments", _installments)
+        AddField(fields, "First due year", _firstYear)
+        AddField(fields, "First due month", _firstMonth)
+        AddField(fields, "Sanction date", _sanctionDate)
+        AddField(fields, "New type: name", _typeName)
+        AddField(fields, "New type: interest method", _typeMethod)
+        AddField(fields, "New type: interest per year (%)", _typeInterest)
+        AddField(fields, "New type: most installments", _typeMax)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
+        ' The list area: the employee's loans, then the schedule of the loan picked.
+        _loans.Dock = DockStyle.Fill
+        _schedule.Dock = DockStyle.Fill
+        Dim lists As New TableLayoutPanel With {.ColumnCount = 1, .RowCount = 4, .Margin = New Padding(0)}
+        lists.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        lists.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        lists.RowStyles.Add(New RowStyle(SizeType.Percent, LoansPercent))
+        lists.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        lists.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F - LoansPercent))
+        lists.Controls.Add(New Label With {.Text = "Loans", .AutoSize = True, .Margin = New Padding(0, 0, 0, 2)}, 0, 0)
+        lists.Controls.Add(_loans, 0, 1)
+        lists.Controls.Add(New Label With {.Text = "Schedule of the selected loan", .AutoSize = True, .Margin = New Padding(0, Theme.Space1, 0, 2)}, 0, 2)
+        lists.Controls.Add(_schedule, 0, 3)
+
+        ' The buttons run right to left: Exit at the far left, then Load loans, Save loan type, Preview schedule, Sanction, Cancel selected loan.
         _exit.Text = "Exit"
         _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
-        bar.Controls.Add(_exit)
-        For Each pair In {Tuple.Create(_cancel, "Cancel selected loan"), Tuple.Create(_sanction, "Sanction"), Tuple.Create(_preview, "Preview schedule"),
-                          Tuple.Create(_saveType, "Save loan type"), Tuple.Create(_load, "Load loans")}
-            pair.Item1.Text = pair.Item2
-            pair.Item1.AutoSize = True
-            bar.Controls.Add(pair.Item1)
-        Next
+        _cancel.Text = "Cancel selected loan"
+        _sanction.Text = "Sanction"
+        _preview.Text = "Preview schedule"
+        _saveType.Text = "Save loan type"
+        _load.Text = "Load loans"
+        BuildStandardLayout(fields, New Button() {_cancel, _sanction, _preview, _saveType, _load, _exit}, lists)
         AddHandler _load.Click, Sub(sender As Object, e As EventArgs) DoLoad()
         AddHandler _preview.Click, Sub(sender As Object, e As EventArgs) DoPreview()
         AddHandler _sanction.Click, Sub(sender As Object, e As EventArgs) DoSanction()

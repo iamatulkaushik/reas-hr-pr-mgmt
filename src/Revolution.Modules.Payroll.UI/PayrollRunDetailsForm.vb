@@ -31,7 +31,6 @@ Friend NotInheritable Class PayrollRunDetailsForm
     End Sub
 
     Private Sub BuildLayout()
-        _grid.Dock = DockStyle.Fill
         _grid.ReadOnly = True
         _grid.AllowUserToAddRows = False
         _grid.AllowUserToDeleteRows = False
@@ -49,13 +48,14 @@ Friend NotInheritable Class PayrollRunDetailsForm
         AddColumn(NameOf(LineRow.OtherDeductions), "Other deductions", 10, True)
         AddColumn(NameOf(LineRow.Deductions), "Total deductions", 11, True)
         AddColumn(NameOf(LineRow.NetPay), "Net pay", 11, True)
-        Content.Controls.Add(_grid)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
         _exit.Text = "Close"
         _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
-        bar.Controls.Add(_exit)
+
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Run id", New Label With {.Text = _runId.ToString(CultureInfo.InvariantCulture), .AutoSize = True})
+        BuildStandardLayout(fields, New Button() {_exit}, _grid)
     End Sub
 
     Private Sub AddColumn(property_ As String, header As String, weight As Single, right As Boolean)

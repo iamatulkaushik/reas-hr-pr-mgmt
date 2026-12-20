@@ -41,7 +41,6 @@ Friend NotInheritable Class PayrollLockForm
 
     Private Sub BuildLayout()
         ConfigureGrid()
-        Content.Controls.Add(_grid)
 
         _year.Minimum = MinYear
         _year.Maximum = MaxYear
@@ -51,23 +50,21 @@ Friend NotInheritable Class PayrollLockForm
         _month.Value = Date.Today.Month
         _reason.MaxLength = 200
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Year", _year)
-        AddField(layout, "Month", _month)
-        AddField(layout, "Reason (for Reopen, at least 10 characters)", _reason)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Year", _year)
+        AddField(fields, "Month", _month)
+        AddWideField(fields, "Reason (for Reopen, at least 10 characters)", _reason)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
+        ' The buttons run right to left: Exit at the far left, then Load, Details, Lock payroll, Reopen.
         _exit.Text = "Exit"
         _exit.DialogResult = DialogResult.Cancel
         CancelButton = _exit
-        bar.Controls.Add(_exit)
         Dim actions As Button() = {_reopen, _lock, _details, _load}
         Dim names As String() = {"Reopen", "Lock payroll", "Details", "Load"}
         For index As Integer = 0 To actions.Length - 1
             actions(index).Text = names(index)
-            actions(index).AutoSize = True
-            bar.Controls.Add(actions(index))
         Next
+        BuildStandardLayout(fields, actions.Concat({_exit}), _grid)
         AddHandler _load.Click, Sub(sender As Object, e As EventArgs) LoadRuns("Loaded.")
         AddHandler _lock.Click, Sub(sender As Object, e As EventArgs) DoLock()
         AddHandler _reopen.Click, Sub(sender As Object, e As EventArgs) DoReopen()

@@ -43,16 +43,11 @@ Friend NotInheritable Class DailyAttendanceForm
     End Sub
 
     Private Sub BuildLayout()
-        Dim top As New FlowLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True}
         _date.Format = DateTimePickerFormat.Custom
         _date.CustomFormat = DateFormat
         _date.MaxDate = Date.Today
         _loadButton.Text = "Load (F5)"
-        top.Controls.Add(New Label With {.Text = "Date", .AutoSize = True, .Margin = New Padding(0, 6, 6, 0)})
-        top.Controls.Add(_date)
-        top.Controls.Add(_loadButton)
 
-        _grid.Dock = DockStyle.Fill
         _grid.AllowUserToAddRows = False
         _grid.AllowUserToDeleteRows = False
         _grid.RowHeadersVisible = False
@@ -63,17 +58,16 @@ Friend NotInheritable Class DailyAttendanceForm
         AddColumn(ColStatus, "Status", 15.0F, Not _canEdit)
         AddColumn(ColOvertime, "OT hours", 20.0F, Not _canEdit)
 
-        Dim bar = CreateButtonBar()
         _saveButton.Text = "Save"
         _saveButton.Enabled = _canEdit
         _closeButton.Text = "Close"
         _closeButton.DialogResult = DialogResult.Cancel
-        bar.Controls.Add(_saveButton)
-        bar.Controls.Add(_closeButton)
         CancelButton = _closeButton
 
-        Content.Controls.Add(_grid)
-        Content.Controls.Add(top)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "Date", _date)
+        BuildStandardLayout(fields, New Button() {_saveButton, _loadButton, _closeButton}, _grid)
+
         AddHandler _loadButton.Click, Sub(sender As Object, e As EventArgs) ReloadWithConfirm()
         AddHandler _date.ValueChanged, Sub(sender As Object, e As EventArgs) OnDateChanged()
         AddHandler _saveButton.Click, Sub(sender As Object, e As EventArgs) SaveSheet()

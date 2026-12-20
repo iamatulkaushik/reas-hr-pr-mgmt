@@ -69,35 +69,39 @@ Friend NotInheritable Class PayrollExportForm
 
     Private Sub BuildLayout()
         _runs.DropDownStyle = ComboBoxStyle.DropDownList
-        _problems.Dock = DockStyle.Fill
-        Content.Controls.Add(_problems)
 
-        Dim layout As TableLayoutPanel = CreateFormLayout()
-        AddField(layout, "Payroll run", _runs)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 220}
+        AddWideField(fields, "Payroll run", _runs)
         If _kind = PayrollFileKind.BankFile Then
-            BuildBankFields(layout)
+            BuildBankFields(fields)
         End If
+
+        ' The list area: the warning, then the employees left out of the file.
         Dim warning As New Label With {
             .Text = PlainIdWarning,
             .AutoSize = True,
             .MaximumSize = New Size(FormWidth - 60, 0),
             .ForeColor = Theme.Danger,
-            .Margin = New Padding(0, Theme.Space1, 0, Theme.Space1)}
-        layout.Controls.Add(warning)
-        layout.Controls.Add(New Label With {.Text = "Employees left out of the file (fix them, then build again)", .AutoSize = True})
+            .Margin = New Padding(0, 0, 0, Theme.Space1)}
+        _problems.Dock = DockStyle.Fill
+        Dim lists As New TableLayoutPanel With {.ColumnCount = 1, .RowCount = 3, .Margin = New Padding(0)}
+        lists.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        lists.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        lists.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        lists.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        lists.Controls.Add(warning, 0, 0)
+        lists.Controls.Add(New Label With {.Text = "Employees left out of the file (fix them, then build again)", .AutoSize = True, .Margin = New Padding(0, 0, 0, 2)}, 0, 1)
+        lists.Controls.Add(_problems, 0, 2)
 
-        Dim bar As FlowLayoutPanel = CreateButtonBar()
         _buildButton.Text = "Build and save..."
-        _buildButton.AutoSize = True
         _exitButton.Text = "Exit"
         _exitButton.DialogResult = DialogResult.Cancel
-        bar.Controls.Add(_exitButton)
-        bar.Controls.Add(_buildButton)
         CancelButton = _exitButton
+        BuildStandardLayout(fields, New Button() {_buildButton, _exitButton}, lists)
         AddHandler _buildButton.Click, Sub(sender As Object, e As EventArgs) BuildAndSave()
     End Sub
 
-    Private Sub BuildBankFields(layout As TableLayoutPanel)
+    Private Sub BuildBankFields(layout As FieldGrid)
         _bank.DropDownStyle = ComboBoxStyle.DropDownList
         For Each writer As IBankFileWriter In _services.BankWriters
             _bank.Items.Add(writer)

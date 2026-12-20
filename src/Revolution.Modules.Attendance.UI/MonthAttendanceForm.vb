@@ -49,13 +49,6 @@ Friend NotInheritable Class MonthAttendanceForm
     End Sub
 
     Private Sub BuildLayout()
-        Dim top As New FlowLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True}
-        top.Controls.Add(New Label With {.Text = "Employee", .AutoSize = True, .Margin = New Padding(0, 6, 6, 0)})
-        top.Controls.Add(_employee)
-        top.Controls.Add(New Label With {.Text = "Month", .AutoSize = True, .Margin = New Padding(Theme.Space2, 6, 6, 0)})
-        top.Controls.Add(_month)
-        top.Controls.Add(_loadButton)
-        _grid.Dock = DockStyle.Fill
         _grid.AllowUserToAddRows = False
         _grid.AllowUserToDeleteRows = False
         _grid.RowHeadersVisible = False
@@ -68,14 +61,25 @@ Friend NotInheritable Class MonthAttendanceForm
         Next
         _grid.Columns.Add(statusColumn)
         _grid.Columns.Add(New DataGridViewTextBoxColumn With {.Name = ColOvertime, .HeaderText = "OT hours", .FillWeight = 20.0F})
-        Dim bar = CreateButtonBar()
         _saveButton.Enabled = _canEdit
-        bar.Controls.Add(_saveButton)
-        bar.Controls.Add(_closeButton)
         CancelButton = _closeButton
-        Content.Controls.Add(_grid)
-        Content.Controls.Add(_summary)
-        Content.Controls.Add(top)
+
+        ' The list area: the month summary (two lines) above the days.
+        _summary.Dock = DockStyle.Fill
+        _summary.AutoSize = True
+        _summary.Margin = New Padding(0, 0, 0, Theme.Space1)
+        Dim days As New TableLayoutPanel With {.ColumnCount = 1, .RowCount = 2, .Margin = New Padding(0)}
+        days.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        days.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        days.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        days.Controls.Add(_summary, 0, 0)
+        days.Controls.Add(_grid, 0, 1)
+
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddWideField(fields, "Employee", _employee)
+        AddField(fields, "Month", _month)
+        BuildStandardLayout(fields, New Button() {_saveButton, _loadButton, _closeButton}, days)
+
         AddHandler _loadButton.Click, Sub(sender As Object, e As EventArgs) LoadMonth()
         AddHandler _saveButton.Click, Sub(sender As Object, e As EventArgs) SaveChanges()
     End Sub

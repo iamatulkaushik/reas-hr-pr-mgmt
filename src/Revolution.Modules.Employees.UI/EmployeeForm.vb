@@ -8,7 +8,7 @@ Imports Revolution.Modules.Employees
 Friend NotInheritable Class EmployeeForm
     Inherits BaseForm
 
-    Private Const ListWidth As Integer = 460
+    Private Const EditorPercent As Single = 62.0F
     Private Const FormWidth As Integer = 1100
     Private Const FormHeight As Integer = 680
     Private Const DateFormat As String = "dd-MM-yyyy"
@@ -66,27 +66,28 @@ Friend NotInheritable Class EmployeeForm
     End Sub
 
     Private Sub BuildLayout()
+        ' Tabs on top (the Details fields in as many columns as the width allows, so nothing needs scrolling),
+        ' then the message line and the buttons, then the search and the list filling the rest of the window.
         Dim detailsPage As New TabPage("Details") With {.AutoScroll = True}
-        Dim layout = FieldLayout.Create()
-        layout.Padding = New Padding(Theme.Space2)
-        FieldLayout.Add(layout, "Employee code", _code)
-        FieldLayout.Add(layout, "Full name", _name)
-        FieldLayout.Add(layout, "Father / spouse name", _father)
-        FieldLayout.Add(layout, "Gender", _gender)
-        FieldLayout.Add(layout, "Date of birth", _dob)
-        FieldLayout.Add(layout, "Joining date", _join)
-        FieldLayout.Add(layout, "Employment type", _employment)
-        FieldLayout.Add(layout, "Worker type", _worker)
-        FieldLayout.Add(layout, "Pay type", _payType)
-        FieldLayout.Add(layout, "Factory", _factory)
-        FieldLayout.Add(layout, "Department", _department)
-        FieldLayout.Add(layout, "Designation", _designation)
-        FieldLayout.Add(layout, "Marital status", _marital)
-        FieldLayout.Add(layout, "Mobile", _mobile)
-        FieldLayout.Add(layout, "Email", _email)
-        FieldLayout.Add(layout, "Nationality", _nationality)
-        FieldLayout.Add(layout, "Status", _status)
-        detailsPage.Controls.Add(layout)
+        Dim fields As New FieldGrid() With {.Dock = DockStyle.Top, .MaxColumns = 4, .MinColumnWidth = 220, .Padding = New Padding(Theme.Space2)}
+        AddField(fields, "Employee code", _code)
+        AddWideField(fields, "Full name", _name)
+        AddField(fields, "Father / spouse name", _father)
+        AddField(fields, "Gender", _gender)
+        AddField(fields, "Date of birth", _dob)
+        AddField(fields, "Joining date", _join)
+        AddField(fields, "Status", _status)
+        AddField(fields, "Employment type", _employment)
+        AddField(fields, "Worker type", _worker)
+        AddField(fields, "Pay type", _payType)
+        AddField(fields, "Factory", _factory)
+        AddField(fields, "Department", _department)
+        AddField(fields, "Designation", _designation)
+        AddField(fields, "Marital status", _marital)
+        AddField(fields, "Nationality", _nationality)
+        AddField(fields, "Mobile", _mobile)
+        AddWideField(fields, "Email", _email)
+        detailsPage.Controls.Add(fields)
         _tabs.TabPages.Add(detailsPage)
         _tabs.TabPages.Add(New TabPage("IDs") With {.Padding = New Padding(0)})
         _tabs.TabPages(1).Controls.Add(_ids)
@@ -101,26 +102,27 @@ Friend NotInheritable Class EmployeeForm
         _ids.Dock = DockStyle.Fill
         _bank.Dock = DockStyle.Fill
 
-        Dim listPanel As New Panel With {.Dock = DockStyle.Left, .Width = ListWidth}
         ConfigureGrid()
-        Dim filterBar As New FlowLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True, .WrapContents = True}
-        _search.Width = 170
-        _factoryFilter.Width = 150
+        _search.Width = 220
+        _factoryFilter.Width = 180
+        Dim filterBar As New FlowLayoutPanel With {.Dock = DockStyle.Fill, .AutoSize = True, .WrapContents = True, .Margin = New Padding(0, 0, 0, Theme.Space1)}
+        filterBar.Controls.Add(New Label With {.Text = "Search (name or code)", .AutoSize = True, .Margin = New Padding(0, 6, 4, 0)})
         filterBar.Controls.Add(_search)
+        filterBar.Controls.Add(New Label With {.Text = "Factory", .AutoSize = True, .Margin = New Padding(Theme.Space2, 6, 4, 0)})
         filterBar.Controls.Add(_factoryFilter)
+        _showInactive.Margin = New Padding(Theme.Space2, 4, 0, 0)
         filterBar.Controls.Add(_showInactive)
-        listPanel.Controls.Add(_grid)
-        listPanel.Controls.Add(filterBar)
+        Dim listPanel As New TableLayoutPanel With {.ColumnCount = 1, .RowCount = 2, .Margin = New Padding(0)}
+        listPanel.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        listPanel.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        listPanel.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        listPanel.Controls.Add(filterBar, 0, 0)
+        listPanel.Controls.Add(_grid, 0, 1)
 
-        Content.Controls.Add(_tabs)
-        Content.Controls.Add(listPanel)
-        Dim bar = CreateButtonBar()
         _saveButton.Enabled = _canEdit
         _newButton.Enabled = _canEdit
-        bar.Controls.Add(_saveButton)
-        bar.Controls.Add(_newButton)
-        bar.Controls.Add(_closeButton)
         CancelButton = _closeButton
+        BuildStandardLayout(_tabs, New Button() {_saveButton, _newButton, _closeButton}, listPanel, EditorPercent)
         WireEvents()
     End Sub
 

@@ -46,25 +46,7 @@ Friend NotInheritable Class MultipleAttendanceForm
     End Sub
 
     Private Sub BuildLayout()
-        Dim options As New FlowLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True, .WrapContents = True}
-        options.Controls.Add(Caption("From"))
-        options.Controls.Add(_from)
-        options.Controls.Add(Caption("To"))
-        options.Controls.Add(_to)
-        options.Controls.Add(Caption("Status"))
-        options.Controls.Add(_status)
-        options.Controls.Add(Caption("OT hours"))
-        options.Controls.Add(_overtime)
-        options.Controls.Add(_overwrite)
         FillStatuses()
-
-        Dim finder As New FlowLayoutPanel With {.Dock = DockStyle.Top, .AutoSize = True}
-        finder.Controls.Add(Caption("Find"))
-        finder.Controls.Add(_search)
-        finder.Controls.Add(_allButton)
-        finder.Controls.Add(_noneButton)
-
-        _grid.Dock = DockStyle.Fill
         _grid.AllowUserToAddRows = False
         _grid.AllowUserToDeleteRows = False
         _grid.RowHeadersVisible = False
@@ -74,16 +56,18 @@ Friend NotInheritable Class MultipleAttendanceForm
         _grid.Columns.Add(New DataGridViewCheckBoxColumn With {.Name = ColPick, .HeaderText = "Mark", .FillWeight = 10.0F})
         _grid.Columns.Add(New DataGridViewTextBoxColumn With {.Name = ColCode, .HeaderText = "Code", .FillWeight = 20.0F, .ReadOnly = True})
         _grid.Columns.Add(New DataGridViewTextBoxColumn With {.Name = ColName, .HeaderText = "Employee", .FillWeight = 70.0F, .ReadOnly = True})
-
-        Dim bar = CreateButtonBar()
         _applyButton.Enabled = _canEdit
-        bar.Controls.Add(_applyButton)
-        bar.Controls.Add(_closeButton)
         CancelButton = _closeButton
 
-        Content.Controls.Add(_grid)
-        Content.Controls.Add(finder)
-        Content.Controls.Add(options)
+        Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
+        AddField(fields, "From", _from)
+        AddField(fields, "To", _to)
+        AddField(fields, "Status", _status)
+        AddField(fields, "OT hours", _overtime)
+        AddField(fields, "Marked days", _overwrite)
+        AddWideField(fields, "Find (code or name)", _search)
+        BuildStandardLayout(fields, New Button() {_applyButton, _allButton, _noneButton, _closeButton}, _grid)
+
         AddHandler _search.TextChanged, Sub(sender As Object, e As EventArgs) FillEmployees()
         AddHandler _allButton.Click, Sub(sender As Object, e As EventArgs) TickShown(True)
         AddHandler _noneButton.Click, Sub(sender As Object, e As EventArgs) TickShown(False)
@@ -93,10 +77,6 @@ Friend NotInheritable Class MultipleAttendanceForm
         AddHandler _from.ValueChanged, Sub(sender As Object, e As EventArgs) KeepRangeOrdered(True)
         AddHandler _to.ValueChanged, Sub(sender As Object, e As EventArgs) KeepRangeOrdered(False)
     End Sub
-
-    Private Shared Function Caption(text As String) As Label
-        Return New Label With {.Text = text, .AutoSize = True, .Margin = New Padding(Theme.Space2, 6, 4, 0)}
-    End Function
 
     Private Sub FillStatuses()
         Dim choices As New List(Of KeyValuePair(Of AttendanceStatus, String)) From {
