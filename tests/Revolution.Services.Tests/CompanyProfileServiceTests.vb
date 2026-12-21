@@ -7,7 +7,7 @@ Public Class CompanyProfileServiceTests
         repo = New FakeCompanyProfileRepository()
         audit = New FakeAuditRepository()
         Dim session As New SessionContext()
-        session.SignIn(New UserSession(5, "assoc", UserRole.Associate, 9, PlanTier.Copper))
+        session.SignIn(New UserSession(5, "assoc", UserRole.Associate, 9, PlanTier.Platinum))
         Dim grants As New FakePermissionRepository()
         If view Then grants.Grant(UserRole.Associate, ModuleKey.Masters, PermissionAction.View)
         If edit Then grants.Grant(UserRole.Associate, ModuleKey.Masters, PermissionAction.Edit)
