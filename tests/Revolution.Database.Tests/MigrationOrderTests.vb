@@ -139,7 +139,7 @@ Public Class MigrationOrderTests
     <InlineData("pay.usp_LeaveAccrual_Present", "fn_MonthAttendance")>
     <InlineData("att.usp_Attendance_Save", "53602")>
     <InlineData("pay.usp_Pack_Figures", "EsiEmployer")>
-    <InlineData("pay.usp_RunInput_List", "regular run only")>
+    <InlineData("pay.usp_RunInput_List", "r.RunNo = 1")>
     <InlineData("pay.usp_Pack_Figures", "TdsRunsOpen")>
     <InlineData("pay.usp_Run_ChangeStatus", "pay.LoanRecovery")>
     <InlineData("pay.usp_TdsDeclaration_Save", "SESSION_CONTEXT")>
