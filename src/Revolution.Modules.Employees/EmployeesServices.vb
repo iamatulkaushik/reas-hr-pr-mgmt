@@ -4,7 +4,7 @@ Public NotInheritable Class EmployeesServices
     Public Sub New(factories As FactoryService, departments As DepartmentService, designations As DesignationService,
                    employees As EmployeeService, identifiers As EmployeeIdentifierService, bank As EmployeeBankService,
                    reference As ReferenceService, family As EmployeeFamilyService, export As EmployeeExportService,
-                   statutory As EmployeeStatutoryService)
+                   statutory As EmployeeStatutoryService, education As EmployeeEducationService)
         If factories Is Nothing Then Throw New ArgumentNullException(NameOf(factories))
         If departments Is Nothing Then Throw New ArgumentNullException(NameOf(departments))
         If designations Is Nothing Then Throw New ArgumentNullException(NameOf(designations))
@@ -15,6 +15,7 @@ Public NotInheritable Class EmployeesServices
         If family Is Nothing Then Throw New ArgumentNullException(NameOf(family))
         If export Is Nothing Then Throw New ArgumentNullException(NameOf(export))
         If statutory Is Nothing Then Throw New ArgumentNullException(NameOf(statutory))
+        If education Is Nothing Then Throw New ArgumentNullException(NameOf(education))
         Me.Factories = factories
         Me.Departments = departments
         Me.Designations = designations
@@ -25,6 +26,7 @@ Public NotInheritable Class EmployeesServices
         Me.Family = family
         Me.Export = export
         Me.Statutory = statutory
+        Me.Education = education
     End Sub
 
     Public ReadOnly Property Factories As FactoryService
@@ -37,6 +39,7 @@ Public NotInheritable Class EmployeesServices
     Public ReadOnly Property Family As EmployeeFamilyService
     Public ReadOnly Property Export As EmployeeExportService
     Public ReadOnly Property Statutory As EmployeeStatutoryService
+    Public ReadOnly Property Education As EmployeeEducationService
 
     ''' <summary>The row handler for the Multiple Employee and Bulk Import Employee list (ADR 0025).</summary>
     Public Function CreateBulkHandler() As IBulkRowHandler

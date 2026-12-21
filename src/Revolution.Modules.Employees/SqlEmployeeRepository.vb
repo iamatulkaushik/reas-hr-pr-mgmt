@@ -92,6 +92,35 @@ Public NotInheritable Class SqlEmployeeRepository
                 End Sub)
     End Sub
 
+    Public Function DeleteBlockers(employeeId As Integer) As IReadOnlyList(Of DeleteBlocker) Implements IEmployeeRepository.DeleteBlockers
+        Dim rows As New List(Of DeleteBlocker)()
+        EmployeeSql.Run(Sub()
+                            Using conn = _factory.Open()
+                                Using cmd = StoredProcedure.CreateCommand(conn, "mst.usp_Employee_DeleteBlockers")
+                                    cmd.Parameters.Add("@EmployeeID", SqlDbType.Int).Value = employeeId
+                                    Using reader = cmd.ExecuteReader()
+                                        While reader.Read()
+                                            rows.Add(New DeleteBlocker(reader.GetString(reader.GetOrdinal("Kind")), reader.GetInt32(reader.GetOrdinal("Cnt"))))
+                                        End While
+                                    End Using
+                                End Using
+                            End Using
+                        End Sub)
+        Return rows
+    End Function
+
+    Public Sub Delete(employeeId As Integer, rowVersion As Byte()) Implements IEmployeeRepository.Delete
+        EmployeeSql.Run(Sub()
+                            Using conn = _factory.Open()
+                                Using cmd = StoredProcedure.CreateCommand(conn, "mst.usp_Employee_Delete")
+                                    cmd.Parameters.Add("@EmployeeID", SqlDbType.Int).Value = employeeId
+                                    cmd.Parameters.Add("@RowVer", SqlDbType.Binary, 8).Value = If(rowVersion Is Nothing, CObj(DBNull.Value), rowVersion)
+                                    cmd.ExecuteNonQuery()
+                                End Using
+                            End Using
+                        End Sub)
+    End Sub
+
     Public Function ExitPayrollRuns(employeeId As Integer, exitDate As Date) As IReadOnlyList(Of ExitPayrollRun) Implements IEmployeeRepository.ExitPayrollRuns
         Dim rows As New List(Of ExitPayrollRun)()
         EmployeeSql.Run(Sub()

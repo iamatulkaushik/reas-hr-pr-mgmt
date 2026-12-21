@@ -3,7 +3,7 @@ Imports System.Windows.Forms
 Imports System.ComponentModel
 
 ''' <summary>The sign-in dialog. Returns DialogResult.OK with Session set. Forces a password change when required.</summary>
-Public NotInheritable Class LoginForm
+Public NotInheritable Class LoginForm2
     Inherits BaseForm
 
     Private ReadOnly _auth As IAuthService

@@ -23,6 +23,7 @@ Public NotInheritable Class EmployeesModule
             New ReferenceService(masters, host.Permissions),
             New EmployeeFamilyService(New SqlEmployeeFamilyRepository(host.Factory), host.Permissions, host.Audit, today),
             New EmployeeExportService(employees, identifiers, bank, host.Permissions, host.Session),
-            New EmployeeStatutoryService(New SqlStatutoryFlagsRepository(host.Factory), host.Permissions, host.Audit, host.Session, today))
+            New EmployeeStatutoryService(New SqlStatutoryFlagsRepository(host.Factory), host.Permissions, host.Audit, host.Session, today),
+            New EmployeeEducationService(New SqlEmployeeEducationRepository(host.Factory), host.Permissions, host.Audit, today))
     End Function
 End Class

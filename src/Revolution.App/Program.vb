@@ -85,7 +85,7 @@ Public Module Program
 
     ''' <summary>Login, then the company picker for a user who works on several companies. False when the user cancels.</summary>
     Private Function SignInAndSelectCompany(services As AppServices) As Boolean
-        Using login As New LoginForm(services.Auth, services.Session)
+        Using login As New LoginForm2(services.Auth, services.Session)
             If login.ShowDialog() <> DialogResult.OK Then
                 Return False
             End If

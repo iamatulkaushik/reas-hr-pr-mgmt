@@ -15,6 +15,11 @@ Public Interface IEmployeeRepository
 
     Sub Reactivate(employeeId As Integer, userId As Integer?)
 
+    Function DeleteBlockers(employeeId As Integer) As IReadOnlyList(Of DeleteBlocker)
+
+    ''' <summary>Removes an employee that has no history, with the rows that hang on it. The database refuses (51009) when there is history.</summary>
+    Sub Delete(employeeId As Integer, rowVersion As Byte())
+
     Function ExitPayrollRuns(employeeId As Integer, exitDate As Date) As IReadOnlyList(Of ExitPayrollRun)
 
     ''' <summary>Nothing when the employee has no statutory row yet.</summary>

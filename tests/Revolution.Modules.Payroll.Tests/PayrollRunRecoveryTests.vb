@@ -50,17 +50,31 @@ Public Class PayrollRunRecoveryTests
     <Fact>
     Public Sub Process_NoClaims_HoldsNothing()
         Dim id As Integer = Draft()
-        Assert.True(_service.Process(id).Succeeded)
+        Dim outcome = _service.ProcessRun(id)
+        Assert.True(outcome.Succeeded)
         Assert.Empty(_ledger.Held)
-        Assert.Empty(_service.RecoveryNotes)
+        Assert.Empty(outcome.Value.RecoveryNotes)
+    End Sub
+
+    <Fact>
+    Public Sub ProcessRun_TwoRuns_EachGetsItsOwnNotes()
+        _ledger.DueRows.Add(New ArrearsRecoveryDue(8, 999, "E999", 300D))
+        Dim first As Integer = Draft()
+        Dim one = _service.ProcessRun(first)
+        _ledger.DueRows.Clear()
+        Dim second As Integer = Draft()
+        Dim two = _service.ProcessRun(second)
+        Assert.Equal(New List(Of String) From {"E999"}, one.Value.RecoveryNotes)
+        Assert.Empty(two.Value.RecoveryNotes)
     End Sub
 
     <Fact>
     Public Sub Process_EmployeeNotInTheRun_IsNamedAndNotHeld()
         _ledger.DueRows.Add(New ArrearsRecoveryDue(8, 999, "E999", 300D))
         Dim id As Integer = Draft()
-        Assert.True(_service.Process(id).Succeeded)
-        Assert.Equal(New List(Of String) From {"E999"}, _service.RecoveryNotes)
+        Dim outcome = _service.ProcessRun(id)
+        Assert.True(outcome.Succeeded)
+        Assert.Equal(New List(Of String) From {"E999"}, outcome.Value.RecoveryNotes)
         Assert.Empty(_ledger.Held)
     End Sub
 

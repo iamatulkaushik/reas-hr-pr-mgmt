@@ -45,6 +45,8 @@ Public NotInheritable Class EmployeeErrorMap
                 Return "Record not found."
             Case 51006
                 Return "The employee was changed by someone else. Reload and try again."
+            Case 51009
+                Return "This employee has history. Use Disable / Retire instead."
             Case 51007
                 Return "Exit status must be Left, Retired, Deceased or Absconded."
             Case SqlDuplicateIndex, SqlDuplicateKey, SqlCheckOrForeignKey

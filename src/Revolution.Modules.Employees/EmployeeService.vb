@@ -169,6 +169,44 @@ Public NotInheritable Class EmployeeService
                        New AuditEntry(ModuleKey.Employees, "Reactivate", "Employee", Key(employeeId)))
     End Function
 
+    ''' <summary>What stops an employee being deleted: kinds of record with counts, never values. Empty means the employee can be deleted. Needs the Delete permission (Owner).</summary>
+    Public Function CheckDelete(employeeId As Integer) As OperationResult(Of IReadOnlyList(Of DeleteBlocker))
+        If Not _permissions.IsAllowed(ModuleKey.Employees, PermissionAction.Delete) Then Return OperationResult(Of IReadOnlyList(Of DeleteBlocker)).Fail(NotAllowed)
+        If employeeId <= 0 Then Return OperationResult(Of IReadOnlyList(Of DeleteBlocker)).Fail("Pick an employee.")
+        Try
+            Return OperationResult(Of IReadOnlyList(Of DeleteBlocker)).Ok(_repository.DeleteBlockers(employeeId))
+        Catch ex As EmployeeRuleException
+            Return OperationResult(Of IReadOnlyList(Of DeleteBlocker)).Fail(ex.Message)
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Deletes an employee entered by mistake, with the rows that hang on it. Owner only (Delete). The employee code is typed to confirm. Refused when anything refers to the employee:
+    ''' the message gives counts per kind and says to use Disable / Retire. Codes are not reused. The audit entry holds the employee code only.
+    ''' </summary>
+    Public Function Delete(employeeId As Integer, typedCode As String) As OperationResult
+        If Not _permissions.IsAllowed(ModuleKey.Employees, PermissionAction.Delete) Then Return OperationResult.Fail(NotAllowed)
+        If employeeId <= 0 Then Return OperationResult.Fail("Pick an employee.")
+        Dim current = _repository.GetById(employeeId)
+        If current Is Nothing Then Return OperationResult.Fail(NotFound)
+        If Not String.Equals(If(typedCode, String.Empty).Trim(), current.EmpCode, StringComparison.OrdinalIgnoreCase) Then
+            Return OperationResult.Fail("Type the employee code to confirm the delete.")
+        End If
+        Dim blockers As IReadOnlyList(Of DeleteBlocker)
+        Try
+            blockers = _repository.DeleteBlockers(employeeId)
+            If blockers.Count > 0 Then
+                Return OperationResult.Fail("This employee has history (" & String.Join(", ", blockers.Select(Function(b) $"{b.Kind} {b.Count.ToString(CultureInfo.InvariantCulture)}")) & "). Use Disable / Retire instead.")
+            End If
+            _repository.Delete(employeeId, current.RowVersion)
+        Catch ex As EmployeeRuleException
+            Return OperationResult.Fail(ex.Message)
+        End Try
+        Dim recorded As OperationResult = _audit.Record(New AuditEntry(ModuleKey.Employees, "Delete", "Employee", Key(employeeId), "Code " & current.EmpCode))
+        If Not recorded.Succeeded Then Return OperationResult.Fail("The employee was deleted, but the audit entry failed: " & recorded.Message)
+        Return OperationResult.Ok()
+    End Function
+
     Private Function Execute(work As Action, entry As AuditEntry) As OperationResult
         Try
             work()

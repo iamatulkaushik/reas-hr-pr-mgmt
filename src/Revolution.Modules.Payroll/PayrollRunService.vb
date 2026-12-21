@@ -29,8 +29,6 @@ Public NotInheritable Class PayrollRunService
     Private ReadOnly _projection As TdsProjectionService
     Private ReadOnly _recoveries As IArrearsRecoveryLedger
     Private ReadOnly _directory As IRunDirectory
-    Private _tdsWarnings As IReadOnlyList(Of String) = New List(Of String)()
-    Private _recoveryNotes As IReadOnlyList(Of String) = New List(Of String)()
 
     Public Sub New(runs As IPayrollRunRepository, salary As ISalaryRepository, rates As IStatutoryRateService, approvals As IApprovalService,
                    permissions As IPermissionService, entitlements As IEntitlementService, audit As IAuditService, session As ISessionContext,
@@ -56,20 +54,6 @@ Public NotInheritable Class PayrollRunService
         _recoveries = recoveries
         _directory = directory
     End Sub
-
-    ''' <summary>Employees whose tax pay could not cover in the last Process call, by code. Not stored: read it right after Process.</summary>
-    Public ReadOnly Property TdsWarnings As IReadOnlyList(Of String)
-        Get
-            Return _tdsWarnings
-        End Get
-    End Property
-
-    ''' <summary>Employees with an overpaid arrears claim who have no pay in the period of the last Process call, by code. Their claims stay Open. Not stored: read it right after Process.</summary>
-    Public ReadOnly Property RecoveryNotes As IReadOnlyList(Of String)
-        Get
-            Return _recoveryNotes
-        End Get
-    End Property
 
     Public Function GetRun(runId As Integer) As OperationResult(Of PayrollRunHeader)
         Dim allowed As OperationResult = CheckAccess(PermissionAction.View)
@@ -122,27 +106,37 @@ Public NotInheritable Class PayrollRunService
         Return OperationResult(Of Integer).Ok(id)
     End Function
 
-    ''' <summary>Calculates every employee and replaces the run's lines. Nothing is saved when any employee or rate fails. Returns the employee count.</summary>
+    ''' <summary>The employee count of <see cref="ProcessRun"/>, for callers that need nothing else.</summary>
     Public Function Process(runId As Integer) As OperationResult(Of Integer)
+        Dim outcome As OperationResult(Of ProcessOutcome) = ProcessRun(runId)
+        If Not outcome.Succeeded Then Return OperationResult(Of Integer).Fail(outcome.Message)
+        Return OperationResult(Of Integer).Ok(outcome.Value.LineCount)
+    End Function
+
+    ''' <summary>
+    ''' Calculates every employee and replaces the run's lines. Nothing is saved when any employee or rate fails. Returns the employee count and what the screen should say after it:
+    ''' the employees whose tax pay could not cover (by code) and the employees with an overpaid arrears claim who have no pay in the period (by code; their claims stay Open).
+    ''' </summary>
+    Public Function ProcessRun(runId As Integer) As OperationResult(Of ProcessOutcome)
         Dim allowed As OperationResult = CheckAccess(PermissionAction.Edit)
-        If Not allowed.Succeeded Then Return OperationResult(Of Integer).Fail(allowed.Message)
+        If Not allowed.Succeeded Then Return OperationResult(Of ProcessOutcome).Fail(allowed.Message)
         Dim header As PayrollRunHeader = _runs.GetRun(runId)
-        If header Is Nothing Then Return OperationResult(Of Integer).Fail("Run not found.")
-        If Not RunStateMachine.CanEditLines(header.Status) Then Return OperationResult(Of Integer).Fail("The run cannot be processed in this status.")
-        If header.RunNo > 1 Then Return OperationResult(Of Integer).Fail("This is an off-cycle run (arrears or bonus). Its lines come from its own screen, so it cannot be processed here.")
+        If header Is Nothing Then Return OperationResult(Of ProcessOutcome).Fail("Run not found.")
+        If Not RunStateMachine.CanEditLines(header.Status) Then Return OperationResult(Of ProcessOutcome).Fail("The run cannot be processed in this status.")
+        If header.RunNo > 1 Then Return OperationResult(Of ProcessOutcome).Fail("This is an off-cycle run (arrears or bonus). Its lines come from its own screen, so it cannot be processed here.")
 
         Dim policy As PolicySettings = _salary.GetPolicy()
         Dim period As RunPeriod = header.Period()
         Dim facts As IReadOnlyList(Of RunEmployeeFacts) = _runs.LoadInputs(period)
-        If facts.Count = 0 Then Return OperationResult(Of Integer).Fail("No employee has pay in this period.")
+        If facts.Count = 0 Then Return OperationResult(Of ProcessOutcome).Fail("No employee has pay in this period.")
         Dim rates As OperationResult(Of RunRates) = LoadRates(period, facts)
-        If Not rates.Succeeded Then Return OperationResult(Of Integer).Fail(rates.Message)
+        If Not rates.Succeeded Then Return OperationResult(Of ProcessOutcome).Fail(rates.Message)
         Dim recovery As ArrearsRecoveryPlan = Nothing
         If _recoveries IsNot Nothing Then
             Try
                 recovery = ArrearsRecoveryPlanner.Plan(facts, _recoveries.Due(runId))
             Catch ex As PayrollRuleException
-                Return OperationResult(Of Integer).Fail(ex.Message)
+                Return OperationResult(Of ProcessOutcome).Fail(ex.Message)
             End Try
             facts = recovery.Facts
         End If
@@ -156,9 +150,8 @@ Public NotInheritable Class PayrollRunService
             If r.Succeeded Then lines.Add(r.Value) Else failures.Add(r.Message)
             If r.Succeeded AndAlso r.Value.TdsShortfall > 0D Then warnings.Add(f.EmpCode)
         Next
-        If failures.Count > 0 Then Return OperationResult(Of Integer).Fail(Summarise(failures))
-        _tdsWarnings = warnings
-        _recoveryNotes = If(recovery Is Nothing, New List(Of String)(), recovery.NotInRun)
+        If failures.Count > 0 Then Return OperationResult(Of ProcessOutcome).Fail(Summarise(failures))
+        Dim recoveryNotes As IReadOnlyList(Of String) = If(recovery Is Nothing, New List(Of String)(), recovery.NotInRun)
 
         Dim held As Boolean = False
         If recovery IsNot Nothing AndAlso recovery.ClaimIds.Count > 0 Then
@@ -166,22 +159,22 @@ Public NotInheritable Class PayrollRunService
                 _recoveries.Reserve(runId, recovery.ClaimIds)
                 held = True
             Catch ex As PayrollRuleException
-                Return OperationResult(Of Integer).Fail(ex.Message)
+                Return OperationResult(Of ProcessOutcome).Fail(ex.Message)
             End Try
         End If
         Try
             _runs.ReplaceLines(runId, lines, CurrentUserId())
         Catch ex As PayrollRuleException
             If held Then AbandonRecoveries(runId, header.Status)
-            Return OperationResult(Of Integer).Fail(ex.Message)
+            Return OperationResult(Of ProcessOutcome).Fail(ex.Message)
         Catch ex As Exception When Not TypeOf ex Is PayrollRuleException
             ' Any other failure of the data layer: put the claims back and send the Processed run to Draft, then let the caller see the failure.
             AbandonRecoveries(runId, header.Status)
             Throw
         End Try
         Dim logged As OperationResult = Log("Process", runId, $"{lines.Count.ToString(CultureInfo.InvariantCulture)} employees.")
-        If Not logged.Succeeded Then Return OperationResult(Of Integer).Fail("The lines are saved, but the audit entry failed: " & logged.Message)
-        Return OperationResult(Of Integer).Ok(lines.Count)
+        If Not logged.Succeeded Then Return OperationResult(Of ProcessOutcome).Fail("The lines are saved, but the audit entry failed: " & logged.Message)
+        Return OperationResult(Of ProcessOutcome).Ok(New ProcessOutcome(lines.Count, warnings, recoveryNotes))
     End Function
 
     ''' <summary>Tax facts for the whole run, or Nothing when the plan has no TDS feature or no tax source is set up.</summary>

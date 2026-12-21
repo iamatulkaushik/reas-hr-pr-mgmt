@@ -54,12 +54,13 @@ Public Class RunTdsServiceTests
     <Fact>
     Public Sub PlanWithTds_LoadsTaxFactsOnceForTheWholeRun()
         Dim id As Integer = _runs.AddRun(PayrollRunStatus.Draft)
-        Assert.True(_service.Process(id).Succeeded)
+        Dim outcome = _service.ProcessRun(id)
+        Assert.True(outcome.Succeeded)
         Assert.Equal(1, _tax.Calls)
         Assert.Equal(id, _tax.LastRunId)
         Assert.Equal(2026, _tax.LastFinancialYear)
         Assert.Equal(2, _tax.LastEmployees.Count)
-        Assert.Equal(0, _service.TdsWarnings.Count)
+        Assert.Equal(0, outcome.Value.TdsWarnings.Count)
     End Sub
 
     <Fact>

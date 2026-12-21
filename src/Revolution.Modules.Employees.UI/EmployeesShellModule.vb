@@ -11,6 +11,10 @@ Public NotInheritable Class EmployeesShellModule
     Private Const BulkMultipleSort As Integer = 210
     Private Const BulkImportSort As Integer = 220
     Public Const ExitKey As String = "employees.exit"
+    Public Const EducationKey As String = "employees.education"
+    Private Const EducationSort As Integer = 230
+    Public Const DeleteKey As String = "employees.delete"
+    Private Const DeleteSort As Integer = 290
     Private Const ExitSort As Integer = 280
 
     Private ReadOnly _services As EmployeesServices
@@ -19,6 +23,7 @@ Public NotInheritable Class EmployeesShellModule
     Private ReadOnly _exporter As ITableExporter
     Private ReadOnly _session As ISessionContext
     Private ReadOnly _openSettlement As Action(Of Integer, Date)
+    Private ReadOnly _includeEducationAndDelete As Boolean
     Private ReadOnly _items As IReadOnlyList(Of ShellItem)
 
     Public Sub New(services As EmployeesServices, permissions As IPermissionService)
@@ -26,11 +31,11 @@ Public NotInheritable Class EmployeesShellModule
     End Sub
 
     ''' <summary>
-    ''' With an importer, an exporter and the session, the Multiple Employee, Bulk Import Employee and Disable / Retire screens are offered too ("employees.bulk.multiple", "employees.bulk.import" and "employees.exit").
-    ''' Without them those three screens are not offered, and the menu layout keeps them as planned.
+    ''' With an importer, an exporter and the session, the Multiple Employee, Bulk Import Employee and Disable / Retire screens are offered too ("employees.bulk.multiple", "employees.bulk.import" and "employees.exit"); with includeEducationAndDelete also the Education and Delete screens ("employees.education" and "employees.delete"), which need their own menu layout lines first.
+    ''' Without them those screens are not offered, and the menu layout keeps them as planned.
     ''' </summary>
     Public Sub New(services As EmployeesServices, permissions As IPermissionService, importer As ITableImporter, exporter As ITableExporter, session As ISessionContext,
-                   Optional openSettlement As Action(Of Integer, Date) = Nothing)
+                   Optional openSettlement As Action(Of Integer, Date) = Nothing, Optional includeEducationAndDelete As Boolean = False)
         If services Is Nothing Then Throw New ArgumentNullException(NameOf(services))
         If permissions Is Nothing Then Throw New ArgumentNullException(NameOf(permissions))
         _services = services
@@ -39,6 +44,7 @@ Public NotInheritable Class EmployeesShellModule
         _exporter = exporter
         _session = session
         _openSettlement = openSettlement
+        _includeEducationAndDelete = includeEducationAndDelete
         _items = BuildItems()
     End Sub
 
@@ -57,6 +63,10 @@ Public NotInheritable Class EmployeesShellModule
         If _importer IsNot Nothing AndAlso _exporter IsNot Nothing AndAlso _session IsNot Nothing Then
             items.Add(New ShellItem(EmployeeEntry(BulkMultipleKey, "Multiple Employee", BulkMultipleSort), Function() BulkForm("Multiple Employee", False)))
             items.Add(New ShellItem(EmployeeEntry(BulkImportKey, "Bulk Import Employee", BulkImportSort), Function() BulkForm("Bulk Import Employee", True)))
+            If _includeEducationAndDelete Then
+                items.Add(New ShellItem(EmployeeEntry(EducationKey, "Education", EducationSort), Function() CType(New EmployeeEducationForm(_services, CanEditEmployees()), Form)))
+                items.Add(New ShellItem(EmployeeEntry(DeleteKey, "Delete", DeleteSort), Function() CType(New EmployeeDeleteForm(_services, _permissions.IsAllowed(ModuleKey.Employees, PermissionAction.Delete)), Form)))
+            End If
             items.Add(New ShellItem(EmployeeEntry(ExitKey, "Disable / Retire", ExitSort), Function() CType(New EmployeeExitForm(_services, CanEditEmployees(), _permissions.IsAllowed(ModuleKey.Employees, PermissionAction.Approve), _openSettlement), Form)))
         End If
         Return items

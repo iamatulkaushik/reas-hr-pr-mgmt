@@ -129,16 +129,16 @@ Friend NotInheritable Class PayrollRunForm
 
     Private Sub DoProcess()
         ClearValidation()
-        Dim result As OperationResult(Of Integer) = _services.Runs.Process(CurrentId())
+        Dim result As OperationResult(Of ProcessOutcome) = _services.Runs.ProcessRun(CurrentId())
         If Not result.Succeeded Then
             ShowError(result.Message)
             Return
         End If
-        Dim warnings As IReadOnlyList(Of String) = _services.Runs.TdsWarnings
+        Dim warnings As IReadOnlyList(Of String) = result.Value.TdsWarnings
         Dim note As String = If(warnings.Count = 0, String.Empty, $" Tax could not be taken in full for: {String.Join(", ", warnings)}.")
-        Dim notes As IReadOnlyList(Of String) = _services.Runs.RecoveryNotes
+        Dim notes As IReadOnlyList(Of String) = result.Value.RecoveryNotes
         Dim recoveryNote As String = If(notes.Count = 0, String.Empty, $" An overpaid arrears claim could not be taken back for: {String.Join(", ", notes)} (no pay in the period).")
-        Reload($"Processed {result.Value.ToString(CultureInfo.InvariantCulture)} employees.{note}{recoveryNote}")
+        Reload($"Processed {result.Value.LineCount.ToString(CultureInfo.InvariantCulture)} employees.{note}{recoveryNote}")
     End Sub
 
     Private Sub DoMove(move As Func(Of Integer, OperationResult), done As String)

@@ -80,6 +80,19 @@ Friend NotInheritable Class FakeEmployeeRepository
         Employees(employeeId).ExitDate = exitDate
     End Sub
 
+    Public ReadOnly Blockers As New List(Of DeleteBlocker)()
+    Public DeleteRefusal As String = String.Empty
+
+    Public Function DeleteBlockers(employeeId As Integer) As IReadOnlyList(Of DeleteBlocker) Implements IEmployeeRepository.DeleteBlockers
+        Return Blockers.ToList()
+    End Function
+
+    Public Sub Delete(employeeId As Integer, rowVersion As Byte()) Implements IEmployeeRepository.Delete
+        If DeleteRefusal.Length > 0 Then Throw New EmployeeRuleException(DeleteRefusal)
+        If Blockers.Count > 0 Then Throw New EmployeeRuleException("This employee has history. Use Disable / Retire instead.")
+        Employees.Remove(employeeId)
+    End Sub
+
     Public ReadOnly ExitRuns As New List(Of ExitPayrollRun)()
 
     Public Function ExitPayrollRuns(employeeId As Integer, exitDate As Date) As IReadOnlyList(Of ExitPayrollRun) Implements IEmployeeRepository.ExitPayrollRuns

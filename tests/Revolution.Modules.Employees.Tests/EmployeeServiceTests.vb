@@ -196,6 +196,79 @@ Public Class EmployeeServiceTests
     End Sub
 
     <Fact>
+    Public Sub Delete_NoHistory_RemovesTheEmployee_AndAuditsTheCodeOnly()
+        Dim id = ActiveEmployeeId()
+        _perms.Allowed.Add(PermissionAction.Delete)
+        Dim code As String = _repo.Employees(id).EmpCode
+        Dim r = _service.Delete(id, code.ToLowerInvariant())
+        Assert.True(r.Succeeded)
+        Assert.False(_repo.Employees.ContainsKey(id))
+        Dim entry = _audit.Entries.Last()
+        Assert.Equal("Delete", entry.Action)
+        Assert.Equal("Code " & code, entry.Details)
+    End Sub
+
+    <Fact>
+    Public Sub Delete_WrongCode_IsRefused_AndNothingIsRemoved()
+        Dim id = ActiveEmployeeId()
+        _perms.Allowed.Add(PermissionAction.Delete)
+        Dim r = _service.Delete(id, "EMP-99999")
+        Assert.False(r.Succeeded)
+        Assert.Contains("employee code", r.Message)
+        Assert.True(_repo.Employees.ContainsKey(id))
+    End Sub
+
+    <Fact>
+    Public Sub Delete_WithHistory_GivesCountsPerKindAndNoValues()
+        Dim id = ActiveEmployeeId()
+        _perms.Allowed.Add(PermissionAction.Delete)
+        _repo.Blockers.Add(New DeleteBlocker("daily attendance", 12))
+        _repo.Blockers.Add(New DeleteBlocker("payroll lines", 3))
+        Dim r = _service.Delete(id, _repo.Employees(id).EmpCode)
+        Assert.False(r.Succeeded)
+        Assert.Contains("daily attendance 12, payroll lines 3", r.Message)
+        Assert.Contains("Use Disable / Retire instead.", r.Message)
+        Assert.True(_repo.Employees.ContainsKey(id))
+    End Sub
+
+    <Fact>
+    Public Sub Delete_WithoutTheDeletePermission_IsRefused()
+        Dim id = ActiveEmployeeId()
+        _perms.Allowed.Remove(PermissionAction.Delete)
+        Assert.False(_service.Delete(id, _repo.Employees(id).EmpCode).Succeeded)
+        Assert.False(_service.CheckDelete(id).Succeeded)
+        Assert.True(_repo.Employees.ContainsKey(id))
+    End Sub
+
+    <Fact>
+    Public Sub Delete_UnknownEmployee_IsRefused()
+        _perms.Allowed.Add(PermissionAction.Delete)
+        Assert.False(_service.Delete(999, "EMP-00001").Succeeded)
+    End Sub
+
+    <Fact>
+    Public Sub Delete_DatabaseRefuses_ReturnsItsMessage_NoAudit()
+        Dim id = ActiveEmployeeId()
+        _perms.Allowed.Add(PermissionAction.Delete)
+        _repo.DeleteRefusal = "The employee was changed by someone else. Reload and try again."
+        Dim before As Integer = _audit.Entries.Count
+        Dim r = _service.Delete(id, _repo.Employees(id).EmpCode)
+        Assert.False(r.Succeeded)
+        Assert.Contains("changed by someone else", r.Message)
+        Assert.Equal(before, _audit.Entries.Count)
+    End Sub
+
+    <Fact>
+    Public Sub CheckDelete_ListsTheBlockers()
+        Dim id = ActiveEmployeeId()
+        _perms.Allowed.Add(PermissionAction.Delete)
+        _repo.Blockers.Add(New DeleteBlocker("loans", 1))
+        Dim found = _service.CheckDelete(id).Value
+        Assert.Equal("loans", found.Single().Kind)
+        Assert.Equal(1, found.Single().Count)
+    End Sub
+
+    <Fact>
     Public Sub RecordExit_BeforeJoinDate_IsRefused()
         Dim id = _service.Create(EmployeeTestData.Draft(), EmployeeTestData.Placement()).Value.EmployeeId
         Assert.False(_service.RecordExit(id, New Date(2026, 3, 31), EmployeeStatus.Left).Succeeded)
