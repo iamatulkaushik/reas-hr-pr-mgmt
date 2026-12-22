@@ -64,11 +64,13 @@ Public Module Program
             New ArrearsShellModule(ArrearsModule.Compose(services.Host, employees.Export)),
             New ReportsShellModule(New SqlReportDataSource(services.Factory), Function() services.Entitlements.IsEnabled(PlanFeature.Tds)),
             New CompanyAdminShellModule(services.AssociateAdmin, services.Session, Function() CurrentCompanyName(services),
-                New CompanyProfileService(New SqlCompanyProfileRepository(services.Factory), services.Permissions, services.Audit, services.Session), services.Permissions)}
+                New CompanyProfileService(New SqlCompanyProfileRepository(services.Factory), services.Permissions, services.Audit, services.Session), services.Permissions,
+                AddressOf New SqlStatutoryRuleReader(services.Factory).Load)}
         Dim layout As New MenuLayoutModule(sources)
         Return New List(Of IShellModule) From {
             layout,
             New LicenceShellModule(services.LicenceAdmin, services.LicenceIssue),
+            New ReferenceSetupShellModule(New SqlReferenceSetupRepository(services.Factory)),
             New UserAdminShellModule(services.UserPasswordAdmin, services.Session),
             New IconMapShellModule(Function() layout.Items, Function() sources.SelectMany(Function(m) m.Items).ToList(), services.Permissions)}
     End Function

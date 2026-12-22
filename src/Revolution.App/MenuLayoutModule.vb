@@ -31,6 +31,7 @@ Public NotInheritable Class MenuLayoutModule
     Private Const ShutScreen As String = "company.shut"
     Private Const BasicScreen As String = "company.basic"
     Private Const StatutoryScreen As String = "company.statutory"
+    Private Const RatesScreen As String = "company.rates"
     Private Const EmployeeScreen As String = "masters.employee"
     Private Const FactoryScreen As String = "masters.factory"
     Private Const DepartmentScreen As String = "masters.department"
@@ -89,6 +90,7 @@ Public NotInheritable Class MenuLayoutModule
     Private Sub AddMaster()
         AddScreen("master.company.basic", CompanyGroup, "Basic", ModuleKey.Masters, Nothing, 100, BasicScreen)
         AddScreen("master.company.statutory", CompanyGroup, "Statutory", ModuleKey.Masters, Nothing, 110, StatutoryScreen)
+        AddScreen("master.company.rates", CompanyGroup, "Statutory Rates", ModuleKey.Masters, Nothing, 115, RatesScreen)
         AddScreen("master.company.units", UnitsGroup, "Units", ModuleKey.Masters, Nothing, 120, FactoryScreen)
         ' Shifts and Holidays sit under Master as agreed but belong to the Attendance module, so they follow its permission and plan feature.
         AddScreen("master.company.shifts", UnitsGroup, "Shifts", ModuleKey.Attendance, PlanFeature.Attendance, 130, ShiftScreen)
