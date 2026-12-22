@@ -83,7 +83,7 @@ Partial Class CompanyCreation
         Label9 = New System.Windows.Forms.Label()
         companyInitials = New System.Windows.Forms.TextBox()
         Label8 = New System.Windows.Forms.Label()
-        Me.submitbtn = New System.Windows.Forms.Button()
+        savebtn = New System.Windows.Forms.Button()
         cancelbtn = New System.Windows.Forms.Button()
         Panel1.SuspendLayout()
         companyProfile.SuspendLayout()
@@ -194,9 +194,10 @@ Partial Class CompanyCreation
         ' Label15
         ' 
         Label15.AutoSize = True
-        Label15.Location = New System.Drawing.Point(544, 310)
+        Label15.Font = New System.Drawing.Font("Ubuntu", 8F)
+        Label15.Location = New System.Drawing.Point(552, 310)
         Label15.Name = "Label15"
-        Label15.Size = New System.Drawing.Size(134, 21)
+        Label15.Size = New System.Drawing.Size(107, 18)
         Label15.TabIndex = 25
         Label15.Text = "Logo (128x128)"
         ' 
@@ -204,7 +205,7 @@ Partial Class CompanyCreation
         ' 
         PictureBox1.Image = CType(resources.GetObject("PictureBox1.Image"), Drawing.Image)
         PictureBox1.InitialImage = CType(resources.GetObject("PictureBox1.InitialImage"), Drawing.Image)
-        PictureBox1.Location = New System.Drawing.Point(542, 170)
+        PictureBox1.Location = New System.Drawing.Point(541, 170)
         PictureBox1.Name = "PictureBox1"
         PictureBox1.Size = New System.Drawing.Size(128, 128)
         PictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage
@@ -669,15 +670,15 @@ Partial Class CompanyCreation
         Label8.TabIndex = 0
         Label8.Text = "Initials"
         ' 
-        ' submitbtn
+        ' savebtn
         ' 
-        Me.submitbtn.Location = New System.Drawing.Point(624, 649)
-        Me.submitbtn.Name = "submitbtn"
-        Me.submitbtn.Padding = New System.Windows.Forms.Padding(2)
-        Me.submitbtn.Size = New System.Drawing.Size(94, 40)
-        Me.submitbtn.TabIndex = 20
-        Me.submitbtn.Text = "&Create"
-        Me.submitbtn.UseVisualStyleBackColor = True
+        savebtn.Location = New System.Drawing.Point(624, 649)
+        savebtn.Name = "savebtn"
+        savebtn.Padding = New System.Windows.Forms.Padding(2)
+        savebtn.Size = New System.Drawing.Size(94, 40)
+        savebtn.TabIndex = 26
+        savebtn.Text = "Sa&ve"
+        savebtn.UseVisualStyleBackColor = True
         ' 
         ' cancelbtn
         ' 
@@ -685,18 +686,18 @@ Partial Class CompanyCreation
         cancelbtn.Name = "cancelbtn"
         cancelbtn.Padding = New System.Windows.Forms.Padding(2)
         cancelbtn.Size = New System.Drawing.Size(94, 40)
-        cancelbtn.TabIndex = 21
-        cancelbtn.Text = "E&xit"
+        cancelbtn.TabIndex = 27
+        cancelbtn.Text = "C&ancel"
         cancelbtn.UseVisualStyleBackColor = True
         ' 
         ' CompanyCreation
         ' 
-        AcceptButton = Me.submitbtn
+        AcceptButton = savebtn
         AutoScaleDimensions = New System.Drawing.SizeF(10F, 21F)
         AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         CancelButton = cancelbtn
         ClientSize = New System.Drawing.Size(738, 703)
-        Controls.Add(Me.submitbtn)
+        Controls.Add(savebtn)
         Controls.Add(cancelbtn)
         Controls.Add(companyProfile)
         Controls.Add(txtboxcompanyName)
@@ -787,5 +788,6 @@ Partial Class CompanyCreation
     Friend WithEvents companyWebsite As System.Windows.Forms.TextBox
     Friend WithEvents Label19 As System.Windows.Forms.Label
     Friend WithEvents Button1 As System.Windows.Forms.Button
-    Friend WithEvents cancelbtn As System.Windows.Forms.Button
+    Friend WithEvents savebtn As System.Windows.Forms.Button
+    'Friend WithEvents cancelbtn As System.Windows.Forms.Button
 End Class
