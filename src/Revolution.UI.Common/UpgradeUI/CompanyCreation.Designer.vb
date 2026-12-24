@@ -27,9 +27,11 @@ Partial Class CompanyCreation
         Label2 = New System.Windows.Forms.Label()
         Label1 = New System.Windows.Forms.Label()
         Label3 = New System.Windows.Forms.Label()
-        txtboxcompanyName = New System.Windows.Forms.TextBox()
+        txtboxcompanyLegalName = New System.Windows.Forms.TextBox()
         companyProfile = New System.Windows.Forms.TabControl()
         profilePage = New System.Windows.Forms.TabPage()
+        companyStartDate = New System.Windows.Forms.DateTimePicker()
+        Label20 = New System.Windows.Forms.Label()
         Label15 = New System.Windows.Forms.Label()
         PictureBox1 = New System.Windows.Forms.PictureBox()
         companyCIN = New System.Windows.Forms.TextBox()
@@ -142,12 +144,12 @@ Partial Class CompanyCreation
         Label3.TabIndex = 3
         Label3.Text = "Name :"
         ' 
-        ' txtboxcompanyName
+        ' txtboxcompanyLegalName
         ' 
-        txtboxcompanyName.Location = New System.Drawing.Point(84, 102)
-        txtboxcompanyName.Name = "txtboxcompanyName"
-        txtboxcompanyName.Size = New System.Drawing.Size(638, 27)
-        txtboxcompanyName.TabIndex = 4
+        txtboxcompanyLegalName.Location = New System.Drawing.Point(84, 102)
+        txtboxcompanyLegalName.Name = "txtboxcompanyLegalName"
+        txtboxcompanyLegalName.Size = New System.Drawing.Size(638, 27)
+        txtboxcompanyLegalName.TabIndex = 4
         ' 
         ' companyProfile
         ' 
@@ -166,6 +168,8 @@ Partial Class CompanyCreation
         ' 
         ' profilePage
         ' 
+        profilePage.Controls.Add(companyStartDate)
+        profilePage.Controls.Add(Label20)
         profilePage.Controls.Add(Label15)
         profilePage.Controls.Add(PictureBox1)
         profilePage.Controls.Add(companyCIN)
@@ -191,6 +195,25 @@ Partial Class CompanyCreation
         profilePage.Text = "Profile"
         profilePage.UseVisualStyleBackColor = True
         ' 
+        ' companyStartDate
+        ' 
+        companyStartDate.CustomFormat = "dd-MMM-yyyy"
+        companyStartDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom
+        companyStartDate.Location = New System.Drawing.Point(115, 258)
+        companyStartDate.MinDate = New Date(2020, 1, 27, 0, 0, 0, 0)
+        companyStartDate.Name = "companyStartDate"
+        companyStartDate.Size = New System.Drawing.Size(162, 27)
+        companyStartDate.TabIndex = 27
+        ' 
+        ' Label20
+        ' 
+        Label20.AutoSize = True
+        Label20.Location = New System.Drawing.Point(18, 258)
+        Label20.Name = "Label20"
+        Label20.Size = New System.Drawing.Size(91, 21)
+        Label20.TabIndex = 26
+        Label20.Text = "Start Date"
+        ' 
         ' Label15
         ' 
         Label15.AutoSize = True
@@ -215,7 +238,7 @@ Partial Class CompanyCreation
         ' companyCIN
         ' 
         companyCIN.Location = New System.Drawing.Point(94, 158)
-        companyCIN.MaxLength = 18
+        companyCIN.MaxLength = 21
         companyCIN.Name = "companyCIN"
         companyCIN.Size = New System.Drawing.Size(149, 27)
         companyCIN.TabIndex = 23
@@ -365,7 +388,7 @@ Partial Class CompanyCreation
         ' companyEmail2
         ' 
         companyEmail2.Location = New System.Drawing.Point(308, 133)
-        companyEmail2.MaxLength = 10
+        companyEmail2.MaxLength = 350
         companyEmail2.Name = "companyEmail2"
         companyEmail2.Size = New System.Drawing.Size(207, 27)
         companyEmail2.TabIndex = 7
@@ -373,7 +396,7 @@ Partial Class CompanyCreation
         ' companyEmail1
         ' 
         companyEmail1.Location = New System.Drawing.Point(95, 133)
-        companyEmail1.MaxLength = 10
+        companyEmail1.MaxLength = 350
         companyEmail1.Name = "companyEmail1"
         companyEmail1.Size = New System.Drawing.Size(207, 27)
         companyEmail1.TabIndex = 6
@@ -437,7 +460,7 @@ Partial Class CompanyCreation
         statuaryPage.Padding = New System.Windows.Forms.Padding(3)
         statuaryPage.Size = New System.Drawing.Size(701, 464)
         statuaryPage.TabIndex = 1
-        statuaryPage.Text = "Statuary"
+        statuaryPage.Text = "Statutory"
         statuaryPage.UseVisualStyleBackColor = True
         ' 
         ' DataGridView1
@@ -700,7 +723,7 @@ Partial Class CompanyCreation
         Controls.Add(savebtn)
         Controls.Add(cancelbtn)
         Controls.Add(companyProfile)
-        Controls.Add(txtboxcompanyName)
+        Controls.Add(txtboxcompanyLegalName)
         Controls.Add(Label3)
         Controls.Add(Panel1)
         Font = New System.Drawing.Font("Ubuntu", 10F)
@@ -730,7 +753,7 @@ Partial Class CompanyCreation
     Friend WithEvents Label2 As System.Windows.Forms.Label
     Friend WithEvents Label1 As System.Windows.Forms.Label
     Friend WithEvents Label3 As System.Windows.Forms.Label
-    Friend WithEvents txtboxcompanyName As System.Windows.Forms.TextBox
+    Friend WithEvents txtboxcompanyLegalName As System.Windows.Forms.TextBox
     Friend WithEvents companyProfile As System.Windows.Forms.TabControl
     Friend WithEvents profilePage As System.Windows.Forms.TabPage
     Friend WithEvents statuaryPage As System.Windows.Forms.TabPage
@@ -789,5 +812,7 @@ Partial Class CompanyCreation
     Friend WithEvents Label19 As System.Windows.Forms.Label
     Friend WithEvents Button1 As System.Windows.Forms.Button
     Friend WithEvents savebtn As System.Windows.Forms.Button
+    Friend WithEvents companyStartDate As System.Windows.Forms.DateTimePicker
+    Friend WithEvents Label20 As System.Windows.Forms.Label
     'Friend WithEvents cancelbtn As System.Windows.Forms.Button
 End Class
