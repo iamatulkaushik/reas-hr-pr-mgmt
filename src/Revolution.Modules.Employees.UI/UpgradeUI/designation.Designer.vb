@@ -30,24 +30,28 @@ Partial Class designation
         isActive = New System.Windows.Forms.CheckBox()
         isDailyWage = New System.Windows.Forms.CheckBox()
         dailyWageBox = New System.Windows.Forms.GroupBox()
-        minimumBasic = New System.Windows.Forms.NumericUpDown()
-        minimumDA = New System.Windows.Forms.NumericUpDown()
-        lblBasicMinimum = New System.Windows.Forms.Label()
+        ComboBox1 = New System.Windows.Forms.ComboBox()
+        Label9 = New System.Windows.Forms.Label()
         labelMinimumDA = New System.Windows.Forms.Label()
+        lblBasicMinimum = New System.Windows.Forms.Label()
+        minimumDA = New System.Windows.Forms.NumericUpDown()
+        minimumBasic = New System.Windows.Forms.NumericUpDown()
         GroupBox1 = New System.Windows.Forms.GroupBox()
+        Label4 = New System.Windows.Forms.Label()
+        NumericUpDown3 = New System.Windows.Forms.NumericUpDown()
         Label2 = New System.Windows.Forms.Label()
         Label3 = New System.Windows.Forms.Label()
         NumericUpDown1 = New System.Windows.Forms.NumericUpDown()
         NumericUpDown2 = New System.Windows.Forms.NumericUpDown()
-        Label4 = New System.Windows.Forms.Label()
-        NumericUpDown3 = New System.Windows.Forms.NumericUpDown()
         GroupBox2 = New System.Windows.Forms.GroupBox()
+        allowanceaddbtn = New System.Windows.Forms.Button()
+        allowancesgrid = New System.Windows.Forms.DataGridView()
+        TextBox1 = New System.Windows.Forms.TextBox()
+        Label5 = New System.Windows.Forms.Label()
         Label7 = New System.Windows.Forms.Label()
         NumericUpDown6 = New System.Windows.Forms.NumericUpDown()
-        Label5 = New System.Windows.Forms.Label()
-        TextBox1 = New System.Windows.Forms.TextBox()
-        allowancesgrid = New System.Windows.Forms.DataGridView()
         GroupBox3 = New System.Windows.Forms.GroupBox()
+        deductionaddbtn = New System.Windows.Forms.Button()
         deductiongrid = New System.Windows.Forms.DataGridView()
         TextBox2 = New System.Windows.Forms.TextBox()
         Label6 = New System.Windows.Forms.Label()
@@ -55,19 +59,17 @@ Partial Class designation
         NumericUpDown4 = New System.Windows.Forms.NumericUpDown()
         savebtn = New System.Windows.Forms.Button()
         cancelbtn = New System.Windows.Forms.Button()
-        allowanceaddbtn = New System.Windows.Forms.Button()
-        deductionaddbtn = New System.Windows.Forms.Button()
         Panel1.SuspendLayout()
         dailyWageBox.SuspendLayout()
-        CType(minimumBasic, ComponentModel.ISupportInitialize).BeginInit()
         CType(minimumDA, ComponentModel.ISupportInitialize).BeginInit()
+        CType(minimumBasic, ComponentModel.ISupportInitialize).BeginInit()
         GroupBox1.SuspendLayout()
+        CType(NumericUpDown3, ComponentModel.ISupportInitialize).BeginInit()
         CType(NumericUpDown1, ComponentModel.ISupportInitialize).BeginInit()
         CType(NumericUpDown2, ComponentModel.ISupportInitialize).BeginInit()
-        CType(NumericUpDown3, ComponentModel.ISupportInitialize).BeginInit()
         GroupBox2.SuspendLayout()
-        CType(NumericUpDown6, ComponentModel.ISupportInitialize).BeginInit()
         CType(allowancesgrid, ComponentModel.ISupportInitialize).BeginInit()
+        CType(NumericUpDown6, ComponentModel.ISupportInitialize).BeginInit()
         GroupBox3.SuspendLayout()
         CType(deductiongrid, ComponentModel.ISupportInitialize).BeginInit()
         CType(NumericUpDown4, ComponentModel.ISupportInitialize).BeginInit()
@@ -146,6 +148,8 @@ Partial Class designation
         ' 
         ' dailyWageBox
         ' 
+        dailyWageBox.Controls.Add(ComboBox1)
+        dailyWageBox.Controls.Add(Label9)
         dailyWageBox.Controls.Add(labelMinimumDA)
         dailyWageBox.Controls.Add(lblBasicMinimum)
         dailyWageBox.Controls.Add(minimumDA)
@@ -157,10 +161,54 @@ Partial Class designation
         dailyWageBox.TabStop = False
         dailyWageBox.Text = "Daily Wages"
         ' 
+        ' ComboBox1
+        ' 
+        ComboBox1.FormattingEnabled = True
+        ComboBox1.Items.AddRange(New Object() {"Unskilled", "Semi-Skilled", "Skilled", "Highly Skilled"})
+        ComboBox1.Location = New System.Drawing.Point(139, 66)
+        ComboBox1.Name = "ComboBox1"
+        ComboBox1.Size = New System.Drawing.Size(151, 29)
+        ComboBox1.TabIndex = 13
+        ' 
+        ' Label9
+        ' 
+        Label9.AutoSize = True
+        Label9.Location = New System.Drawing.Point(16, 69)
+        Label9.Name = "Label9"
+        Label9.Size = New System.Drawing.Size(117, 21)
+        Label9.TabIndex = 12
+        Label9.Text = "Skill Category"
+        ' 
+        ' labelMinimumDA
+        ' 
+        labelMinimumDA.AutoSize = True
+        labelMinimumDA.Location = New System.Drawing.Point(250, 32)
+        labelMinimumDA.Name = "labelMinimumDA"
+        labelMinimumDA.Size = New System.Drawing.Size(33, 21)
+        labelMinimumDA.TabIndex = 11
+        labelMinimumDA.Text = "DA"
+        ' 
+        ' lblBasicMinimum
+        ' 
+        lblBasicMinimum.AutoSize = True
+        lblBasicMinimum.Location = New System.Drawing.Point(16, 32)
+        lblBasicMinimum.Name = "lblBasicMinimum"
+        lblBasicMinimum.Size = New System.Drawing.Size(50, 21)
+        lblBasicMinimum.TabIndex = 10
+        lblBasicMinimum.Text = "Basic"
+        ' 
+        ' minimumDA
+        ' 
+        minimumDA.Location = New System.Drawing.Point(340, 30)
+        minimumDA.Name = "minimumDA"
+        minimumDA.Size = New System.Drawing.Size(120, 27)
+        minimumDA.TabIndex = 1
+        minimumDA.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
+        ' 
         ' minimumBasic
         ' 
         minimumBasic.Increment = New Decimal(New Integer() {10, 0, 0, 0})
-        minimumBasic.Location = New System.Drawing.Point(95, 41)
+        minimumBasic.Location = New System.Drawing.Point(105, 30)
         minimumBasic.Maximum = New Decimal(New Integer() {99999, 0, 0, 0})
         minimumBasic.Minimum = New Decimal(New Integer() {15000, 0, 0, 0})
         minimumBasic.Name = "minimumBasic"
@@ -168,32 +216,6 @@ Partial Class designation
         minimumBasic.TabIndex = 0
         minimumBasic.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
         minimumBasic.Value = New Decimal(New Integer() {15000, 0, 0, 0})
-        ' 
-        ' minimumDA
-        ' 
-        minimumDA.Location = New System.Drawing.Point(330, 41)
-        minimumDA.Name = "minimumDA"
-        minimumDA.Size = New System.Drawing.Size(120, 27)
-        minimumDA.TabIndex = 1
-        minimumDA.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
-        ' 
-        ' lblBasicMinimum
-        ' 
-        lblBasicMinimum.AutoSize = True
-        lblBasicMinimum.Location = New System.Drawing.Point(6, 43)
-        lblBasicMinimum.Name = "lblBasicMinimum"
-        lblBasicMinimum.Size = New System.Drawing.Size(50, 21)
-        lblBasicMinimum.TabIndex = 10
-        lblBasicMinimum.Text = "Basic"
-        ' 
-        ' labelMinimumDA
-        ' 
-        labelMinimumDA.AutoSize = True
-        labelMinimumDA.Location = New System.Drawing.Point(240, 43)
-        labelMinimumDA.Name = "labelMinimumDA"
-        labelMinimumDA.Size = New System.Drawing.Size(33, 21)
-        labelMinimumDA.TabIndex = 11
-        labelMinimumDA.Text = "DA"
         ' 
         ' GroupBox1
         ' 
@@ -210,10 +232,27 @@ Partial Class designation
         GroupBox1.TabStop = False
         GroupBox1.Text = "Monthly Pay"
         ' 
+        ' Label4
+        ' 
+        Label4.AutoSize = True
+        Label4.Location = New System.Drawing.Point(15, 65)
+        Label4.Name = "Label4"
+        Label4.Size = New System.Drawing.Size(44, 21)
+        Label4.TabIndex = 13
+        Label4.Text = "HRA"
+        ' 
+        ' NumericUpDown3
+        ' 
+        NumericUpDown3.Location = New System.Drawing.Point(105, 63)
+        NumericUpDown3.Name = "NumericUpDown3"
+        NumericUpDown3.Size = New System.Drawing.Size(120, 27)
+        NumericUpDown3.TabIndex = 12
+        NumericUpDown3.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
+        ' 
         ' Label2
         ' 
         Label2.AutoSize = True
-        Label2.Location = New System.Drawing.Point(240, 43)
+        Label2.Location = New System.Drawing.Point(250, 32)
         Label2.Name = "Label2"
         Label2.Size = New System.Drawing.Size(33, 21)
         Label2.TabIndex = 11
@@ -222,7 +261,7 @@ Partial Class designation
         ' Label3
         ' 
         Label3.AutoSize = True
-        Label3.Location = New System.Drawing.Point(6, 43)
+        Label3.Location = New System.Drawing.Point(16, 32)
         Label3.Name = "Label3"
         Label3.Size = New System.Drawing.Size(50, 21)
         Label3.TabIndex = 10
@@ -230,7 +269,7 @@ Partial Class designation
         ' 
         ' NumericUpDown1
         ' 
-        NumericUpDown1.Location = New System.Drawing.Point(330, 41)
+        NumericUpDown1.Location = New System.Drawing.Point(340, 30)
         NumericUpDown1.Name = "NumericUpDown1"
         NumericUpDown1.Size = New System.Drawing.Size(120, 27)
         NumericUpDown1.TabIndex = 1
@@ -239,30 +278,13 @@ Partial Class designation
         ' NumericUpDown2
         ' 
         NumericUpDown2.Increment = New Decimal(New Integer() {10, 0, 0, 0})
-        NumericUpDown2.Location = New System.Drawing.Point(95, 41)
+        NumericUpDown2.Location = New System.Drawing.Point(105, 30)
         NumericUpDown2.Maximum = New Decimal(New Integer() {15000, 0, 0, 0})
         NumericUpDown2.Name = "NumericUpDown2"
         NumericUpDown2.Size = New System.Drawing.Size(120, 27)
         NumericUpDown2.TabIndex = 0
         NumericUpDown2.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
         NumericUpDown2.Value = New Decimal(New Integer() {15000, 0, 0, 0})
-        ' 
-        ' Label4
-        ' 
-        Label4.AutoSize = True
-        Label4.Location = New System.Drawing.Point(5, 76)
-        Label4.Name = "Label4"
-        Label4.Size = New System.Drawing.Size(44, 21)
-        Label4.TabIndex = 13
-        Label4.Text = "HRA"
-        ' 
-        ' NumericUpDown3
-        ' 
-        NumericUpDown3.Location = New System.Drawing.Point(95, 74)
-        NumericUpDown3.Name = "NumericUpDown3"
-        NumericUpDown3.Size = New System.Drawing.Size(120, 27)
-        NumericUpDown3.TabIndex = 12
-        NumericUpDown3.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
         ' 
         ' GroupBox2
         ' 
@@ -280,6 +302,42 @@ Partial Class designation
         GroupBox2.TabIndex = 14
         GroupBox2.TabStop = False
         GroupBox2.Text = "Allowances"
+        ' 
+        ' allowanceaddbtn
+        ' 
+        allowanceaddbtn.Font = New System.Drawing.Font("Infinitude", 18F)
+        allowanceaddbtn.Location = New System.Drawing.Point(456, 27)
+        allowanceaddbtn.Name = "allowanceaddbtn"
+        allowanceaddbtn.Size = New System.Drawing.Size(62, 36)
+        allowanceaddbtn.TabIndex = 14
+        allowanceaddbtn.Text = "Ƙ"
+        allowanceaddbtn.UseVisualStyleBackColor = True
+        ' 
+        ' allowancesgrid
+        ' 
+        allowancesgrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        allowancesgrid.Dock = System.Windows.Forms.DockStyle.Bottom
+        allowancesgrid.Location = New System.Drawing.Point(3, 70)
+        allowancesgrid.Name = "allowancesgrid"
+        allowancesgrid.RowHeadersWidth = 51
+        allowancesgrid.Size = New System.Drawing.Size(518, 150)
+        allowancesgrid.TabIndex = 13
+        ' 
+        ' TextBox1
+        ' 
+        TextBox1.Location = New System.Drawing.Point(95, 37)
+        TextBox1.Name = "TextBox1"
+        TextBox1.Size = New System.Drawing.Size(120, 27)
+        TextBox1.TabIndex = 12
+        ' 
+        ' Label5
+        ' 
+        Label5.AutoSize = True
+        Label5.Location = New System.Drawing.Point(6, 35)
+        Label5.Name = "Label5"
+        Label5.Size = New System.Drawing.Size(48, 21)
+        Label5.TabIndex = 11
+        Label5.Text = "Type"
         ' 
         ' Label7
         ' 
@@ -300,32 +358,6 @@ Partial Class designation
         NumericUpDown6.TabIndex = 0
         NumericUpDown6.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
         ' 
-        ' Label5
-        ' 
-        Label5.AutoSize = True
-        Label5.Location = New System.Drawing.Point(6, 35)
-        Label5.Name = "Label5"
-        Label5.Size = New System.Drawing.Size(48, 21)
-        Label5.TabIndex = 11
-        Label5.Text = "Type"
-        ' 
-        ' TextBox1
-        ' 
-        TextBox1.Location = New System.Drawing.Point(95, 37)
-        TextBox1.Name = "TextBox1"
-        TextBox1.Size = New System.Drawing.Size(120, 27)
-        TextBox1.TabIndex = 12
-        ' 
-        ' allowancesgrid
-        ' 
-        allowancesgrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        allowancesgrid.Dock = System.Windows.Forms.DockStyle.Bottom
-        allowancesgrid.Location = New System.Drawing.Point(3, 70)
-        allowancesgrid.Name = "allowancesgrid"
-        allowancesgrid.RowHeadersWidth = 51
-        allowancesgrid.Size = New System.Drawing.Size(518, 150)
-        allowancesgrid.TabIndex = 13
-        ' 
         ' GroupBox3
         ' 
         GroupBox3.BackColor = Drawing.SystemColors.Control
@@ -342,6 +374,16 @@ Partial Class designation
         GroupBox3.TabIndex = 15
         GroupBox3.TabStop = False
         GroupBox3.Text = "Deductions"
+        ' 
+        ' deductionaddbtn
+        ' 
+        deductionaddbtn.Font = New System.Drawing.Font("Infinitude", 18F)
+        deductionaddbtn.Location = New System.Drawing.Point(456, 28)
+        deductionaddbtn.Name = "deductionaddbtn"
+        deductionaddbtn.Size = New System.Drawing.Size(62, 36)
+        deductionaddbtn.TabIndex = 15
+        deductionaddbtn.Text = "Ƙ"
+        deductionaddbtn.UseVisualStyleBackColor = True
         ' 
         ' deductiongrid
         ' 
@@ -408,26 +450,6 @@ Partial Class designation
         cancelbtn.Text = "C&ancel"
         cancelbtn.UseVisualStyleBackColor = True
         ' 
-        ' allowanceaddbtn
-        ' 
-        allowanceaddbtn.Font = New System.Drawing.Font("Infinitude", 18F)
-        allowanceaddbtn.Location = New System.Drawing.Point(456, 26)
-        allowanceaddbtn.Name = "allowanceaddbtn"
-        allowanceaddbtn.Size = New System.Drawing.Size(62, 36)
-        allowanceaddbtn.TabIndex = 14
-        allowanceaddbtn.Text = "Ƙ"
-        allowanceaddbtn.UseVisualStyleBackColor = True
-        ' 
-        ' deductionaddbtn
-        ' 
-        deductionaddbtn.Font = New System.Drawing.Font("Infinitude", 18F)
-        deductionaddbtn.Location = New System.Drawing.Point(456, 28)
-        deductionaddbtn.Name = "deductionaddbtn"
-        deductionaddbtn.Size = New System.Drawing.Size(62, 36)
-        deductionaddbtn.TabIndex = 15
-        deductionaddbtn.Text = "Ƙ"
-        deductionaddbtn.UseVisualStyleBackColor = True
-        ' 
         ' designation
         ' 
         AcceptButton = savebtn
@@ -454,17 +476,17 @@ Partial Class designation
         Panel1.PerformLayout()
         dailyWageBox.ResumeLayout(False)
         dailyWageBox.PerformLayout()
-        CType(minimumBasic, ComponentModel.ISupportInitialize).EndInit()
         CType(minimumDA, ComponentModel.ISupportInitialize).EndInit()
+        CType(minimumBasic, ComponentModel.ISupportInitialize).EndInit()
         GroupBox1.ResumeLayout(False)
         GroupBox1.PerformLayout()
+        CType(NumericUpDown3, ComponentModel.ISupportInitialize).EndInit()
         CType(NumericUpDown1, ComponentModel.ISupportInitialize).EndInit()
         CType(NumericUpDown2, ComponentModel.ISupportInitialize).EndInit()
-        CType(NumericUpDown3, ComponentModel.ISupportInitialize).EndInit()
         GroupBox2.ResumeLayout(False)
         GroupBox2.PerformLayout()
-        CType(NumericUpDown6, ComponentModel.ISupportInitialize).EndInit()
         CType(allowancesgrid, ComponentModel.ISupportInitialize).EndInit()
+        CType(NumericUpDown6, ComponentModel.ISupportInitialize).EndInit()
         GroupBox3.ResumeLayout(False)
         GroupBox3.PerformLayout()
         CType(deductiongrid, ComponentModel.ISupportInitialize).EndInit()
@@ -508,4 +530,6 @@ Partial Class designation
     Friend WithEvents cancelbtn As System.Windows.Forms.Button
     Friend WithEvents allowanceaddbtn As System.Windows.Forms.Button
     Friend WithEvents deductionaddbtn As System.Windows.Forms.Button
+    Friend WithEvents ComboBox1 As System.Windows.Forms.ComboBox
+    Friend WithEvents Label9 As System.Windows.Forms.Label
 End Class

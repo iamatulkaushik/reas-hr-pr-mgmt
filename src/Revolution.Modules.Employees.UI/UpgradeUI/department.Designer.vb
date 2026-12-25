@@ -34,6 +34,7 @@ Partial Class department
         savebtn = New System.Windows.Forms.Button()
         cancelbtn = New System.Windows.Forms.Button()
         DataGridView1 = New System.Windows.Forms.DataGridView()
+        CheckBox1 = New System.Windows.Forms.CheckBox()
         Panel1.SuspendLayout()
         CType(DataGridView1, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
@@ -160,6 +161,16 @@ Partial Class department
         DataGridView1.Size = New System.Drawing.Size(531, 380)
         DataGridView1.TabIndex = 32
         ' 
+        ' CheckBox1
+        ' 
+        CheckBox1.AutoSize = True
+        CheckBox1.Location = New System.Drawing.Point(30, 289)
+        CheckBox1.Name = "CheckBox1"
+        CheckBox1.Size = New System.Drawing.Size(102, 24)
+        CheckBox1.TabIndex = 33
+        CheckBox1.Text = "Hazardous"
+        CheckBox1.UseVisualStyleBackColor = True
+        ' 
         ' department
         ' 
         AcceptButton = savebtn
@@ -167,6 +178,7 @@ Partial Class department
         AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         CancelButton = cancelbtn
         ClientSize = New System.Drawing.Size(531, 732)
+        Controls.Add(CheckBox1)
         Controls.Add(DataGridView1)
         Controls.Add(savebtn)
         Controls.Add(cancelbtn)
@@ -198,4 +210,5 @@ Partial Class department
     Friend WithEvents savebtn As System.Windows.Forms.Button
     Friend WithEvents cancelbtn As System.Windows.Forms.Button
     Friend WithEvents DataGridView1 As System.Windows.Forms.DataGridView
+    Friend WithEvents CheckBox1 As System.Windows.Forms.CheckBox
 End Class
