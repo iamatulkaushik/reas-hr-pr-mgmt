@@ -360,10 +360,10 @@ Partial Class CompanyCreation
         contactPage.Controls.Add(Label17)
         contactPage.Controls.Add(companyPhone)
         contactPage.Controls.Add(Label16)
-        contactPage.Location = New System.Drawing.Point(4, 36)
+        contactPage.Location = New System.Drawing.Point(4, 35)
         contactPage.Name = "contactPage"
         contactPage.Padding = New System.Windows.Forms.Padding(3)
-        contactPage.Size = New System.Drawing.Size(701, 464)
+        contactPage.Size = New System.Drawing.Size(701, 465)
         contactPage.TabIndex = 4
         contactPage.Text = "Contact"
         contactPage.UseVisualStyleBackColor = True
@@ -455,10 +455,10 @@ Partial Class CompanyCreation
         ' statuaryPage
         ' 
         statuaryPage.Controls.Add(DataGridView1)
-        statuaryPage.Location = New System.Drawing.Point(4, 36)
+        statuaryPage.Location = New System.Drawing.Point(4, 35)
         statuaryPage.Name = "statuaryPage"
         statuaryPage.Padding = New System.Windows.Forms.Padding(3)
-        statuaryPage.Size = New System.Drawing.Size(701, 464)
+        statuaryPage.Size = New System.Drawing.Size(701, 465)
         statuaryPage.TabIndex = 1
         statuaryPage.Text = "Statutory"
         statuaryPage.UseVisualStyleBackColor = True
@@ -471,7 +471,7 @@ Partial Class CompanyCreation
         DataGridView1.Location = New System.Drawing.Point(3, 3)
         DataGridView1.Name = "DataGridView1"
         DataGridView1.RowHeadersWidth = 51
-        DataGridView1.Size = New System.Drawing.Size(695, 458)
+        DataGridView1.Size = New System.Drawing.Size(695, 459)
         DataGridView1.TabIndex = 0
         ' 
         ' Column1
@@ -529,10 +529,10 @@ Partial Class CompanyCreation
         bankPage.Controls.Add(DataGridView2)
         bankPage.Controls.Add(companyBank)
         bankPage.Controls.Add(Label11)
-        bankPage.Location = New System.Drawing.Point(4, 36)
+        bankPage.Location = New System.Drawing.Point(4, 35)
         bankPage.Name = "bankPage"
         bankPage.Padding = New System.Windows.Forms.Padding(3)
-        bankPage.Size = New System.Drawing.Size(701, 464)
+        bankPage.Size = New System.Drawing.Size(701, 465)
         bankPage.TabIndex = 2
         bankPage.Text = "Bank"
         bankPage.UseVisualStyleBackColor = True
@@ -600,7 +600,7 @@ Partial Class CompanyCreation
         ' 
         DataGridView2.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         DataGridView2.Dock = System.Windows.Forms.DockStyle.Bottom
-        DataGridView2.Location = New System.Drawing.Point(3, 183)
+        DataGridView2.Location = New System.Drawing.Point(3, 184)
         DataGridView2.Name = "DataGridView2"
         DataGridView2.RowHeadersWidth = 51
         DataGridView2.Size = New System.Drawing.Size(695, 278)
@@ -631,10 +631,10 @@ Partial Class CompanyCreation
         formatPage.Controls.Add(Label9)
         formatPage.Controls.Add(companyInitials)
         formatPage.Controls.Add(Label8)
-        formatPage.Location = New System.Drawing.Point(4, 36)
+        formatPage.Location = New System.Drawing.Point(4, 35)
         formatPage.Name = "formatPage"
         formatPage.Padding = New System.Windows.Forms.Padding(3)
-        formatPage.Size = New System.Drawing.Size(701, 464)
+        formatPage.Size = New System.Drawing.Size(701, 465)
         formatPage.TabIndex = 3
         formatPage.Text = "Formats"
         formatPage.UseVisualStyleBackColor = True

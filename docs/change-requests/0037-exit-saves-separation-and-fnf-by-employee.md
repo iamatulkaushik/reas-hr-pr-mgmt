@@ -9,4 +9,4 @@
 - Proposed change (Sigma's files): in `Program.vb` give `EmployeesShellModule` the `openSettlement` action: a lambda `(employeeId, exitDate)` that opens the existing F&F screen the same way the menu does and calls `OpenForEmployee(employeeId)` on it. The exit date argument is not needed by the form.
 - Notes: employees who left before this change have no separation record, so the button tells the user to record the exit; Reactivate and a second exit are handled by the procedure (an open separation is updated). `mst.usp_EmployeeSeparation_Save` (0109) is left as it is; it still takes the user from the caller and has no caller.
 - Workaround until done: the button stays off.
-- Sigma's decision (accepted / changed / rejected) and date:
+- Sigma's decision (accepted / changed / rejected) and date: accepted 2026-12-26. Program.vb passes openSettlement; it checks the Full and final plan feature and Payroll View, then calls PayrollShellModule.ShowSettlement, which opens the screen as a dialog and calls OpenForEmployee.

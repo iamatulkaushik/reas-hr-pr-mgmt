@@ -37,7 +37,7 @@ Partial Class LoginForm1
         ' 
         ' Panel1
         ' 
-        Panel1.BackColor = Drawing.Color.White
+        Panel1.BackColor = Drawing.Color.FromArgb(CByte(245), CByte(247), CByte(250))
         Panel1.Controls.Add(Label2)
         Panel1.Controls.Add(Label1)
         Panel1.Dock = System.Windows.Forms.DockStyle.Top

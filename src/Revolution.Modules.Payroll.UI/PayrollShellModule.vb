@@ -54,6 +54,14 @@ Public NotInheritable Class PayrollShellModule
                           Function() CType(New FnfForm(services), Form))}
     End Sub
 
+    ''' <summary>Opens Full and final for one employee who has left (change request 0037).</summary>
+    Public Shared Sub ShowSettlement(services As PayrollServices, employeeId As Integer)
+        Using screen As New FnfForm(services)
+            AddHandler screen.Shown, Sub(sender, e) screen.OpenForEmployee(employeeId)
+            screen.ShowDialog()
+        End Using
+    End Sub
+
     ''' <summary>Only enables or disables the button. The service checks Export again.</summary>
     Private Shared Function CanExport(permissions As IPermissionService, moduleKey As ModuleKey) As Boolean
         Return permissions.IsAllowed(moduleKey, PermissionAction.Export)

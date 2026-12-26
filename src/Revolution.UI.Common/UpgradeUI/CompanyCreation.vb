@@ -103,4 +103,5 @@ Public Class CompanyCreation
             Notify(Me, Nothing, result.Message)
         End If
     End Sub
+
 End Class

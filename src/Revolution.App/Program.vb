@@ -61,12 +61,13 @@ Public Module Program
     ''' </summary>
     Private Function BuildModules(services As AppServices) As List(Of IShellModule)
         Dim employees = EmployeesModule.Compose(services.Host)
+        Dim payroll = PayrollModule.Compose(services.Host, employees.Export)
         Dim sources As New List(Of IShellModule) From {
             New EmployeesShellModule(employees, services.Permissions, New ExcelTableImporter(), services.Host.Exporter, services.Session,
-                openSettlement:=Nothing, includeEducationAndDelete:=True,
+                openSettlement:=Sub(employeeId, exitDate) OpenSettlement(services, payroll, employeeId), includeEducationAndDelete:=True,
                 companyName:=Function() CurrentCompanyName(services)),
             New AttendanceShellModule(AttendanceModule.Compose(services.Host), services.Permissions, New ExcelTableImporter(), services.Host.Exporter, services.Session),
-            New PayrollShellModule(PayrollModule.Compose(services.Host, employees.Export), services.Permissions),
+            New PayrollShellModule(payroll, services.Permissions),
             New ArrearsShellModule(ArrearsModule.Compose(services.Host, employees.Export)),
             New ExpensesShellModule(ExpensesModule.Compose(services.Host), services.Permissions),
             New AssetsShellModule(AssetsModule.Compose(services.Host)),
@@ -82,6 +83,16 @@ Public Module Program
             New UserAdminShellModule(services.UserPasswordAdmin, services.Session),
             New IconMapShellModule(Function() layout.Items, Function() sources.SelectMany(Function(m) m.Items).ToList(), services.Permissions)}
     End Function
+
+    ''' <summary>The button on Disable / Retire skips the menu, so the menu's plan and role checks are repeated here.</summary>
+    Private Sub OpenSettlement(services As AppServices, payroll As PayrollServices, employeeId As Integer)
+        If Not services.Entitlements.IsEnabled(PlanFeature.FullAndFinal) OrElse
+                Not services.Permissions.IsAllowed(ModuleKey.Payroll, PermissionAction.View) Then
+            MessageBox.Show("Full and final is not available for your plan or role.", "Revolution HRMS", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Return
+        End If
+        PayrollShellModule.ShowSettlement(payroll, employeeId)
+    End Sub
 
     Private Function CurrentCompanyName(services As AppServices) As String
         Dim companies = services.Auth.ListCompanies()
