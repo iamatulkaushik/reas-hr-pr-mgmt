@@ -3,10 +3,14 @@ Imports Microsoft.Data.SqlClient
 Imports Revolution.Data
 Imports Revolution.Modules.Arrears
 Imports Revolution.Modules.Arrears.UI
+Imports Revolution.Modules.Assets
+Imports Revolution.Modules.Assets.UI
 Imports Revolution.Modules.Attendance
 Imports Revolution.Modules.Attendance.UI
 Imports Revolution.Modules.Employees
 Imports Revolution.Modules.Employees.UI
+Imports Revolution.Modules.Expenses
+Imports Revolution.Modules.Expenses.UI
 Imports Revolution.Modules.Payroll
 Imports Revolution.Modules.Payroll.UI
 Imports Revolution.Reports
@@ -58,10 +62,13 @@ Public Module Program
     Private Function BuildModules(services As AppServices) As List(Of IShellModule)
         Dim employees = EmployeesModule.Compose(services.Host)
         Dim sources As New List(Of IShellModule) From {
-            New EmployeesShellModule(employees, services.Permissions),
+            New EmployeesShellModule(employees, services.Permissions, New ExcelTableImporter(), services.Host.Exporter, services.Session,
+                openSettlement:=Nothing, includeEducationAndDelete:=True),
             New AttendanceShellModule(AttendanceModule.Compose(services.Host), services.Permissions, New ExcelTableImporter(), services.Host.Exporter, services.Session),
             New PayrollShellModule(PayrollModule.Compose(services.Host, employees.Export), services.Permissions),
             New ArrearsShellModule(ArrearsModule.Compose(services.Host, employees.Export)),
+            New ExpensesShellModule(ExpensesModule.Compose(services.Host), services.Permissions),
+            New AssetsShellModule(AssetsModule.Compose(services.Host)),
             New ReportsShellModule(New SqlReportDataSource(services.Factory), Function() services.Entitlements.IsEnabled(PlanFeature.Tds)),
             New CompanyAdminShellModule(services.AssociateAdmin, services.Session, Function() CurrentCompanyName(services),
                 New CompanyProfileService(New SqlCompanyProfileRepository(services.Factory), services.Permissions, services.Audit, services.Session), services.Permissions,

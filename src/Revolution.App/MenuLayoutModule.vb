@@ -33,6 +33,16 @@ Public NotInheritable Class MenuLayoutModule
     Private Const StatutoryScreen As String = "company.statutory"
     Private Const RatesScreen As String = "company.rates"
     Private Const EmployeeScreen As String = "masters.employee"
+    Private Const BulkMultipleEmployeeScreen As String = "employees.bulk.multiple"
+    Private Const BulkImportEmployeeScreen As String = "employees.bulk.import"
+    Private Const ExitEmployeeScreen As String = "employees.exit"
+    Private Const EducationEmployeeScreen As String = "employees.education"
+    Private Const DeleteEmployeeScreen As String = "employees.delete"
+    Private Const ExpenseClaimsScreen As String = "expenses.claims"
+    Private Const ExpenseCategoriesScreen As String = "expenses.categories"
+    Private Const AssetsScreen As String = "assets.list"
+    Private Const AssetTypesScreen As String = "assets.types"
+    Private Const AssetRecoveriesScreen As String = "assets.recoveries"
     Private Const FactoryScreen As String = "masters.factory"
     Private Const DepartmentScreen As String = "masters.department"
     Private Const DesignationScreen As String = "masters.designation"
@@ -104,16 +114,16 @@ Public NotInheritable Class MenuLayoutModule
     Private Sub AddEmployee()
         Dim feature As PlanFeature? = PlanFeature.Employees
         AddScreen("employee.add.single", AddEmployeeGroup, "Single Employee", ModuleKey.Employees, feature, 200, EmployeeScreen)
-        AddPlanned("employee.add.multiple", AddEmployeeGroup, "Multiple Employee", ModuleKey.Employees, feature, 210)
-        AddPlanned("employee.add.import", AddEmployeeGroup, "Bulk Import Employee", ModuleKey.Employees, feature, 220)
+        AddScreen("employee.add.multiple", AddEmployeeGroup, "Multiple Employee", ModuleKey.Employees, feature, 210, BulkMultipleEmployeeScreen)
+        AddScreen("employee.add.import", AddEmployeeGroup, "Bulk Import Employee", ModuleKey.Employees, feature, 220, BulkImportEmployeeScreen)
         ' One Employee screen holds all the tabs, so these open it until separate screens exist.
         AddScreen("employee.update.basic", UpdateEmployeeGroup, "Basic", ModuleKey.Employees, feature, 230, EmployeeScreen)
         AddScreen("employee.update.employment", UpdateEmployeeGroup, "Employment", ModuleKey.Employees, feature, 240, EmployeeScreen)
         AddScreen("employee.update.statutory", UpdateEmployeeGroup, "Statutory", ModuleKey.Employees, feature, 250, EmployeeScreen)
         AddScreen("employee.update.nomination", UpdateEmployeeGroup, "Nomination", ModuleKey.Employees, feature, 260, EmployeeScreen)
-        AddPlanned("employee.update.education", UpdateEmployeeGroup, "Education", ModuleKey.Employees, feature, 270)
-        AddPlanned("employee.retire", EmployeeGroup, "Disable / Retire", ModuleKey.Employees, feature, 280)
-        AddPlanned("employee.delete", EmployeeGroup, "Delete", ModuleKey.Employees, feature, 290)
+        AddScreen("employee.update.education", UpdateEmployeeGroup, "Education", ModuleKey.Employees, feature, 270, EducationEmployeeScreen)
+        AddScreen("employee.retire", EmployeeGroup, "Disable / Retire", ModuleKey.Employees, feature, 280, ExitEmployeeScreen)
+        AddScreen("employee.delete", EmployeeGroup, "Delete", ModuleKey.Employees, feature, 290, DeleteEmployeeScreen)
     End Sub
 
     Private Sub AddAttendance()
@@ -156,6 +166,11 @@ Public NotInheritable Class MenuLayoutModule
         AddScreen("payroll.leave", ProcessGroup, "Leave ledger", ModuleKey.Payroll, PlanFeature.FullAndFinal, 570, LeaveScreen)
         AddScreen("payroll.leaveaccrual", ProcessGroup, "Leave accrual", ModuleKey.Payroll, PlanFeature.FullAndFinal, 575, LeaveAccrualScreen)
         AddScreen("arrears.list", ProcessGroup, "Arrears", ModuleKey.Payroll, PlanFeature.Arrears, 580, ArrearsListScreen)
+        AddScreen("expenses.claims", ProcessGroup, "Expense claims", ModuleKey.Expenses, PlanFeature.AssetsAndExpenses, 600, ExpenseClaimsScreen)
+        AddScreen("expenses.categories", ProcessGroup, "Expense categories", ModuleKey.Expenses, PlanFeature.AssetsAndExpenses, 610, ExpenseCategoriesScreen)
+        AddScreen("assets.list", ProcessGroup, "Assets", ModuleKey.Assets, PlanFeature.AssetsAndExpenses, 620, AssetsScreen)
+        AddScreen("assets.types", ProcessGroup, "Asset types", ModuleKey.Assets, PlanFeature.AssetsAndExpenses, 630, AssetTypesScreen)
+        AddScreen("assets.recoveries", ProcessGroup, "Asset recoveries", ModuleKey.Assets, PlanFeature.AssetsAndExpenses, 640, AssetRecoveriesScreen)
     End Sub
 
     ''' <summary>

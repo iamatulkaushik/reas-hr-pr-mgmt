@@ -14,14 +14,13 @@ Public NotInheritable Class ExpensesShellModule
     ''' <summary>With the permission service the buttons the signed-in user may not use are disabled (the service still refuses them). Without it every button is enabled.</summary>
     Public Sub New(services As ExpensesServices, Optional permissions As IPermissionService = Nothing)
         If services Is Nothing Then Throw New ArgumentNullException(NameOf(services))
-        Dim canCreate As Boolean = permissions Is Nothing OrElse permissions.IsAllowed(ModuleKey.Expenses, PermissionAction.Create)
-        Dim canEdit As Boolean = permissions Is Nothing OrElse permissions.IsAllowed(ModuleKey.Expenses, PermissionAction.Edit)
-        Dim canApprove As Boolean = permissions Is Nothing OrElse permissions.IsAllowed(ModuleKey.Expenses, PermissionAction.Approve)
+        ' Checked when a screen opens, not here: modules are built before anyone has signed in.
+        Dim may = Function(action As PermissionAction) permissions Is Nothing OrElse permissions.IsAllowed(ModuleKey.Expenses, action)
         _items = New List(Of ShellItem) From {
             New ShellItem(New MenuEntry("expenses.claims", ProcessGroup, "Expense claims", ModuleKey.Expenses, PlanFeature.AssetsAndExpenses, ClaimsSort),
-                          Function() CType(New ExpenseClaimsForm(services, canCreate, canApprove, canEdit), Form)),
+                          Function() CType(New ExpenseClaimsForm(services, may(PermissionAction.Create), may(PermissionAction.Approve), may(PermissionAction.Edit)), Form)),
             New ShellItem(New MenuEntry("expenses.categories", ProcessGroup, "Expense categories", ModuleKey.Expenses, PlanFeature.AssetsAndExpenses, CategoriesSort),
-                          Function() CType(New ExpenseCategoriesForm(services, canCreate OrElse canEdit), Form))}
+                          Function() CType(New ExpenseCategoriesForm(services, may(PermissionAction.Create) OrElse may(PermissionAction.Edit)), Form))}
     End Sub
 
     Public ReadOnly Property Items As IReadOnlyList(Of ShellItem) Implements IShellModule.Items

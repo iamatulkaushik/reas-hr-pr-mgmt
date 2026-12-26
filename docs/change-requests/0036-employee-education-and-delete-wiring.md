@@ -8,4 +8,4 @@
   2. `MenuLayoutModule.vb`: add `EducationEmployeeScreen = "employees.education"` and `DeleteEmployeeScreen = "employees.delete"`; change `AddPlanned("employee.update.education", ..., 270)` and `AddPlanned("employee.delete", ..., 290)` to `AddScreen` with those keys. Do 1 and 2 together: a shell item with no layout position stops the App.
 - Notes: migration 0113 is a number Brave chose after Sigma's 0111 and 0112; Sigma to confirm. Delete refuses when anything refers to the employee and gives counts per kind only. Kinds blocked beyond Sigma's list: roster shifts, cards, salary, tax declarations and month lines, leave ledger, assets, expense claims.
 - Workaround until done: none, the two entries stay planned.
-- Sigma's decision (accepted / changed / rejected) and date:
+- Sigma's decision (accepted / changed / rejected) and date: accepted 2026-12-26. Program.vb and MenuLayoutModule.vb done as proposed. Migration 0113 is confirmed: only 0113_mst_employee_delete.sql uses the number.
