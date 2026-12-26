@@ -61,6 +61,12 @@ Partial Class employee
         birthDate = New System.Windows.Forms.DateTimePicker()
         Label4 = New System.Windows.Forms.Label()
         employeeOfficial = New System.Windows.Forms.TabPage()
+        leaveReason = New System.Windows.Forms.ComboBox()
+        Label47 = New System.Windows.Forms.Label()
+        retirementDate = New System.Windows.Forms.DateTimePicker()
+        Label46 = New System.Windows.Forms.Label()
+        exitDate = New System.Windows.Forms.DateTimePicker()
+        Label45 = New System.Windows.Forms.Label()
         paymentType = New System.Windows.Forms.ComboBox()
         Label17 = New System.Windows.Forms.Label()
         employmentEnd = New System.Windows.Forms.DateTimePicker()
@@ -117,6 +123,16 @@ Partial Class employee
         educationPassYear = New System.Windows.Forms.DateTimePicker()
         Label32 = New System.Windows.Forms.Label()
         TabPage4 = New System.Windows.Forms.TabPage()
+        ExperianceAdd = New System.Windows.Forms.Button()
+        experianceGrid = New System.Windows.Forms.DataGridView()
+        Label44 = New System.Windows.Forms.Label()
+        experianceRemarks = New System.Windows.Forms.RichTextBox()
+        experianceTo = New System.Windows.Forms.DateTimePicker()
+        Label43 = New System.Windows.Forms.Label()
+        experianceFrom = New System.Windows.Forms.DateTimePicker()
+        Label42 = New System.Windows.Forms.Label()
+        experianceDesignation = New System.Windows.Forms.TextBox()
+        Label41 = New System.Windows.Forms.Label()
         employeeFamilyNominee = New System.Windows.Forms.TabPage()
         TabControl2 = New System.Windows.Forms.TabControl()
         TabPage1 = New System.Windows.Forms.TabPage()
@@ -141,22 +157,6 @@ Partial Class employee
         nomineeadd = New System.Windows.Forms.Button()
         Label39 = New System.Windows.Forms.Label()
         nomineescheme = New System.Windows.Forms.ComboBox()
-        Label41 = New System.Windows.Forms.Label()
-        experianceDesignation = New System.Windows.Forms.TextBox()
-        Label42 = New System.Windows.Forms.Label()
-        experianceFrom = New System.Windows.Forms.DateTimePicker()
-        experianceTo = New System.Windows.Forms.DateTimePicker()
-        Label43 = New System.Windows.Forms.Label()
-        RichTextBox1 = New System.Windows.Forms.RichTextBox()
-        Label44 = New System.Windows.Forms.Label()
-        DataGridView1 = New System.Windows.Forms.DataGridView()
-        ExperianceAdd = New System.Windows.Forms.Button()
-        exitDate = New System.Windows.Forms.DateTimePicker()
-        Label45 = New System.Windows.Forms.Label()
-        retirementDate = New System.Windows.Forms.DateTimePicker()
-        Label46 = New System.Windows.Forms.Label()
-        Label47 = New System.Windows.Forms.Label()
-        ComboBox1 = New System.Windows.Forms.ComboBox()
         savebtn = New System.Windows.Forms.Button()
         cancelbtn = New System.Windows.Forms.Button()
         Panel1.SuspendLayout()
@@ -169,6 +169,7 @@ Partial Class employee
         TabPage3.SuspendLayout()
         CType(educationGrid, ComponentModel.ISupportInitialize).BeginInit()
         TabPage4.SuspendLayout()
+        CType(experianceGrid, ComponentModel.ISupportInitialize).BeginInit()
         employeeFamilyNominee.SuspendLayout()
         TabControl2.SuspendLayout()
         TabPage1.SuspendLayout()
@@ -176,7 +177,6 @@ Partial Class employee
         TabPage2.SuspendLayout()
         CType(nomineeGrid, ComponentModel.ISupportInitialize).BeginInit()
         CType(nomineeShare, ComponentModel.ISupportInitialize).BeginInit()
-        CType(DataGridView1, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' Panel1
@@ -244,7 +244,7 @@ Partial Class employee
         ' Label2
         ' 
         Label2.AutoSize = True
-        Label2.Location = New System.Drawing.Point(59, 24)
+        Label2.Location = New System.Drawing.Point(43, 24)
         Label2.Name = "Label2"
         Label2.Size = New System.Drawing.Size(61, 21)
         Label2.TabIndex = 9
@@ -253,7 +253,7 @@ Partial Class employee
         ' employeeFather
         ' 
         employeeFather.Font = New System.Drawing.Font("Ubuntu", 10F)
-        employeeFather.Location = New System.Drawing.Point(126, 21)
+        employeeFather.Location = New System.Drawing.Point(110, 21)
         employeeFather.Name = "employeeFather"
         employeeFather.Size = New System.Drawing.Size(225, 27)
         employeeFather.TabIndex = 10
@@ -261,7 +261,7 @@ Partial Class employee
         ' employeeMother
         ' 
         employeeMother.Font = New System.Drawing.Font("Ubuntu", 10F)
-        employeeMother.Location = New System.Drawing.Point(434, 21)
+        employeeMother.Location = New System.Drawing.Point(418, 21)
         employeeMother.Name = "employeeMother"
         employeeMother.Size = New System.Drawing.Size(221, 27)
         employeeMother.TabIndex = 12
@@ -269,7 +269,7 @@ Partial Class employee
         ' Label3
         ' 
         Label3.AutoSize = True
-        Label3.Location = New System.Drawing.Point(357, 24)
+        Label3.Location = New System.Drawing.Point(341, 24)
         Label3.Name = "Label3"
         Label3.Size = New System.Drawing.Size(69, 21)
         Label3.TabIndex = 11
@@ -330,7 +330,7 @@ Partial Class employee
         ' 
         ' employeeEmail
         ' 
-        employeeEmail.Location = New System.Drawing.Point(176, 371)
+        employeeEmail.Location = New System.Drawing.Point(160, 371)
         employeeEmail.MaxLength = 10
         employeeEmail.Name = "employeeEmail"
         employeeEmail.Size = New System.Drawing.Size(414, 27)
@@ -339,7 +339,7 @@ Partial Class employee
         ' Label20
         ' 
         Label20.AutoSize = True
-        Label20.Location = New System.Drawing.Point(59, 374)
+        Label20.Location = New System.Drawing.Point(43, 374)
         Label20.Name = "Label20"
         Label20.Size = New System.Drawing.Size(51, 21)
         Label20.TabIndex = 30
@@ -347,7 +347,7 @@ Partial Class employee
         ' 
         ' employeeEmergencyContact
         ' 
-        employeeEmergencyContact.Location = New System.Drawing.Point(473, 338)
+        employeeEmergencyContact.Location = New System.Drawing.Point(457, 338)
         employeeEmergencyContact.MaxLength = 10
         employeeEmergencyContact.Name = "employeeEmergencyContact"
         employeeEmergencyContact.Size = New System.Drawing.Size(117, 27)
@@ -356,7 +356,7 @@ Partial Class employee
         ' Label19
         ' 
         Label19.AutoSize = True
-        Label19.Location = New System.Drawing.Point(299, 341)
+        Label19.Location = New System.Drawing.Point(283, 341)
         Label19.Name = "Label19"
         Label19.Size = New System.Drawing.Size(168, 21)
         Label19.TabIndex = 28
@@ -364,7 +364,7 @@ Partial Class employee
         ' 
         ' employeeMobile
         ' 
-        employeeMobile.Location = New System.Drawing.Point(176, 338)
+        employeeMobile.Location = New System.Drawing.Point(160, 338)
         employeeMobile.MaxLength = 10
         employeeMobile.Name = "employeeMobile"
         employeeMobile.Size = New System.Drawing.Size(117, 27)
@@ -373,7 +373,7 @@ Partial Class employee
         ' Label18
         ' 
         Label18.AutoSize = True
-        Label18.Location = New System.Drawing.Point(59, 341)
+        Label18.Location = New System.Drawing.Point(43, 341)
         Label18.Name = "Label18"
         Label18.Size = New System.Drawing.Size(62, 21)
         Label18.TabIndex = 26
@@ -381,7 +381,7 @@ Partial Class employee
         ' 
         ' employeeTempNationality
         ' 
-        employeeTempNationality.Location = New System.Drawing.Point(176, 305)
+        employeeTempNationality.Location = New System.Drawing.Point(160, 305)
         employeeTempNationality.Name = "employeeTempNationality"
         employeeTempNationality.Size = New System.Drawing.Size(117, 27)
         employeeTempNationality.TabIndex = 25
@@ -389,7 +389,7 @@ Partial Class employee
         ' 
         ' employeeNationality
         ' 
-        employeeNationality.Location = New System.Drawing.Point(176, 197)
+        employeeNationality.Location = New System.Drawing.Point(160, 197)
         employeeNationality.Name = "employeeNationality"
         employeeNationality.Size = New System.Drawing.Size(117, 27)
         employeeNationality.TabIndex = 25
@@ -398,7 +398,7 @@ Partial Class employee
         ' Label28
         ' 
         Label28.AutoSize = True
-        Label28.Location = New System.Drawing.Point(59, 308)
+        Label28.Location = New System.Drawing.Point(43, 308)
         Label28.Name = "Label28"
         Label28.Size = New System.Drawing.Size(93, 21)
         Label28.TabIndex = 24
@@ -407,7 +407,7 @@ Partial Class employee
         ' Label13
         ' 
         Label13.AutoSize = True
-        Label13.Location = New System.Drawing.Point(59, 200)
+        Label13.Location = New System.Drawing.Point(43, 200)
         Label13.Name = "Label13"
         Label13.Size = New System.Drawing.Size(93, 21)
         Label13.TabIndex = 24
@@ -415,14 +415,14 @@ Partial Class employee
         ' 
         ' employeeTempPIN
         ' 
-        employeeTempPIN.Location = New System.Drawing.Point(538, 268)
+        employeeTempPIN.Location = New System.Drawing.Point(522, 268)
         employeeTempPIN.Name = "employeeTempPIN"
         employeeTempPIN.Size = New System.Drawing.Size(117, 27)
         employeeTempPIN.TabIndex = 23
         ' 
         ' employeePIN
         ' 
-        employeePIN.Location = New System.Drawing.Point(538, 160)
+        employeePIN.Location = New System.Drawing.Point(522, 160)
         employeePIN.Name = "employeePIN"
         employeePIN.Size = New System.Drawing.Size(117, 27)
         employeePIN.TabIndex = 23
@@ -430,7 +430,7 @@ Partial Class employee
         ' employeeTempDistrict
         ' 
         employeeTempDistrict.FormattingEnabled = True
-        employeeTempDistrict.Location = New System.Drawing.Point(357, 267)
+        employeeTempDistrict.Location = New System.Drawing.Point(341, 267)
         employeeTempDistrict.Name = "employeeTempDistrict"
         employeeTempDistrict.Size = New System.Drawing.Size(175, 29)
         employeeTempDistrict.TabIndex = 22
@@ -438,7 +438,7 @@ Partial Class employee
         ' employeeDistrict
         ' 
         employeeDistrict.FormattingEnabled = True
-        employeeDistrict.Location = New System.Drawing.Point(357, 159)
+        employeeDistrict.Location = New System.Drawing.Point(341, 159)
         employeeDistrict.Name = "employeeDistrict"
         employeeDistrict.Size = New System.Drawing.Size(175, 29)
         employeeDistrict.TabIndex = 22
@@ -446,7 +446,7 @@ Partial Class employee
         ' employeeTempState
         ' 
         employeeTempState.FormattingEnabled = True
-        employeeTempState.Location = New System.Drawing.Point(176, 267)
+        employeeTempState.Location = New System.Drawing.Point(160, 267)
         employeeTempState.Name = "employeeTempState"
         employeeTempState.Size = New System.Drawing.Size(175, 29)
         employeeTempState.TabIndex = 21
@@ -454,14 +454,14 @@ Partial Class employee
         ' employeeState
         ' 
         employeeState.FormattingEnabled = True
-        employeeState.Location = New System.Drawing.Point(176, 159)
+        employeeState.Location = New System.Drawing.Point(160, 159)
         employeeState.Name = "employeeState"
         employeeState.Size = New System.Drawing.Size(175, 29)
         employeeState.TabIndex = 21
         ' 
         ' employeeTempaddress
         ' 
-        employeeTempaddress.Location = New System.Drawing.Point(176, 230)
+        employeeTempaddress.Location = New System.Drawing.Point(160, 230)
         employeeTempaddress.Name = "employeeTempaddress"
         employeeTempaddress.Size = New System.Drawing.Size(479, 27)
         employeeTempaddress.TabIndex = 20
@@ -469,7 +469,7 @@ Partial Class employee
         ' Label27
         ' 
         Label27.AutoSize = True
-        Label27.Location = New System.Drawing.Point(59, 233)
+        Label27.Location = New System.Drawing.Point(43, 233)
         Label27.Name = "Label27"
         Label27.Size = New System.Drawing.Size(95, 42)
         Label27.TabIndex = 19
@@ -477,7 +477,7 @@ Partial Class employee
         ' 
         ' employeeAddress
         ' 
-        employeeAddress.Location = New System.Drawing.Point(176, 122)
+        employeeAddress.Location = New System.Drawing.Point(160, 122)
         employeeAddress.Name = "employeeAddress"
         employeeAddress.Size = New System.Drawing.Size(479, 27)
         employeeAddress.TabIndex = 20
@@ -485,7 +485,7 @@ Partial Class employee
         ' Label7
         ' 
         Label7.AutoSize = True
-        Label7.Location = New System.Drawing.Point(59, 125)
+        Label7.Location = New System.Drawing.Point(43, 125)
         Label7.Name = "Label7"
         Label7.Size = New System.Drawing.Size(97, 42)
         Label7.TabIndex = 19
@@ -495,7 +495,7 @@ Partial Class employee
         ' 
         employeemaritalstatus.FormattingEnabled = True
         employeemaritalstatus.Items.AddRange(New Object() {"Single", "Married", "Divorced", "Widow", "Separated"})
-        employeemaritalstatus.Location = New System.Drawing.Point(491, 87)
+        employeemaritalstatus.Location = New System.Drawing.Point(475, 87)
         employeemaritalstatus.Name = "employeemaritalstatus"
         employeemaritalstatus.Size = New System.Drawing.Size(164, 29)
         employeemaritalstatus.TabIndex = 18
@@ -503,7 +503,7 @@ Partial Class employee
         ' Label6
         ' 
         Label6.AutoSize = True
-        Label6.Location = New System.Drawing.Point(367, 90)
+        Label6.Location = New System.Drawing.Point(351, 90)
         Label6.Name = "Label6"
         Label6.Size = New System.Drawing.Size(118, 21)
         Label6.TabIndex = 17
@@ -513,7 +513,7 @@ Partial Class employee
         ' 
         employeeGender.FormattingEnabled = True
         employeeGender.Items.AddRange(New Object() {"Male", "Female", "Transgender"})
-        employeeGender.Location = New System.Drawing.Point(176, 87)
+        employeeGender.Location = New System.Drawing.Point(160, 87)
         employeeGender.Name = "employeeGender"
         employeeGender.Size = New System.Drawing.Size(175, 29)
         employeeGender.TabIndex = 16
@@ -521,7 +521,7 @@ Partial Class employee
         ' Label5
         ' 
         Label5.AutoSize = True
-        Label5.Location = New System.Drawing.Point(59, 90)
+        Label5.Location = New System.Drawing.Point(43, 90)
         Label5.Name = "Label5"
         Label5.Size = New System.Drawing.Size(68, 21)
         Label5.TabIndex = 15
@@ -531,7 +531,7 @@ Partial Class employee
         ' 
         birthDate.CustomFormat = "dd/MM/yyyy"
         birthDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom
-        birthDate.Location = New System.Drawing.Point(176, 54)
+        birthDate.Location = New System.Drawing.Point(160, 54)
         birthDate.Name = "birthDate"
         birthDate.Size = New System.Drawing.Size(175, 27)
         birthDate.TabIndex = 14
@@ -539,7 +539,7 @@ Partial Class employee
         ' Label4
         ' 
         Label4.AutoSize = True
-        Label4.Location = New System.Drawing.Point(59, 54)
+        Label4.Location = New System.Drawing.Point(43, 54)
         Label4.Name = "Label4"
         Label4.Size = New System.Drawing.Size(111, 21)
         Label4.TabIndex = 13
@@ -547,7 +547,7 @@ Partial Class employee
         ' 
         ' employeeOfficial
         ' 
-        employeeOfficial.Controls.Add(ComboBox1)
+        employeeOfficial.Controls.Add(leaveReason)
         employeeOfficial.Controls.Add(Label47)
         employeeOfficial.Controls.Add(retirementDate)
         employeeOfficial.Controls.Add(Label46)
@@ -578,6 +578,70 @@ Partial Class employee
         employeeOfficial.TabIndex = 1
         employeeOfficial.Text = "Official"
         employeeOfficial.UseVisualStyleBackColor = True
+        ' 
+        ' leaveReason
+        ' 
+        leaveReason.FormattingEnabled = True
+        leaveReason.Items.AddRange(New Object() {"Cash", "Cheque", "Online", "NEFT/RTGS", "Part-Payment"})
+        leaveReason.Location = New System.Drawing.Point(189, 353)
+        leaveReason.Name = "leaveReason"
+        leaveReason.Size = New System.Drawing.Size(146, 29)
+        leaveReason.TabIndex = 23
+        ' 
+        ' Label47
+        ' 
+        Label47.AutoSize = True
+        Label47.BackColor = Drawing.Color.Red
+        Label47.Font = New System.Drawing.Font("Ubuntu", 10F, Drawing.FontStyle.Bold)
+        Label47.ForeColor = Drawing.Color.White
+        Label47.Location = New System.Drawing.Point(36, 351)
+        Label47.Name = "Label47"
+        Label47.Padding = New System.Windows.Forms.Padding(5)
+        Label47.Size = New System.Drawing.Size(147, 31)
+        Label47.TabIndex = 22
+        Label47.Text = "Reason Leaving"
+        ' 
+        ' retirementDate
+        ' 
+        retirementDate.CustomFormat = "dd/MM/yyyy"
+        retirementDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom
+        retirementDate.Location = New System.Drawing.Point(505, 310)
+        retirementDate.Name = "retirementDate"
+        retirementDate.Size = New System.Drawing.Size(121, 27)
+        retirementDate.TabIndex = 21
+        ' 
+        ' Label46
+        ' 
+        Label46.AutoSize = True
+        Label46.Location = New System.Drawing.Point(357, 313)
+        Label46.Name = "Label46"
+        Label46.Size = New System.Drawing.Size(142, 21)
+        Label46.TabIndex = 20
+        Label46.Text = "Retirement Date"
+        ' 
+        ' exitDate
+        ' 
+        exitDate.CustomFormat = "dd/MM/yyyy"
+        exitDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom
+        exitDate.Location = New System.Drawing.Point(194, 313)
+        exitDate.Margin = New System.Windows.Forms.Padding(5)
+        exitDate.MinDate = New Date(2026, 1, 1, 0, 0, 0, 0)
+        exitDate.Name = "exitDate"
+        exitDate.Size = New System.Drawing.Size(121, 27)
+        exitDate.TabIndex = 19
+        ' 
+        ' Label45
+        ' 
+        Label45.AutoSize = True
+        Label45.BackColor = Drawing.Color.Red
+        Label45.Font = New System.Drawing.Font("Ubuntu", 10F, Drawing.FontStyle.Bold)
+        Label45.ForeColor = Drawing.Color.White
+        Label45.Location = New System.Drawing.Point(36, 310)
+        Label45.Name = "Label45"
+        Label45.Padding = New System.Windows.Forms.Padding(5)
+        Label45.Size = New System.Drawing.Size(150, 31)
+        Label45.TabIndex = 18
+        Label45.Text = "Date of Leaving"
         ' 
         ' paymentType
         ' 
@@ -759,9 +823,9 @@ Partial Class employee
         employeeKYC.Controls.Add(Label22)
         employeeKYC.Controls.Add(employeeAadhar)
         employeeKYC.Controls.Add(Label21)
-        employeeKYC.Location = New System.Drawing.Point(4, 30)
+        employeeKYC.Location = New System.Drawing.Point(4, 29)
         employeeKYC.Name = "employeeKYC"
-        employeeKYC.Size = New System.Drawing.Size(683, 552)
+        employeeKYC.Size = New System.Drawing.Size(683, 553)
         employeeKYC.TabIndex = 2
         employeeKYC.Text = "Know Your Employee"
         employeeKYC.UseVisualStyleBackColor = True
@@ -1115,9 +1179,9 @@ Partial Class employee
         ' TabPage4
         ' 
         TabPage4.Controls.Add(ExperianceAdd)
-        TabPage4.Controls.Add(DataGridView1)
+        TabPage4.Controls.Add(experianceGrid)
         TabPage4.Controls.Add(Label44)
-        TabPage4.Controls.Add(RichTextBox1)
+        TabPage4.Controls.Add(experianceRemarks)
         TabPage4.Controls.Add(experianceTo)
         TabPage4.Controls.Add(Label43)
         TabPage4.Controls.Add(experianceFrom)
@@ -1131,6 +1195,95 @@ Partial Class employee
         TabPage4.TabIndex = 1
         TabPage4.Text = "Experiance"
         TabPage4.UseVisualStyleBackColor = True
+        ' 
+        ' ExperianceAdd
+        ' 
+        ExperianceAdd.Location = New System.Drawing.Point(553, 280)
+        ExperianceAdd.Name = "ExperianceAdd"
+        ExperianceAdd.Size = New System.Drawing.Size(94, 29)
+        ExperianceAdd.TabIndex = 9
+        ExperianceAdd.Text = "Add"
+        ExperianceAdd.UseVisualStyleBackColor = True
+        ' 
+        ' experianceGrid
+        ' 
+        experianceGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        experianceGrid.Dock = System.Windows.Forms.DockStyle.Bottom
+        experianceGrid.Location = New System.Drawing.Point(3, 327)
+        experianceGrid.Name = "experianceGrid"
+        experianceGrid.RowHeadersWidth = 51
+        experianceGrid.Size = New System.Drawing.Size(669, 188)
+        experianceGrid.TabIndex = 8
+        ' 
+        ' Label44
+        ' 
+        Label44.AutoSize = True
+        Label44.Font = New System.Drawing.Font("Ubuntu", 9F)
+        Label44.Location = New System.Drawing.Point(12, 110)
+        Label44.Name = "Label44"
+        Label44.Size = New System.Drawing.Size(586, 19)
+        Label44.TabIndex = 7
+        Label44.Text = "Experiance Details (Skills, Job Responsibilities, Tasks, Outcomes, Achievements etc.)"
+        ' 
+        ' experianceRemarks
+        ' 
+        experianceRemarks.Location = New System.Drawing.Point(12, 143)
+        experianceRemarks.Name = "experianceRemarks"
+        experianceRemarks.Size = New System.Drawing.Size(657, 120)
+        experianceRemarks.TabIndex = 6
+        experianceRemarks.Text = ""
+        ' 
+        ' experianceTo
+        ' 
+        experianceTo.CustomFormat = "dd-MM-yyyy"
+        experianceTo.Format = System.Windows.Forms.DateTimePickerFormat.Custom
+        experianceTo.Location = New System.Drawing.Point(357, 67)
+        experianceTo.Name = "experianceTo"
+        experianceTo.Size = New System.Drawing.Size(123, 27)
+        experianceTo.TabIndex = 5
+        ' 
+        ' Label43
+        ' 
+        Label43.AutoSize = True
+        Label43.Location = New System.Drawing.Point(249, 70)
+        Label43.Name = "Label43"
+        Label43.Size = New System.Drawing.Size(28, 21)
+        Label43.TabIndex = 4
+        Label43.Text = "To"
+        ' 
+        ' experianceFrom
+        ' 
+        experianceFrom.CustomFormat = "dd-MM-yyyy"
+        experianceFrom.Format = System.Windows.Forms.DateTimePickerFormat.Custom
+        experianceFrom.Location = New System.Drawing.Point(120, 67)
+        experianceFrom.Name = "experianceFrom"
+        experianceFrom.Size = New System.Drawing.Size(123, 27)
+        experianceFrom.TabIndex = 3
+        ' 
+        ' Label42
+        ' 
+        Label42.AutoSize = True
+        Label42.Location = New System.Drawing.Point(12, 70)
+        Label42.Name = "Label42"
+        Label42.Size = New System.Drawing.Size(51, 21)
+        Label42.TabIndex = 2
+        Label42.Text = "From"
+        ' 
+        ' experianceDesignation
+        ' 
+        experianceDesignation.Location = New System.Drawing.Point(120, 23)
+        experianceDesignation.Name = "experianceDesignation"
+        experianceDesignation.Size = New System.Drawing.Size(549, 27)
+        experianceDesignation.TabIndex = 1
+        ' 
+        ' Label41
+        ' 
+        Label41.AutoSize = True
+        Label41.Location = New System.Drawing.Point(12, 26)
+        Label41.Name = "Label41"
+        Label41.Size = New System.Drawing.Size(102, 21)
+        Label41.TabIndex = 0
+        Label41.Text = "Designation"
         ' 
         ' employeeFamilyNominee
         ' 
@@ -1377,159 +1530,6 @@ Partial Class employee
         nomineescheme.Size = New System.Drawing.Size(112, 29)
         nomineescheme.TabIndex = 16
         ' 
-        ' Label41
-        ' 
-        Label41.AutoSize = True
-        Label41.Location = New System.Drawing.Point(12, 26)
-        Label41.Name = "Label41"
-        Label41.Size = New System.Drawing.Size(102, 21)
-        Label41.TabIndex = 0
-        Label41.Text = "Designation"
-        ' 
-        ' experianceDesignation
-        ' 
-        experianceDesignation.Location = New System.Drawing.Point(120, 23)
-        experianceDesignation.Name = "experianceDesignation"
-        experianceDesignation.Size = New System.Drawing.Size(549, 27)
-        experianceDesignation.TabIndex = 1
-        ' 
-        ' Label42
-        ' 
-        Label42.AutoSize = True
-        Label42.Location = New System.Drawing.Point(12, 70)
-        Label42.Name = "Label42"
-        Label42.Size = New System.Drawing.Size(51, 21)
-        Label42.TabIndex = 2
-        Label42.Text = "From"
-        ' 
-        ' experianceFrom
-        ' 
-        experianceFrom.CustomFormat = "dd-MM-yyyy"
-        experianceFrom.Format = System.Windows.Forms.DateTimePickerFormat.Custom
-        experianceFrom.Location = New System.Drawing.Point(120, 67)
-        experianceFrom.Name = "experianceFrom"
-        experianceFrom.Size = New System.Drawing.Size(123, 27)
-        experianceFrom.TabIndex = 3
-        ' 
-        ' experianceTo
-        ' 
-        experianceTo.CustomFormat = "dd-MM-yyyy"
-        experianceTo.Format = System.Windows.Forms.DateTimePickerFormat.Custom
-        experianceTo.Location = New System.Drawing.Point(357, 67)
-        experianceTo.Name = "experianceTo"
-        experianceTo.Size = New System.Drawing.Size(123, 27)
-        experianceTo.TabIndex = 5
-        ' 
-        ' Label43
-        ' 
-        Label43.AutoSize = True
-        Label43.Location = New System.Drawing.Point(249, 70)
-        Label43.Name = "Label43"
-        Label43.Size = New System.Drawing.Size(28, 21)
-        Label43.TabIndex = 4
-        Label43.Text = "To"
-        ' 
-        ' RichTextBox1
-        ' 
-        RichTextBox1.Location = New System.Drawing.Point(12, 143)
-        RichTextBox1.Name = "RichTextBox1"
-        RichTextBox1.Size = New System.Drawing.Size(657, 120)
-        RichTextBox1.TabIndex = 6
-        RichTextBox1.Text = ""
-        ' 
-        ' Label44
-        ' 
-        Label44.AutoSize = True
-        Label44.Font = New System.Drawing.Font("Ubuntu", 9F)
-        Label44.Location = New System.Drawing.Point(12, 110)
-        Label44.Name = "Label44"
-        Label44.Size = New System.Drawing.Size(586, 19)
-        Label44.TabIndex = 7
-        Label44.Text = "Experiance Details (Skills, Job Responsibilities, Tasks, Outcomes, Achievements etc.)"
-        ' 
-        ' DataGridView1
-        ' 
-        DataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        DataGridView1.Dock = System.Windows.Forms.DockStyle.Bottom
-        DataGridView1.Location = New System.Drawing.Point(3, 327)
-        DataGridView1.Name = "DataGridView1"
-        DataGridView1.RowHeadersWidth = 51
-        DataGridView1.Size = New System.Drawing.Size(669, 188)
-        DataGridView1.TabIndex = 8
-        ' 
-        ' ExperianceAdd
-        ' 
-        ExperianceAdd.Location = New System.Drawing.Point(553, 280)
-        ExperianceAdd.Name = "ExperianceAdd"
-        ExperianceAdd.Size = New System.Drawing.Size(94, 29)
-        ExperianceAdd.TabIndex = 9
-        ExperianceAdd.Text = "Add"
-        ExperianceAdd.UseVisualStyleBackColor = True
-        ' 
-        ' exitDate
-        ' 
-        exitDate.CustomFormat = "dd/MM/yyyy"
-        exitDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom
-        exitDate.Location = New System.Drawing.Point(194, 313)
-        exitDate.Margin = New System.Windows.Forms.Padding(5)
-        exitDate.MinDate = New Date(2026, 1, 1, 0, 0, 0, 0)
-        exitDate.Name = "exitDate"
-        exitDate.Size = New System.Drawing.Size(121, 27)
-        exitDate.TabIndex = 19
-        ' 
-        ' Label45
-        ' 
-        Label45.AutoSize = True
-        Label45.BackColor = Drawing.Color.Red
-        Label45.Font = New System.Drawing.Font("Ubuntu", 10F, Drawing.FontStyle.Bold)
-        Label45.ForeColor = Drawing.Color.White
-        Label45.Location = New System.Drawing.Point(36, 310)
-        Label45.Name = "Label45"
-        Label45.Padding = New System.Windows.Forms.Padding(5)
-        Label45.Size = New System.Drawing.Size(150, 31)
-        Label45.TabIndex = 18
-        Label45.Text = "Date of Leaving"
-        ' 
-        ' retirementDate
-        ' 
-        retirementDate.CustomFormat = "dd/MM/yyyy"
-        retirementDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom
-        retirementDate.Location = New System.Drawing.Point(505, 310)
-        retirementDate.Name = "retirementDate"
-        retirementDate.Size = New System.Drawing.Size(121, 27)
-        retirementDate.TabIndex = 21
-        ' 
-        ' Label46
-        ' 
-        Label46.AutoSize = True
-        Label46.Location = New System.Drawing.Point(357, 313)
-        Label46.Name = "Label46"
-        Label46.Size = New System.Drawing.Size(142, 21)
-        Label46.TabIndex = 20
-        Label46.Text = "Retirement Date"
-        ' 
-        ' Label47
-        ' 
-        Label47.AutoSize = True
-        Label47.BackColor = Drawing.Color.Red
-        Label47.Font = New System.Drawing.Font("Ubuntu", 10F, Drawing.FontStyle.Bold)
-        Label47.ForeColor = Drawing.Color.White
-        Label47.Location = New System.Drawing.Point(36, 351)
-        Label47.Name = "Label47"
-        Label47.Padding = New System.Windows.Forms.Padding(5)
-        Label47.Size = New System.Drawing.Size(147, 31)
-        Label47.TabIndex = 22
-        Label47.Text = "Reason Leaving"
-        ' 
-        ' ComboBox1
-        ' 
-        ComboBox1.FormattingEnabled = True
-        ComboBox1.Items.AddRange(New Object() {"Cash", "Cheque", "Online", "NEFT/RTGS", "Part-Payment"})
-        ComboBox1.Location = New System.Drawing.Point(189, 353)
-        ComboBox1.Name = "ComboBox1"
-        ComboBox1.Size = New System.Drawing.Size(146, 29)
-        ComboBox1.TabIndex = 23
-        ' 
         ' savebtn
         ' 
         savebtn.Location = New System.Drawing.Point(595, 763)
@@ -1583,6 +1583,7 @@ Partial Class employee
         CType(educationGrid, ComponentModel.ISupportInitialize).EndInit()
         TabPage4.ResumeLayout(False)
         TabPage4.PerformLayout()
+        CType(experianceGrid, ComponentModel.ISupportInitialize).EndInit()
         employeeFamilyNominee.ResumeLayout(False)
         TabControl2.ResumeLayout(False)
         TabPage1.ResumeLayout(False)
@@ -1592,7 +1593,6 @@ Partial Class employee
         TabPage2.PerformLayout()
         CType(nomineeGrid, ComponentModel.ISupportInitialize).EndInit()
         CType(nomineeShare, ComponentModel.ISupportInitialize).EndInit()
-        CType(DataGridView1, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
         PerformLayout()
     End Sub
@@ -1723,14 +1723,14 @@ Partial Class employee
     Friend WithEvents Label42 As System.Windows.Forms.Label
     Friend WithEvents experianceDesignation As System.Windows.Forms.TextBox
     Friend WithEvents Label44 As System.Windows.Forms.Label
-    Friend WithEvents RichTextBox1 As System.Windows.Forms.RichTextBox
-    Friend WithEvents DataGridView1 As System.Windows.Forms.DataGridView
+    Friend WithEvents experianceRemarks As System.Windows.Forms.RichTextBox
+    Friend WithEvents experianceGrid As System.Windows.Forms.DataGridView
     Friend WithEvents ExperianceAdd As System.Windows.Forms.Button
     Friend WithEvents retirementDate As System.Windows.Forms.DateTimePicker
     Friend WithEvents Label46 As System.Windows.Forms.Label
     Friend WithEvents exitDate As System.Windows.Forms.DateTimePicker
     Friend WithEvents Label45 As System.Windows.Forms.Label
-    Friend WithEvents ComboBox1 As System.Windows.Forms.ComboBox
+    Friend WithEvents leaveReason As System.Windows.Forms.ComboBox
     Friend WithEvents Label47 As System.Windows.Forms.Label
     Friend WithEvents savebtn As System.Windows.Forms.Button
     Friend WithEvents cancelbtn As System.Windows.Forms.Button

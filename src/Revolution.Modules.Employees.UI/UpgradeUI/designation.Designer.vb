@@ -305,12 +305,12 @@ Partial Class designation
         ' 
         ' allowanceaddbtn
         ' 
-        allowanceaddbtn.Font = New System.Drawing.Font("Infinitude", 18F)
+        allowanceaddbtn.Font = New System.Drawing.Font("Ubuntu", 18F)
         allowanceaddbtn.Location = New System.Drawing.Point(456, 27)
         allowanceaddbtn.Name = "allowanceaddbtn"
         allowanceaddbtn.Size = New System.Drawing.Size(62, 36)
         allowanceaddbtn.TabIndex = 14
-        allowanceaddbtn.Text = "Ƙ"
+        allowanceaddbtn.Text = "+"
         allowanceaddbtn.UseVisualStyleBackColor = True
         ' 
         ' allowancesgrid
@@ -377,12 +377,12 @@ Partial Class designation
         ' 
         ' deductionaddbtn
         ' 
-        deductionaddbtn.Font = New System.Drawing.Font("Infinitude", 18F)
+        deductionaddbtn.Font = New System.Drawing.Font("Ubuntu", 18F)
         deductionaddbtn.Location = New System.Drawing.Point(456, 28)
         deductionaddbtn.Name = "deductionaddbtn"
         deductionaddbtn.Size = New System.Drawing.Size(62, 36)
         deductionaddbtn.TabIndex = 15
-        deductionaddbtn.Text = "Ƙ"
+        deductionaddbtn.Text = "+"
         deductionaddbtn.UseVisualStyleBackColor = True
         ' 
         ' deductiongrid
