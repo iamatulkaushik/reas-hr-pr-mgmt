@@ -33,6 +33,7 @@ Public NotInheritable Class MenuLayoutModule
     Private Const StatutoryScreen As String = "company.statutory"
     Private Const RatesScreen As String = "company.rates"
     Private Const EmployeeScreen As String = "masters.employee"
+    Private Const AddEmployeeScreen As String = "employees.add"
     Private Const BulkMultipleEmployeeScreen As String = "employees.bulk.multiple"
     Private Const BulkImportEmployeeScreen As String = "employees.bulk.import"
     Private Const ExitEmployeeScreen As String = "employees.exit"
@@ -113,7 +114,7 @@ Public NotInheritable Class MenuLayoutModule
 
     Private Sub AddEmployee()
         Dim feature As PlanFeature? = PlanFeature.Employees
-        AddScreen("employee.add.single", AddEmployeeGroup, "Single Employee", ModuleKey.Employees, feature, 200, EmployeeScreen)
+        AddScreen("employee.add.single", AddEmployeeGroup, "Single Employee", ModuleKey.Employees, feature, 200, AddEmployeeScreen)
         AddScreen("employee.add.multiple", AddEmployeeGroup, "Multiple Employee", ModuleKey.Employees, feature, 210, BulkMultipleEmployeeScreen)
         AddScreen("employee.add.import", AddEmployeeGroup, "Bulk Import Employee", ModuleKey.Employees, feature, 220, BulkImportEmployeeScreen)
         ' One Employee screen holds all the tabs, so these open it until separate screens exist.

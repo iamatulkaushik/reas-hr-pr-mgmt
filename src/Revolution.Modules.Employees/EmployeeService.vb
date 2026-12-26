@@ -126,7 +126,8 @@ Public NotInheritable Class EmployeeService
     ''' Records that an employee left, retired, died or absconded. The exit date cannot be before the joining date, and cannot sit inside a Locked or Paid payroll the employee is in
     ''' unless the Owner (Approve on Employees) overrules it.
     ''' </summary>
-    Public Function RecordExit(employeeId As Integer, exitDate As Date, status As EmployeeStatus, Optional overrule As Boolean = False) As OperationResult
+    Public Function RecordExit(employeeId As Integer, exitDate As Date, status As EmployeeStatus, Optional overrule As Boolean = False,
+                               Optional separation As SeparationInfo = Nothing) As OperationResult
         If Not _permissions.IsAllowed(ModuleKey.Employees, PermissionAction.Edit) Then
             Return OperationResult.Fail(NotAllowed)
         End If
@@ -149,9 +150,16 @@ Public NotInheritable Class EmployeeService
             If Not overrule Then Return OperationResult.Fail(advice.Value.Blocked)
             If Not _permissions.IsAllowed(ModuleKey.Employees, PermissionAction.Approve) Then Return OperationResult.Fail("Only the Owner can record an exit inside a locked payroll.")
         End If
-        Return Execute(Sub() _repository.RecordExit(employeeId, exitDate, status, CurrentUserId()),
-                       New AuditEntry(ModuleKey.Employees, "Exit", "Employee", Key(employeeId),
-                                      $"{status} on {exitDate.ToString(DateFormat, CultureInfo.InvariantCulture)}{If(advice.Value.IsBlocked, OverruledText, String.Empty)}"))
+        Dim details As String = $"{status} on {exitDate.ToString(DateFormat, CultureInfo.InvariantCulture)}{If(advice.Value.IsBlocked, OverruledText, String.Empty)}"
+        If separation Is Nothing Then
+            Return Execute(Sub() _repository.RecordExit(employeeId, exitDate, status, CurrentUserId()),
+                           New AuditEntry(ModuleKey.Employees, "Exit", "Employee", Key(employeeId), details))
+        End If
+        Dim problem As String = separation.Check(status)
+        If problem.Length > 0 Then Return OperationResult.Fail(problem)
+        ' The exit and its separation record are saved together, so Full and Final always has a separation to settle.
+        Return Execute(Sub() _repository.RecordExitWithSeparation(employeeId, exitDate, status, separation),
+                       New AuditEntry(ModuleKey.Employees, "Exit", "Employee", Key(employeeId), details & ", " & separation.Reason.ToString()))
     End Function
 
     Public Function Reactivate(employeeId As Integer) As OperationResult

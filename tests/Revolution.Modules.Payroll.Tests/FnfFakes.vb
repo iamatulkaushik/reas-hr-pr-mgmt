@@ -7,6 +7,11 @@ Friend NotInheritable Class FakeFnfRepository
     Public ReadOnly Saved As New List(Of IReadOnlyList(Of FnfLine))()
     Public ReadOnly Changes As New List(Of String)()
     Public FailWith As String
+    Public Separation As Integer?
+
+    Public Function SeparationOf(employeeId As Integer) As Integer? Implements IFnfRepository.SeparationOf
+        Return Separation
+    End Function
 
     Public Function Save(separationId As Integer, lines As IReadOnlyList(Of FnfLine)) As Integer Implements IFnfRepository.Save
         ThrowIfFailing()

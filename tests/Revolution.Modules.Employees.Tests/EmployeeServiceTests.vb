@@ -269,6 +269,53 @@ Public Class EmployeeServiceTests
     End Sub
 
     <Fact>
+    Public Sub RecordExit_WithSeparation_SavesBothTogether_AndAuditsTheReason()
+        Dim id = ActiveEmployeeId()
+        Dim r = _service.RecordExit(id, New Date(2026, 10, 15), EmployeeStatus.Left, False, New SeparationInfo(SeparationReason.Termination, 30, 10))
+        Assert.True(r.Succeeded)
+        Assert.False(_repo.Employees(id).IsActive)
+        Assert.Equal(SeparationReason.Termination, _repo.Separations(id).Reason)
+        Assert.Equal(10, _repo.Separations(id).NoticeServedDays)
+        Assert.Contains("Termination", _audit.Entries.Last().Details)
+    End Sub
+
+    <Theory>
+    <InlineData(EmployeeStatus.Retired, SeparationReason.Resignation)>
+    <InlineData(EmployeeStatus.Deceased, SeparationReason.Retirement)>
+    <InlineData(EmployeeStatus.Absconded, SeparationReason.Death)>
+    <InlineData(EmployeeStatus.Left, SeparationReason.Retirement)>
+    Public Sub RecordExit_ReasonThatDoesNotFitTheStatus_IsRefused_AndNothingChanges(status As EmployeeStatus, reason As SeparationReason)
+        Dim id = ActiveEmployeeId()
+        Dim r = _service.RecordExit(id, New Date(2026, 10, 15), status, False, New SeparationInfo(reason, 30, 0))
+        Assert.False(r.Succeeded)
+        Assert.Contains("does not fit", r.Message)
+        Assert.True(_repo.Employees(id).IsActive)
+        Assert.Empty(_repo.Separations)
+    End Sub
+
+    <Theory>
+    <InlineData(-1, 0)>
+    <InlineData(30, -5)>
+    <InlineData(400, 0)>
+    Public Sub RecordExit_NoticeDaysOutOfRange_IsRefused(period As Integer, served As Integer)
+        Dim id = ActiveEmployeeId()
+        Dim r = _service.RecordExit(id, New Date(2026, 10, 15), EmployeeStatus.Left, False, New SeparationInfo(SeparationReason.Resignation, period, served))
+        Assert.False(r.Succeeded)
+        Assert.True(_repo.Employees(id).IsActive)
+    End Sub
+
+    <Theory>
+    <InlineData(EmployeeStatus.Left, SeparationReason.Resignation)>
+    <InlineData(EmployeeStatus.Retired, SeparationReason.Retirement)>
+    <InlineData(EmployeeStatus.Deceased, SeparationReason.Death)>
+    <InlineData(EmployeeStatus.Absconded, SeparationReason.Absconding)>
+    Public Sub SeparationInfo_DefaultFor_MatchesTheStatus(status As EmployeeStatus, reason As SeparationReason)
+        Dim info = SeparationInfo.DefaultFor(status)
+        Assert.Equal(reason, info.Reason)
+        Assert.Equal(String.Empty, info.Check(status))
+    End Sub
+
+    <Fact>
     Public Sub RecordExit_BeforeJoinDate_IsRefused()
         Dim id = _service.Create(EmployeeTestData.Draft(), EmployeeTestData.Placement()).Value.EmployeeId
         Assert.False(_service.RecordExit(id, New Date(2026, 3, 31), EmployeeStatus.Left).Succeeded)

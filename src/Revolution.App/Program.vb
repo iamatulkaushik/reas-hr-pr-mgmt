@@ -63,7 +63,8 @@ Public Module Program
         Dim employees = EmployeesModule.Compose(services.Host)
         Dim sources As New List(Of IShellModule) From {
             New EmployeesShellModule(employees, services.Permissions, New ExcelTableImporter(), services.Host.Exporter, services.Session,
-                openSettlement:=Nothing, includeEducationAndDelete:=True),
+                openSettlement:=Nothing, includeEducationAndDelete:=True,
+                companyName:=Function() CurrentCompanyName(services)),
             New AttendanceShellModule(AttendanceModule.Compose(services.Host), services.Permissions, New ExcelTableImporter(), services.Host.Exporter, services.Session),
             New PayrollShellModule(PayrollModule.Compose(services.Host, employees.Export), services.Permissions),
             New ArrearsShellModule(ArrearsModule.Compose(services.Host, employees.Export)),
@@ -94,13 +95,13 @@ Public Module Program
 
     ''' <summary>Login, then the company picker for a user who works on several companies. False when the user cancels.</summary>
     Private Function SignInAndSelectCompany(services As AppServices) As Boolean
-        Using login As New LoginForm2(services.Auth, services.Session)
+        Using login As New LoginForm1(services.Auth, services.Session)
             If login.ShowDialog() <> DialogResult.OK Then
                 Return False
             End If
         End Using
         If services.Session.Current.Role = UserRole.Associate AndAlso services.Session.Current.CompanyId = 0 Then
-            Using picker As New CompanyPickerForm(services.Auth, services.AssociateAdmin)
+            Using picker As New CompanySelection(services.Auth, services.AssociateAdmin)
                 Return picker.ShowDialog() = DialogResult.OK
             End Using
         End If

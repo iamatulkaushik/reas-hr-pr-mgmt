@@ -92,6 +92,26 @@ Public NotInheritable Class SqlEmployeeRepository
                 End Sub)
     End Sub
 
+    Public Function RecordExitWithSeparation(employeeId As Integer, exitDate As Date, status As EmployeeStatus, separation As SeparationInfo) As Integer Implements IEmployeeRepository.RecordExitWithSeparation
+        Dim separationId As Integer
+        EmployeeSql.Run(Sub()
+                            Using conn = _factory.Open()
+                                Using cmd = StoredProcedure.CreateCommand(conn, "pay.usp_Exit_Record")
+                                    cmd.Parameters.Add("@EmployeeID", SqlDbType.Int).Value = employeeId
+                                    cmd.Parameters.Add("@ExitDate", SqlDbType.Date).Value = exitDate.Date
+                                    cmd.Parameters.Add("@StatusID", SqlDbType.TinyInt).Value = CByte(CInt(status))
+                                    cmd.Parameters.Add("@ReasonID", SqlDbType.TinyInt).Value = CByte(CInt(separation.Reason))
+                                    cmd.Parameters.Add("@NoticePeriodDays", SqlDbType.SmallInt).Value = CShort(separation.NoticePeriodDays)
+                                    cmd.Parameters.Add("@NoticeServedDays", SqlDbType.SmallInt).Value = CShort(separation.NoticeServedDays)
+                                    Using reader = cmd.ExecuteReader()
+                                        If reader.Read() Then separationId = reader.GetInt32(reader.GetOrdinal("SeparationID"))
+                                    End Using
+                                End Using
+                            End Using
+                        End Sub)
+        Return separationId
+    End Function
+
     Public Function DeleteBlockers(employeeId As Integer) As IReadOnlyList(Of DeleteBlocker) Implements IEmployeeRepository.DeleteBlockers
         Dim rows As New List(Of DeleteBlocker)()
         EmployeeSql.Run(Sub()

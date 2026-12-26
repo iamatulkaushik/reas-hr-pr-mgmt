@@ -10,6 +10,7 @@ Public NotInheritable Class EmployeesShellModule
     Public Const BulkImportKey As String = "employees.bulk.import"
     Private Const BulkMultipleSort As Integer = 210
     Private Const BulkImportSort As Integer = 220
+    Public Const AddKey As String = "employees.add"
     Public Const ExitKey As String = "employees.exit"
     Public Const EducationKey As String = "employees.education"
     Private Const EducationSort As Integer = 230
@@ -24,6 +25,7 @@ Public NotInheritable Class EmployeesShellModule
     Private ReadOnly _session As ISessionContext
     Private ReadOnly _openSettlement As Action(Of Integer, Date)
     Private ReadOnly _includeEducationAndDelete As Boolean
+    Private ReadOnly _companyName As Func(Of String)
     Private ReadOnly _items As IReadOnlyList(Of ShellItem)
 
     Public Sub New(services As EmployeesServices, permissions As IPermissionService)
@@ -35,7 +37,8 @@ Public NotInheritable Class EmployeesShellModule
     ''' Without them those screens are not offered, and the menu layout keeps them as planned.
     ''' </summary>
     Public Sub New(services As EmployeesServices, permissions As IPermissionService, importer As ITableImporter, exporter As ITableExporter, session As ISessionContext,
-                   Optional openSettlement As Action(Of Integer, Date) = Nothing, Optional includeEducationAndDelete As Boolean = False)
+                   Optional openSettlement As Action(Of Integer, Date) = Nothing, Optional includeEducationAndDelete As Boolean = False,
+                   Optional companyName As Func(Of String) = Nothing)
         If services Is Nothing Then Throw New ArgumentNullException(NameOf(services))
         If permissions Is Nothing Then Throw New ArgumentNullException(NameOf(permissions))
         _services = services
@@ -45,6 +48,7 @@ Public NotInheritable Class EmployeesShellModule
         _session = session
         _openSettlement = openSettlement
         _includeEducationAndDelete = includeEducationAndDelete
+        _companyName = companyName
         _items = BuildItems()
     End Sub
 
@@ -57,8 +61,9 @@ Public NotInheritable Class EmployeesShellModule
     Private Function BuildItems() As IReadOnlyList(Of ShellItem)
         Dim items As New List(Of ShellItem) From {
             New ShellItem(MasterEntry("masters.employee", "Employee", 5), Function() CType(New EmployeeForm(_services, CanEditEmployees()), Form)),
+            New ShellItem(EmployeeEntry(AddKey, "Single Employee", 200), Function() CType(New employee(_services, CanEditEmployees()), Form)),
             New ShellItem(MasterEntry("masters.factory", "Factory", 10), Function() CType(New FactoryForm(_services, CanEditMasters()), Form)),
-            New ShellItem(MasterEntry("masters.department", "Department", 20), Function() CType(New DepartmentForm(_services, CanEditMasters()), Form)),
+            New ShellItem(MasterEntry("masters.department", "Department", 20), Function() CType(New department(_services, CanEditMasters(), If(_companyName Is Nothing, String.Empty, _companyName())), Form)),
             New ShellItem(MasterEntry("masters.designation", "Designation", 30), Function() CType(New DesignationForm(_services, CanEditMasters()), Form))}
         If _importer IsNot Nothing AndAlso _exporter IsNot Nothing AndAlso _session IsNot Nothing Then
             items.Add(New ShellItem(EmployeeEntry(BulkMultipleKey, "Multiple Employee", BulkMultipleSort), Function() BulkForm("Multiple Employee", False)))

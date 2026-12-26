@@ -5,4 +5,7 @@ Public Interface IFnfRepository
     ''' <summary>The settlement for the separation, or Nothing when none is saved yet.</summary>
     Function [Get](separationId As Integer) As FnfSettlementView
     Sub ChangeStatus(fnfId As Integer, newStatus As FnfStatus)
+
+    ''' <summary>The employee's latest separation id, or Nothing when no exit was recorded (pay.usp_Fnf_SeparationForEmployee).</summary>
+    Function SeparationOf(employeeId As Integer) As Integer?
 End Interface

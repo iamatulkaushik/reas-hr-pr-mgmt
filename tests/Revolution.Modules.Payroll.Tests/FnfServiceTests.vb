@@ -22,6 +22,36 @@ Public Class FnfServiceTests
     End Function
 
     <Fact>
+    Public Sub FindSeparation_ReturnsTheEmployeesLatestSeparation()
+        _repo.Separation = 77
+        Dim r = _service.FindSeparation(5)
+        Assert.True(r.Succeeded)
+        Assert.Equal(77, r.Value)
+    End Sub
+
+    <Fact>
+    Public Sub FindSeparation_NoExitRecorded_SaysWhatToDo()
+        Dim r = _service.FindSeparation(5)
+        Assert.False(r.Succeeded)
+        Assert.Contains("Disable / Retire", r.Message)
+    End Sub
+
+    <Fact>
+    Public Sub FindSeparation_NeedsViewAndAnEmployee()
+        _repo.Separation = 77
+        Assert.False(_service.FindSeparation(0).Succeeded)
+        _perms.Allowed.Remove(PermissionAction.View)
+        Assert.False(_service.FindSeparation(5).Succeeded)
+    End Sub
+
+    <Fact>
+    Public Sub FindSeparation_PlanWithoutFullAndFinal_IsRefused()
+        _repo.Separation = 77
+        _plan.Disabled.Add(PlanFeature.FullAndFinal)
+        Assert.False(_service.FindSeparation(5).Succeeded)
+    End Sub
+
+    <Fact>
     Public Sub PlanWithoutFullAndFinal_RefusesEverything()
         _plan.Disabled.Add(PlanFeature.FullAndFinal)
         Assert.False(_service.GetSettlement(9).Succeeded)

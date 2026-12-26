@@ -43,6 +43,16 @@ Public NotInheritable Class FnfService
         _assets = assets
     End Sub
 
+    ''' <summary>The separation to settle for an employee: the latest one saved by Disable / Retire. Fails with a plain message when the exit was never recorded.</summary>
+    Public Function FindSeparation(employeeId As Integer) As OperationResult(Of Integer)
+        Dim allowed As OperationResult = CheckAccess(PermissionAction.View)
+        If Not allowed.Succeeded Then Return OperationResult(Of Integer).Fail(allowed.Message)
+        If employeeId <= 0 Then Return OperationResult(Of Integer).Fail("Pick an employee.")
+        Dim found As Integer? = _repository.SeparationOf(employeeId)
+        If Not found.HasValue Then Return OperationResult(Of Integer).Fail("This employee has no exit recorded. Record it in Disable / Retire first.")
+        Return OperationResult(Of Integer).Ok(found.Value)
+    End Function
+
     ''' <summary>The settlement for a separation. Succeeds with Nothing when none is saved yet.</summary>
     Public Function GetSettlement(separationId As Integer) As OperationResult(Of FnfSettlementView)
         Dim allowed As OperationResult = CheckAccess(PermissionAction.View)

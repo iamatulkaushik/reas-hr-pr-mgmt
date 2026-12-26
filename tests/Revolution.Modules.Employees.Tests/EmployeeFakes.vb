@@ -80,6 +80,14 @@ Friend NotInheritable Class FakeEmployeeRepository
         Employees(employeeId).ExitDate = exitDate
     End Sub
 
+    Public ReadOnly Separations As New Dictionary(Of Integer, SeparationInfo)()
+
+    Public Function RecordExitWithSeparation(employeeId As Integer, exitDate As Date, status As EmployeeStatus, separation As SeparationInfo) As Integer Implements IEmployeeRepository.RecordExitWithSeparation
+        Employees(employeeId).IsActive = False
+        Separations(employeeId) = separation
+        Return 500 + employeeId
+    End Function
+
     Public ReadOnly Blockers As New List(Of DeleteBlocker)()
     Public DeleteRefusal As String = String.Empty
 

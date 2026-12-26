@@ -15,6 +15,9 @@ Public Interface IEmployeeRepository
 
     Sub Reactivate(employeeId As Integer, userId As Integer?)
 
+    ''' <summary>Records the exit and saves the separation in one transaction (pay.usp_Exit_Record). Returns the separation id.</summary>
+    Function RecordExitWithSeparation(employeeId As Integer, exitDate As Date, status As EmployeeStatus, separation As SeparationInfo) As Integer
+
     Function DeleteBlockers(employeeId As Integer) As IReadOnlyList(Of DeleteBlocker)
 
     ''' <summary>Removes an employee that has no history, with the rows that hang on it. The database refuses (51009) when there is history.</summary>

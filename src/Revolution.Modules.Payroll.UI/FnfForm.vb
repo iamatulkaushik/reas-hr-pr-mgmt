@@ -110,6 +110,17 @@ Friend NotInheritable Class FnfForm
                                                                .DefaultCellStyle = New DataGridViewCellStyle With {.Alignment = DataGridViewContentAlignment.MiddleRight}})
     End Sub
 
+    ''' <summary>Opens the settlement of an employee who has left: finds the separation saved by Disable / Retire and loads what is saved for it. The App calls this from the Open Full and Final button.</summary>
+    Public Sub OpenForEmployee(employeeId As Integer)
+        Dim found As OperationResult(Of Integer) = _services.Fnf.FindSeparation(employeeId)
+        If Not found.Succeeded Then
+            ShowError(found.Message)
+            Return
+        End If
+        _separation.Value = found.Value
+        DoLoadSaved()
+    End Sub
+
     Private Function CurrentId() As Integer
         Return CInt(_separation.Value)
     End Function

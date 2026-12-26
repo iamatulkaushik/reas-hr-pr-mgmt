@@ -132,7 +132,7 @@ Public Class ShellForm
         If user Is Nothing Then
             Return
         End If
-        Using dialog As New ChangePasswordForm(_services.Auth, user.UserName)
+        Using dialog As New ChangePassword(_services.Auth, user.UserName)
             If dialog.ShowDialog(Me) = DialogResult.OK Then
                 ShowStatus("Your password is changed.")
             End If
@@ -181,7 +181,7 @@ Public Class ShellForm
             ShowError("A screen did not close, so the company was not changed. Finish or cancel its work and try again.")
             Return
         End If
-        Using picker As New CompanyPickerForm(_services.Auth, _services.AssociateAdmin)
+        Using picker As New CompanySelection(_services.Auth, _services.AssociateAdmin)
             If picker.ShowDialog(Me) = DialogResult.OK Then
                 RebuildMenu()
             End If
@@ -190,7 +190,7 @@ Public Class ShellForm
 
     Private Sub OnNewCompany(sender As Object, args As EventArgs)
         Dim createdId As Integer
-        Using dialog As New NewCompanyForm(_services.AssociateAdmin)
+        Using dialog As New CompanyCreation(_services.AssociateAdmin)
             If dialog.ShowDialog(Me) <> DialogResult.OK Then
                 Return
             End If

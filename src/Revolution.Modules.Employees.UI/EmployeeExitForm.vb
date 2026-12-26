@@ -14,6 +14,7 @@ Friend NotInheritable Class EmployeeExitForm
     Private Const FormHeight As Integer = 680
     Private Const DateFormat As String = "dd-MM-yyyy"
     Private Const Caption As String = "Disable / Retire"
+    Private Shared ReadOnly LeftReasons As SeparationReason() = {SeparationReason.Resignation, SeparationReason.Termination, SeparationReason.ContractEnd, SeparationReason.Retrenchment, SeparationReason.Disablement}
 
     Private ReadOnly _services As EmployeesServices
     Private ReadOnly _canEdit As Boolean
@@ -22,6 +23,9 @@ Friend NotInheritable Class EmployeeExitForm
     Private ReadOnly _search As New TextBox()
     Private ReadOnly _includeLeft As New CheckBox()
     Private ReadOnly _reason As New ComboBox()
+    Private ReadOnly _leaveType As New ComboBox()
+    Private ReadOnly _noticePeriod As New NumericUpDown()
+    Private ReadOnly _noticeServed As New NumericUpDown()
     Private ReadOnly _exitDate As New DateTimePicker()
     Private ReadOnly _grid As New DataGridView()
     Private ReadOnly _find As New Button()
@@ -54,12 +58,24 @@ Friend NotInheritable Class EmployeeExitForm
         _reason.Items.Add(EmployeeStatus.Deceased.ToString())
         _reason.Items.Add(EmployeeStatus.Absconded.ToString())
         _reason.SelectedIndex = 0
+        _leaveType.DropDownStyle = ComboBoxStyle.DropDownList
+        For Each kind As SeparationReason In LeftReasons
+            _leaveType.Items.Add(kind)
+        Next
+        _leaveType.SelectedIndex = 0
+        _noticePeriod.Maximum = SeparationInfo.MaxNoticeDays
+        _noticePeriod.Value = SeparationInfo.DefaultNoticeDays
+        _noticeServed.Maximum = SeparationInfo.MaxNoticeDays
+        AddHandler _reason.SelectedIndexChanged, Sub(sender As Object, e As EventArgs) _leaveType.Enabled = (_reason.SelectedIndex = 0)
 
         Dim fields As New FieldGrid() With {.MaxColumns = 4, .MinColumnWidth = 200}
         AddField(fields, "Search (name or code)", _search)
         AddField(fields, "List", _includeLeft)
         AddField(fields, "Reason for leaving", _reason)
+        AddField(fields, "If left, how", _leaveType)
         AddField(fields, "Exit date", _exitDate)
+        AddField(fields, "Notice period (days)", _noticePeriod)
+        AddField(fields, "Notice served (days)", _noticeServed)
 
         Dim buttons As New List(Of Button)()
         AddButton(buttons, _find, "Find", Sub() DoFind())
@@ -145,9 +161,14 @@ Friend NotInheritable Class EmployeeExitForm
         Dim ask As String = $"Record {status} on {_exitDate.Value.Date.ToString(DateFormat, CultureInfo.InvariantCulture)} for {line.Code} {line.Name}?"
         If advice.Value.Warning.Length > 0 Then ask &= Environment.NewLine & Environment.NewLine & advice.Value.Warning
         If MessageBox.Show(Me, ask, Caption, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) <> DialogResult.Yes Then Return
-        Finish(_services.Employees.RecordExit(line.EmployeeId, _exitDate.Value.Date, status, overrule), _exitDate,
+        Finish(_services.Employees.RecordExit(line.EmployeeId, _exitDate.Value.Date, status, overrule, Separation(status)), _exitDate,
                If(_openSettlement Is Nothing, "The exit is recorded.", "The exit is recorded. Use Open Full and Final to settle the employee."))
     End Sub
+
+    Private Function Separation(status As EmployeeStatus) As SeparationInfo
+        Dim reason As SeparationReason = If(status = EmployeeStatus.Left, CType(_leaveType.SelectedItem, SeparationReason), SeparationInfo.DefaultReason(status))
+        Return New SeparationInfo(reason, CInt(_noticePeriod.Value), CInt(_noticeServed.Value))
+    End Function
 
     Private Sub DoSettle()
         Dim line As Line = Picked()
