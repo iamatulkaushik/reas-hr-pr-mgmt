@@ -28,6 +28,19 @@ Public NotInheritable Class SqlPayrollRunRepository
                                 End Sub)
     End Function
 
+    Public Function EarlierOpenRun(periodFrom As Date) As PayrollRunHeader Implements IPayrollRunRepository.EarlierOpenRun
+        Dim runId As Integer? = Nothing
+        Using conn As SqlConnection = _factory.Open()
+            Using cmd As SqlCommand = StoredProcedure.CreateCommand(conn, "pay.usp_Run_EarlierOpen")
+                cmd.Parameters.Add("@PeriodFrom", SqlDbType.Date).Value = periodFrom.Date
+                Using reader As SqlDataReader = cmd.ExecuteReader()
+                    If reader.Read() Then runId = reader.GetInt32(reader.GetOrdinal("RunID"))
+                End Using
+            End Using
+        End Using
+        Return If(runId.HasValue, GetRun(runId.Value), Nothing)
+    End Function
+
     Public Function GetRun(runId As Integer) As PayrollRunHeader Implements IPayrollRunRepository.GetRun
         Using conn As SqlConnection = _factory.Open()
             Using cmd As SqlCommand = StoredProcedure.CreateCommand(conn, "pay.usp_Run_Get")

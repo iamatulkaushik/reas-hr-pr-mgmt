@@ -59,10 +59,11 @@ Friend NotInheritable Class FakeRunRepository
     Public FailCreate As String
     Private _nextId As Integer = 1
 
-    Public Function AddRun(status As PayrollRunStatus, Optional employeeCount As Integer = 2) As Integer
+    Public Function AddRun(status As PayrollRunStatus, Optional employeeCount As Integer = 2, Optional periodFrom As Date? = Nothing) As Integer
         Dim id As Integer = _nextId
         _nextId += 1
-        Runs(id) = New PayrollRunHeader(id, New Date(2026, 9, 26), New Date(2026, 10, 25), 1, status, employeeCount, 0D, 0D, 0D)
+        Dim from As Date = If(periodFrom.HasValue, periodFrom.Value, New Date(2026, 9, 26))
+        Runs(id) = New PayrollRunHeader(id, from, from.AddMonths(1).AddDays(-1), 1, status, employeeCount, 0D, 0D, 0D)
         Return id
     End Function
 
@@ -77,6 +78,10 @@ Friend NotInheritable Class FakeRunRepository
         _nextId += 1
         Runs(id) = New PayrollRunHeader(id, period.PeriodFrom, period.PeriodTo, runNo, PayrollRunStatus.Draft, 0, 0D, 0D, 0D)
         Return id
+    End Function
+
+    Public Function EarlierOpenRun(periodFrom As Date) As PayrollRunHeader Implements IPayrollRunRepository.EarlierOpenRun
+        Return Runs.Values.Where(Function(r) r.RunNo = 1 AndAlso r.PeriodFrom.Date < periodFrom.Date AndAlso r.Status < PayrollRunStatus.Locked).OrderBy(Function(r) r.PeriodFrom).FirstOrDefault()
     End Function
 
     Public Function GetRun(runId As Integer) As PayrollRunHeader Implements IPayrollRunRepository.GetRun

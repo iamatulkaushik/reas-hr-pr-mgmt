@@ -1,3 +1,3 @@
-﻿Public Class CompanySetting
+Public Class CompanySetting
 
 End Class

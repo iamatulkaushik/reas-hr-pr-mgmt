@@ -4,7 +4,8 @@
      0 = PanGiven (a PAN is on the row, or the rent does not need one); 1 = NoPanDeclared (landlord has no PAN, written declaration held, exemption still allowed);
      2 = ExemptionNotClaimed (saved without a PAN, no HRA exemption for these months). Default 0, so every row written before this migration stays valid.
    A row with a PAN must have PanOption 0. The rent-above-threshold rule stays in the application (the threshold is a CA-signed rule value, CR 0018), as before.
-   The two procedures below are the 0314 ones with the new column: usp_TdsHraRent_List and usp_TdsHraRent_Replace (JSON field PanOption is optional, missing means 0). */
+   The two procedures below are the 0314 ones with the new column: usp_TdsHraRent_List and usp_TdsHraRent_Replace (JSON field PanOption is optional, missing means 0). 
+   Updated in place 2026-12-27 (the patch 0354 is folded in): the declaration procedures no longer take @UserID; the acting user comes from SESSION_CONTEXT(N'UserID') (50330 when there is none). */
 SET XACT_ABORT ON;
 GO
 IF COL_LENGTH(N'pay.TdsHraRent', N'PanOption') IS NULL
@@ -28,13 +29,15 @@ GO
    "Address":"...","PanEnc":"<base64>","PanLast4":"1234","KeyVersion":1,"PanOption":0}. The application encrypts the PAN (ADR 0011). Replaces all rows.
    Month keys must lie inside the financial year (April of FinancialYear to March of the next) and may not overlap.
    PanOption is optional (missing means 0); 1 or 2 are refused when a PAN is present. */
-CREATE OR ALTER PROCEDURE pay.usp_TdsHraRent_Replace @DeclarationID INT, @RentsJson NVARCHAR(MAX), @UserID INT = NULL
+CREATE OR ALTER PROCEDURE pay.usp_TdsHraRent_Replace @DeclarationID INT, @RentsJson NVARCHAR(MAX)
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     DECLARE @CompanyID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'CompanyID'));
     IF @CompanyID IS NULL THROW 50002, N'No company in session.', 1;
+    DECLARE @UserID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'UserID'));
+    IF @UserID IS NULL THROW 50330, N'No user in session.', 1;
     DECLARE @Status TINYINT, @Year SMALLINT;
     SELECT @Status = StatusID, @Year = FinancialYear FROM pay.TdsDeclaration WHERE CompanyID = @CompanyID AND DeclarationID = @DeclarationID;
     IF @Status IS NULL THROW 50342, N'Declaration not found.', 1;

@@ -8,7 +8,8 @@
    Skipping approval (2 to 4): this procedure does NOT check whether the plan needs approval. The service gate IApprovalService.IsRequired decides.
    The procedure only enforces the status table, the checksum and the maker-checker rule.
    Error numbers added: 50329 approver is the user who submitted the run, 50330 no user in session.
-   Existing numbers are unchanged: 50002, 50311, 50313, 50315, 50316. */
+   Existing numbers are unchanged: 50002, 50311, 50313, 50315, 50316. 
+   Updated in place 2026-12-27 (the patch 0353 is folded in): reopening a locked run (5 to 1) deletes the run's loan recoveries in the same transaction as the status change. */
 SET XACT_ABORT ON;
 GO
 CREATE OR ALTER PROCEDURE pay.usp_Run_ChangeStatus @RunID INT, @ToStatusID TINYINT, @Action NVARCHAR(30), @Reason NVARCHAR(500) = NULL
@@ -45,6 +46,8 @@ BEGIN
             TotalsChecksum = CASE WHEN @ToStatusID IN (3, 4) AND @From = 2 THEN @Now WHEN @ToStatusID = 1 THEN NULL ELSE TotalsChecksum END
         WHERE CompanyID = @CompanyID AND RunID = @RunID;
         INSERT pay.PayrollRunEvent (CompanyID, RunID, FromStatusID, ToStatusID, Action, UserID, Reason) VALUES (@CompanyID, @RunID, @From, @ToStatusID, @Action, @UserID, @Reason);
+        IF @From = 5 AND @ToStatusID = 1
+            DELETE FROM pay.LoanRecovery WHERE CompanyID = @CompanyID AND RunID = @RunID;
     COMMIT TRANSACTION;
 END
 GO

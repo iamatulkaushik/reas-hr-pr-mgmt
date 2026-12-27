@@ -59,6 +59,19 @@ BEGIN
     FROM pay.PayrollRun WHERE CompanyID = @CompanyID AND RunID = @RunID;
 END
 GO
+CREATE OR ALTER PROCEDURE pay.usp_Run_EarlierOpen @PeriodFrom DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @CompanyID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'CompanyID'));
+    IF @CompanyID IS NULL THROW 50002, N'No company in session.', 1;
+    /* The oldest regular run (RunNo 1) before this period that is not yet Locked or Paid. Process refuses while there is one. */
+    SELECT TOP (1) RunID
+    FROM pay.PayrollRun
+    WHERE CompanyID = @CompanyID AND RunNo = 1 AND PeriodFrom < @PeriodFrom AND StatusID < 5
+    ORDER BY PeriodFrom;
+END
+GO
 CREATE OR ALTER PROCEDURE pay.usp_RunLine_List @RunID INT
 AS
 BEGIN

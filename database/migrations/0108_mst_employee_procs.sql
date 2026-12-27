@@ -458,32 +458,3 @@ BEGIN
     ORDER BY SeparationID DESC;
 END
 GO
-CREATE OR ALTER PROCEDURE mst.usp_EmployeeSeparation_Save
-    @SeparationID INT = NULL, @EmployeeID INT, @ReasonID TINYINT, @NoticeDate DATE = NULL, @LastWorkingDay DATE,
-    @NoticePeriodDays SMALLINT = 30, @NoticeServedDays SMALLINT = 0, @FnFStatusID TINYINT = 1, @ExitInterviewDone BIT = 0, @UserID INT = NULL
-AS
-BEGIN
-    SET NOCOUNT ON;
-    DECLARE @CompanyID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'CompanyID'));
-    IF @CompanyID IS NULL THROW 50002, N'No company in session.', 1;
-    IF NOT EXISTS (SELECT 1 FROM mst.Employee WHERE EmployeeID = @EmployeeID AND CompanyID = @CompanyID)
-        THROW 51002, N'Employee not found.', 1;
-    IF @SeparationID IS NULL
-    BEGIN
-        INSERT mst.EmployeeSeparation (CompanyID, EmployeeID, ReasonID, NoticeDate, LastWorkingDay, NoticePeriodDays, NoticeServedDays,
-                                       FnFStatusID, ExitInterviewDone, CreatedByUserID)
-        VALUES (@CompanyID, @EmployeeID, @ReasonID, @NoticeDate, @LastWorkingDay, @NoticePeriodDays, @NoticeServedDays,
-                @FnFStatusID, @ExitInterviewDone, @UserID);
-        SELECT CAST(SCOPE_IDENTITY() AS INT) AS SeparationID;
-    END
-    ELSE
-    BEGIN
-        UPDATE mst.EmployeeSeparation
-        SET ReasonID = @ReasonID, NoticeDate = @NoticeDate, LastWorkingDay = @LastWorkingDay, NoticePeriodDays = @NoticePeriodDays,
-            NoticeServedDays = @NoticeServedDays, FnFStatusID = @FnFStatusID, ExitInterviewDone = @ExitInterviewDone
-        WHERE SeparationID = @SeparationID AND CompanyID = @CompanyID AND EmployeeID = @EmployeeID;
-        IF @@ROWCOUNT = 0 THROW 51005, N'Separation record not found.', 1;
-        SELECT @SeparationID AS SeparationID;
-    END
-END
-GO

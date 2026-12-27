@@ -129,7 +129,7 @@ Public Class MigrationOrderTests
     <InlineData("pay.usp_TdsHraRent_List", "PanOption")>
     <InlineData("pay.usp_TdsHraRent_Replace", "PanOption")>
     <InlineData("stat.usp_EsiRate_Get", "DisabledWageCeiling")>
-    <InlineData("mst.usp_EmployeeSeparation_Save", "51008")>
+    <InlineData("pay.usp_Exit_Record", "SeparationID")>
     <InlineData("pay.usp_Policy_Get", "AbsenceDeductionDivisor")>
     <InlineData("pay.usp_Policy_Save", "AbsenceDeductionDivisor")>
     <InlineData("pay.usp_Policy_Get", "OtHoursPerDay")>

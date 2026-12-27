@@ -7,6 +7,8 @@
    pay.usp_Fnf_SeparationForEmployee returns the employee's latest separation (SeparationID, FnFStatusID, LastWorkingDay), or no row. */
 SET XACT_ABORT ON;
 GO
+DROP PROCEDURE IF EXISTS mst.usp_EmployeeSeparation_Save; /* no caller, removed 2026-12-27 */
+GO
 CREATE OR ALTER PROCEDURE pay.usp_Exit_Record
     @EmployeeID INT, @ExitDate DATE, @StatusID TINYINT, @ReasonID TINYINT, @NoticePeriodDays SMALLINT = 30, @NoticeServedDays SMALLINT = 0
 AS

@@ -4,7 +4,8 @@
    Error numbers: 50002 no company in session, 50340 declaration is locked, 50341 status change not allowed, 50342 declaration not found,
    50343 rent months overlap or fall outside the financial year, 50344 items, rent or previous employer data not valid, 50345 employee not found.
    Status: 1 Draft, 2 Submitted, 3 Locked. Allowed changes: 1 to 2, 2 to 3, 2 to 1, 3 to 2. Only Locked refuses edits.
-   Lists and items are replaced as a whole inside one transaction, so a failed save leaves the old data. */
+   Lists and items are replaced as a whole inside one transaction, so a failed save leaves the old data. 
+   Updated in place 2026-12-27 (the patch 0354 is folded in): the declaration procedures no longer take @UserID; the acting user comes from SESSION_CONTEXT(N'UserID') (50330 when there is none). */
 SET XACT_ABORT ON;
 GO
 CREATE OR ALTER PROCEDURE pay.usp_TdsDeclaration_Get @EmployeeID INT, @FinancialYear SMALLINT
@@ -18,13 +19,15 @@ BEGIN
     WHERE CompanyID = @CompanyID AND EmployeeID = @EmployeeID AND FinancialYear = @FinancialYear;
 END
 GO
-CREATE OR ALTER PROCEDURE pay.usp_TdsDeclaration_Save @EmployeeID INT, @FinancialYear SMALLINT, @RegimeID TINYINT, @UserID INT = NULL
+CREATE OR ALTER PROCEDURE pay.usp_TdsDeclaration_Save @EmployeeID INT, @FinancialYear SMALLINT, @RegimeID TINYINT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     DECLARE @CompanyID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'CompanyID'));
     IF @CompanyID IS NULL THROW 50002, N'No company in session.', 1;
+    DECLARE @UserID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'UserID'));
+    IF @UserID IS NULL THROW 50330, N'No user in session.', 1;
     IF NOT EXISTS (SELECT 1 FROM mst.Employee WHERE CompanyID = @CompanyID AND EmployeeID = @EmployeeID)
         THROW 50345, N'Employee not found.', 1;
     DECLARE @Id INT, @Status TINYINT;
@@ -45,13 +48,15 @@ BEGIN
     SELECT @Id AS DeclarationID;
 END
 GO
-CREATE OR ALTER PROCEDURE pay.usp_TdsDeclaration_SetStatus @DeclarationID INT, @StatusID TINYINT, @UserID INT = NULL
+CREATE OR ALTER PROCEDURE pay.usp_TdsDeclaration_SetStatus @DeclarationID INT, @StatusID TINYINT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     DECLARE @CompanyID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'CompanyID'));
     IF @CompanyID IS NULL THROW 50002, N'No company in session.', 1;
+    DECLARE @UserID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'UserID'));
+    IF @UserID IS NULL THROW 50330, N'No user in session.', 1;
     DECLARE @Status TINYINT = (SELECT StatusID FROM pay.TdsDeclaration WHERE CompanyID = @CompanyID AND DeclarationID = @DeclarationID);
     IF @Status IS NULL THROW 50342, N'Declaration not found.', 1;
     IF NOT ((@Status = 1 AND @StatusID = 2) OR (@Status = 2 AND @StatusID IN (1, 3)) OR (@Status = 3 AND @StatusID = 2))
@@ -71,13 +76,15 @@ BEGIN
 END
 GO
 /* @ItemsJson: array of {"No":1,"Section":"80C","SubKey":"","Description":"LIC","Declared":50000.00,"Proof":"R-12","Verified":null}. Replaces all items. */
-CREATE OR ALTER PROCEDURE pay.usp_TdsDeclarationItem_Replace @DeclarationID INT, @ItemsJson NVARCHAR(MAX), @UserID INT = NULL
+CREATE OR ALTER PROCEDURE pay.usp_TdsDeclarationItem_Replace @DeclarationID INT, @ItemsJson NVARCHAR(MAX)
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     DECLARE @CompanyID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'CompanyID'));
     IF @CompanyID IS NULL THROW 50002, N'No company in session.', 1;
+    DECLARE @UserID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'UserID'));
+    IF @UserID IS NULL THROW 50330, N'No user in session.', 1;
     DECLARE @Status TINYINT = (SELECT StatusID FROM pay.TdsDeclaration WHERE CompanyID = @CompanyID AND DeclarationID = @DeclarationID);
     IF @Status IS NULL THROW 50342, N'Declaration not found.', 1;
     IF @Status = 3 THROW 50340, N'The declaration is locked.', 1;
@@ -173,13 +180,15 @@ END
 GO
 CREATE OR ALTER PROCEDURE pay.usp_TdsPrevEmployer_Save
     @DeclarationID INT, @EmployerName NVARCHAR(150), @EmployerTan CHAR(10) = NULL, @SalaryIncome DECIMAL(14,2),
-    @Perquisites DECIMAL(14,2) = 0, @ProvidentFund DECIMAL(14,2) = 0, @ProfessionalTax DECIMAL(14,2) = 0, @TaxDeducted DECIMAL(14,2), @UserID INT = NULL
+    @Perquisites DECIMAL(14,2) = 0, @ProvidentFund DECIMAL(14,2) = 0, @ProfessionalTax DECIMAL(14,2) = 0, @TaxDeducted DECIMAL(14,2)
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     DECLARE @CompanyID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'CompanyID'));
     IF @CompanyID IS NULL THROW 50002, N'No company in session.', 1;
+    DECLARE @UserID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'UserID'));
+    IF @UserID IS NULL THROW 50330, N'No user in session.', 1;
     DECLARE @Status TINYINT = (SELECT StatusID FROM pay.TdsDeclaration WHERE CompanyID = @CompanyID AND DeclarationID = @DeclarationID);
     IF @Status IS NULL THROW 50342, N'Declaration not found.', 1;
     IF @Status = 3 THROW 50340, N'The declaration is locked.', 1;
@@ -194,13 +203,15 @@ BEGIN
     COMMIT TRANSACTION;
 END
 GO
-CREATE OR ALTER PROCEDURE pay.usp_TdsPrevEmployer_Clear @DeclarationID INT, @UserID INT = NULL
+CREATE OR ALTER PROCEDURE pay.usp_TdsPrevEmployer_Clear @DeclarationID INT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     DECLARE @CompanyID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'CompanyID'));
     IF @CompanyID IS NULL THROW 50002, N'No company in session.', 1;
+    DECLARE @UserID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'UserID'));
+    IF @UserID IS NULL THROW 50330, N'No user in session.', 1;
     DECLARE @Status TINYINT = (SELECT StatusID FROM pay.TdsDeclaration WHERE CompanyID = @CompanyID AND DeclarationID = @DeclarationID);
     IF @Status IS NULL THROW 50342, N'Declaration not found.', 1;
     IF @Status = 3 THROW 50340, N'The declaration is locked.', 1;

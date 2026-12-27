@@ -4,7 +4,8 @@
    reading attendance through att.fn_MonthAttendance when the company month has monthly rows (att.AttendanceMonthly).
    The monthly source applies when the run period is one whole calendar month (first day to last day) and monthly rows exist for it. Then PaidDays and OvertimeHours
    come from the monthly row, UnmarkedDays is what the row does not cover, and an employee with no row has all the days of employment unmarked (blocks the run, as an unmarked daily month does).
-   Any other period reads att.AttendanceDaily exactly as before. HoursPerDay is the employee's shift day when there is a shift, and otherwise pay.CompanyPolicy.OtHoursPerDay (default 8). */
+   Any other period reads att.AttendanceDaily exactly as before. HoursPerDay is the employee's shift day when there is a shift, and otherwise pay.CompanyPolicy.OtHoursPerDay (default 8). 
+   Updated in place 2026-12-27 (the patch 0356 is folded in): the carry-forward lookup reads the previous month's regular run only (RunNo 1), so a later arrears or bonus run cannot replace it. */
 CREATE OR ALTER PROCEDURE pay.usp_RunInput_List @PeriodFrom DATE, @PeriodTo DATE
 AS
 BEGIN
@@ -60,7 +61,8 @@ BEGIN
                  FROM pay.PayrollRunLine l
                  JOIN pay.PayrollRun r ON r.CompanyID = l.CompanyID AND r.RunID = l.RunID
                  WHERE l.CompanyID = e.CompanyID AND l.EmployeeID = e.EmployeeID AND r.StatusID IN (5, 6) AND r.PeriodFrom < @PeriodFrom
-                 ORDER BY r.PeriodFrom DESC, r.RunNo DESC) cf
+                   AND r.RunNo = 1 /* carry-forward: regular run only */
+                 ORDER BY r.PeriodFrom DESC) cf
     OUTER APPLY (SELECT TOP (1) CAST(1 AS BIT) AS HasCover
                  FROM pay.PayrollRunLine l2
                  JOIN pay.PayrollRun r2 ON r2.CompanyID = l2.CompanyID AND r2.RunID = l2.RunID

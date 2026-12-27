@@ -2,8 +2,8 @@
    ADR 0024. Idempotent. Never edit after merge: add a new number.
    On a new database the patch scripts 0023 (EPF and EPS on higher wage) and 0029 (separation lock) run before the table (0105) and procedures (0108) they change exist,
    and 0108 would then put the old procedures back. This script runs after 0108 and sets the final state: the two columns and the check constraint on mst.EmployeeStatutory,
-   usp_EmployeeStatutory_Get and _SaveFlags as in 0023, usp_EmployeeSeparation_Save as in 0029. On a database that already ran 0023 and 0029 it changes nothing but
-   redefines the same procedures. Errors: as 0023 (50042, 50043) and 0029 (51008). */
+   usp_EmployeeStatutory_Get and _SaveFlags as in 0023. (usp_EmployeeSeparation_Save is gone: separations are saved by pay.usp_Exit_Record in 0357.) On a database that already ran 0023 and 0029 it changes nothing but
+   redefines the same procedures. Errors: as 0023 (50042, 50043). */
 SET XACT_ABORT ON;
 GO
 IF COL_LENGTH(N'mst.EmployeeStatutory', N'EpfOnHigherWage') IS NULL
@@ -61,39 +61,5 @@ BEGIN
                                       EpsOnHigherWage, IsEsiMember, EsiDispensary, PtApplicable, LwfApplicable, TaxRegimeID, IsInternationalWorker, UpdatedByUserID)
         VALUES (@CompanyID, @EmployeeID, @IsEpfMember, @PfNumber, @EpfJoinDate, @IsPensionMember, @Epf, @Epf,
                 @Eps, @IsEsiMember, @EsiDispensary, @PtApplicable, @LwfApplicable, @TaxRegimeID, @IsInternationalWorker, @UserID);
-END
-GO
-CREATE OR ALTER PROCEDURE mst.usp_EmployeeSeparation_Save
-    @SeparationID INT = NULL, @EmployeeID INT, @ReasonID TINYINT, @NoticeDate DATE = NULL, @LastWorkingDay DATE,
-    @NoticePeriodDays SMALLINT = 30, @NoticeServedDays SMALLINT = 0, @FnFStatusID TINYINT = 1, @ExitInterviewDone BIT = 0, @UserID INT = NULL
-AS
-BEGIN
-    SET NOCOUNT ON;
-    DECLARE @CompanyID INT = TRY_CONVERT(INT, SESSION_CONTEXT(N'CompanyID'));
-    IF @CompanyID IS NULL THROW 50002, N'No company in session.', 1;
-    IF NOT EXISTS (SELECT 1 FROM mst.Employee WHERE EmployeeID = @EmployeeID AND CompanyID = @CompanyID)
-        THROW 51002, N'Employee not found.', 1;
-    IF @SeparationID IS NULL
-    BEGIN
-        INSERT mst.EmployeeSeparation (CompanyID, EmployeeID, ReasonID, NoticeDate, LastWorkingDay, NoticePeriodDays, NoticeServedDays,
-                                       FnFStatusID, ExitInterviewDone, CreatedByUserID)
-        VALUES (@CompanyID, @EmployeeID, @ReasonID, @NoticeDate, @LastWorkingDay, @NoticePeriodDays, @NoticeServedDays,
-                1, @ExitInterviewDone, @UserID);
-        SELECT CAST(SCOPE_IDENTITY() AS INT) AS SeparationID;
-    END
-    ELSE
-    BEGIN
-        IF EXISTS (SELECT 1 FROM mst.EmployeeSeparation WITH (UPDLOCK)
-                   WHERE SeparationID = @SeparationID AND CompanyID = @CompanyID AND EmployeeID = @EmployeeID AND FnFStatusID >= 3
-                     AND (ReasonID <> @ReasonID OR LastWorkingDay <> @LastWorkingDay
-                          OR NoticePeriodDays <> @NoticePeriodDays OR NoticeServedDays <> @NoticeServedDays))
-            THROW 51008, N'The settlement is approved or paid, so the exit details cannot be changed.', 1;
-        UPDATE mst.EmployeeSeparation
-        SET ReasonID = @ReasonID, NoticeDate = @NoticeDate, LastWorkingDay = @LastWorkingDay, NoticePeriodDays = @NoticePeriodDays,
-            NoticeServedDays = @NoticeServedDays, ExitInterviewDone = @ExitInterviewDone
-        WHERE SeparationID = @SeparationID AND CompanyID = @CompanyID AND EmployeeID = @EmployeeID;
-        IF @@ROWCOUNT = 0 THROW 51005, N'Separation record not found.', 1;
-        SELECT @SeparationID AS SeparationID;
-    END
 END
 GO

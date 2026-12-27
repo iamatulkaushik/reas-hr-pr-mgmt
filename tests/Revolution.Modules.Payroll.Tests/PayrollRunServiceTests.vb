@@ -72,6 +72,40 @@ Public Class PayrollRunServiceTests
         Assert.DoesNotContain("14270", _audit.Entries(0).Details)
     End Sub
 
+    <Theory>
+    <InlineData(PayrollRunStatus.Draft)>
+    <InlineData(PayrollRunStatus.Processed)>
+    <InlineData(PayrollRunStatus.Approved)>
+    Public Sub Process_EarlierRegularRunNotLocked_IsRefused_AndNothingIsSaved(status As PayrollRunStatus)
+        TwoEmployees()
+        _runs.AddRun(status, 2, New Date(2026, 8, 26))
+        Dim id As Integer = _runs.AddRun(PayrollRunStatus.Draft)
+        Dim r = _service.Process(id)
+        Assert.False(r.Succeeded)
+        Assert.Contains("26-08-2026", r.Message)
+        Assert.Contains("not locked or paid", r.Message)
+        Assert.Equal(PayrollRunStatus.Draft, _runs.StatusOf(id))
+        Assert.False(_runs.Lines.ContainsKey(id))
+    End Sub
+
+    <Theory>
+    <InlineData(PayrollRunStatus.Locked)>
+    <InlineData(PayrollRunStatus.Paid)>
+    Public Sub Process_EarlierRegularRunLockedOrPaid_IsAllowed(status As PayrollRunStatus)
+        TwoEmployees()
+        _runs.AddRun(status, 2, New Date(2026, 8, 26))
+        Dim id As Integer = _runs.AddRun(PayrollRunStatus.Draft)
+        Assert.True(_service.Process(id).Succeeded)
+    End Sub
+
+    <Fact>
+    Public Sub Process_LaterRunOpen_DoesNotBlockAnEarlierOne()
+        TwoEmployees()
+        _runs.AddRun(PayrollRunStatus.Draft, 2, New Date(2026, 11, 26))
+        Dim id As Integer = _runs.AddRun(PayrollRunStatus.Draft)
+        Assert.True(_service.Process(id).Succeeded)
+    End Sub
+
     <Fact>
     Public Sub Process_ArrearsRun_IsRefused_ItsLinesComeFromTheClaims()
         TwoEmployees()

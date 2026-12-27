@@ -4,6 +4,9 @@ Public Interface IPayrollRunRepository
     Function CreateRun(period As RunPeriod, runNo As Integer, userId As Integer?) As Integer
     ''' <summary>The run, or Nothing when it does not exist for this company.</summary>
     Function GetRun(runId As Integer) As PayrollRunHeader
+    ''' <summary>The oldest regular run before this period that is not yet Locked or Paid, or Nothing (pay.usp_Run_EarlierOpen).</summary>
+    Function EarlierOpenRun(periodFrom As Date) As PayrollRunHeader
+
     Function ListLines(runId As Integer) As IReadOnlyList(Of RunLineResult)
     Function ListEvents(runId As Integer) As IReadOnlyList(Of PayrollRunEventItem)
     ''' <summary>One facts row per employee working in the period, with attendance, salary in force on the period end, carry-in and open installments.</summary>

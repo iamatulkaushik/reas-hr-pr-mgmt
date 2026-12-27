@@ -125,6 +125,10 @@ Public NotInheritable Class PayrollRunService
         If Not RunStateMachine.CanEditLines(header.Status) Then Return OperationResult(Of ProcessOutcome).Fail("The run cannot be processed in this status.")
         If header.RunNo > 1 Then Return OperationResult(Of ProcessOutcome).Fail("This is an off-cycle run (arrears or bonus). Its lines come from its own screen, so it cannot be processed here.")
 
+        Dim earlier As PayrollRunHeader = _runs.EarlierOpenRun(header.PeriodFrom)
+        If earlier IsNot Nothing Then
+            Return OperationResult(Of ProcessOutcome).Fail($"The run for {earlier.PeriodFrom.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)} to {earlier.PeriodTo.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)} is not locked or paid yet. Lock or pay it before processing this run: carry-forward and tax depend on it.")
+        End If
         Dim policy As PolicySettings = _salary.GetPolicy()
         Dim period As RunPeriod = header.Period()
         Dim facts As IReadOnlyList(Of RunEmployeeFacts) = _runs.LoadInputs(period)
@@ -320,7 +324,7 @@ Public NotInheritable Class PayrollRunService
         Return LogSaved("ApplyLoanRecoveries", runId, String.Empty)
     End Function
 
-    ''' <summary>Reopens a locked run to Draft with a written reason of at least 10 characters, and reverses its loan recoveries (inside the status change since 0353; the call afterwards is a safety net).</summary>
+    ''' <summary>Reopens a locked run to Draft with a written reason of at least 10 characters, and reverses its loan recoveries (inside the status change procedure; the call afterwards is a safety net).</summary>
     Public Function Reopen(runId As Integer, reason As String) As OperationResult
         Dim allowed As OperationResult = CheckAccess(PermissionAction.Reopen)
         If Not allowed.Succeeded Then Return allowed
