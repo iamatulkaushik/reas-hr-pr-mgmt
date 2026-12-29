@@ -1,3 +1,3 @@
-﻿Public Class ShutCompany
+Public Class ShutCompany
 
 End Class

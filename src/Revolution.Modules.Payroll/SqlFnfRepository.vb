@@ -45,19 +45,18 @@ Public NotInheritable Class SqlFnfRepository
     End Sub
 
     Public Function SeparationOf(employeeId As Integer) As Integer? Implements IFnfRepository.SeparationOf
-        Try
-            Using conn As SqlConnection = _factory.Open()
-                Using cmd As SqlCommand = StoredProcedure.CreateCommand(conn, "pay.usp_Fnf_SeparationForEmployee")
-                    cmd.Parameters.Add("@EmployeeID", SqlDbType.Int).Value = employeeId
-                    Using reader As SqlDataReader = cmd.ExecuteReader()
-                        If Not reader.Read() Then Return Nothing
-                        Return reader.GetInt32(reader.GetOrdinal("SeparationID"))
-                    End Using
-                End Using
-            End Using
-        Catch ex As SqlException When PayrollErrorMap.Translate(ex.Number, ex.Message) IsNot Nothing
-            Throw New PayrollRuleException(PayrollErrorMap.Translate(ex.Number, ex.Message), ex.Number, ex)
-        End Try
+        Dim found As Integer? = Nothing
+        PayrollSql.Run(Sub()
+                           Using conn = _factory.Open()
+                               Using cmd = StoredProcedure.CreateCommand(conn, "pay.usp_Fnf_SeparationForEmployee")
+                                   cmd.Parameters.Add("@EmployeeID", SqlDbType.Int).Value = employeeId
+                                   Using reader = cmd.ExecuteReader()
+                                       If reader.Read() Then found = reader.GetInt32(reader.GetOrdinal("SeparationID"))
+                                   End Using
+                               End Using
+                           End Using
+                       End Sub)
+        Return found
     End Function
 
     Public Function [Get](separationId As Integer) As FnfSettlementView Implements IFnfRepository.Get

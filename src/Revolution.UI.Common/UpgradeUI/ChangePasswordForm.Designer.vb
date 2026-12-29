@@ -52,10 +52,10 @@ Partial Class ChangePassword
         ' Label2
         ' 
         Label2.AutoSize = True
-        Label2.Font = New System.Drawing.Font("Ubuntu", 9F)
-        Label2.Location = New System.Drawing.Point(30, 50)
+        Label2.Font = New System.Drawing.Font("Ubuntu", 10F)
+        Label2.Location = New System.Drawing.Point(12, 47)
         Label2.Name = "Label2"
-        Label2.Size = New System.Drawing.Size(125, 19)
+        Label2.Size = New System.Drawing.Size(145, 21)
         Label2.TabIndex = 2
         Label2.Text = "Revolution HRMS"
         ' 
@@ -63,11 +63,11 @@ Partial Class ChangePassword
         ' 
         Label1.AutoSize = True
         Label1.Font = New System.Drawing.Font("Ubuntu", 15F)
-        Label1.Location = New System.Drawing.Point(24, 12)
+        Label1.Location = New System.Drawing.Point(12, 9)
         Label1.Name = "Label1"
         Label1.Size = New System.Drawing.Size(214, 31)
         Label1.TabIndex = 1
-        Label1.Text = "Change Password"
+        Label1.Text = "Password Change"
         ' 
         ' currentpassword
         ' 
@@ -132,7 +132,8 @@ Partial Class ChangePassword
         Message.Font = New System.Drawing.Font("Ubuntu", 10F)
         Message.Location = New System.Drawing.Point(24, 340)
         Message.Name = "Message"
-        Message.Size = New System.Drawing.Size(80, 21)
+        Message.Padding = New System.Windows.Forms.Padding(5)
+        Message.Size = New System.Drawing.Size(90, 31)
         Message.TabIndex = 11
         Message.Text = "Message"
         ' 

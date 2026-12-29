@@ -4,13 +4,11 @@ Imports Revolution.Modules.Employees
 
 ''' <summary>
 ''' TDS declaration use cases (Form 124). Needs the Tds plan feature and Payroll permissions: View to read, Create for a new declaration, Edit to change one
-''' or to submit it, Approve to lock it, Reopen to take it back. The landlord PAN is encrypted here (ADR 0011) and shown as its last four characters.
-''' A save writes the header, items, rent rows and previous employer one after the other; each step replaces its part whole, so a failed save can be run again.
-''' Audit text holds no amount and no PAN.
+''' or to submit it, Approve to lock it, Reopen to take it back. The landlord PAN is not collected (the Owner handles it outside the app, 2026-12-27); PANs stored earlier stay in the database untouched.
+''' A save writes the header, items, rent rows and previous employer in ONE database transaction. Audit text holds no amount.
 ''' </summary>
 Public NotInheritable Class TdsDeclarationService
     Private Const NotAllowed As String = "You are not allowed to do this."
-    Private Const LandlordPanField As String = "LandlordPAN"
 
     Private ReadOnly _repository As ITdsRepository
     Private ReadOnly _crypto As IFieldCrypto
@@ -62,32 +60,21 @@ Public NotInheritable Class TdsDeclarationService
         End Try
         Dim allowed As OperationResult = CheckAccess(If(existing Is Nothing, PermissionAction.Create, PermissionAction.Edit))
         If Not allowed.Succeeded Then Return OperationResult(Of Integer).Fail(allowed.Message)
-        ' Both checks run before the first write: the parts are saved one by one, so a locked declaration or a dropped PAN found later would leave a half-saved declaration.
         If existing IsNot Nothing AndAlso existing.Status = TdsDeclarationStatus.Locked Then
             Return OperationResult(Of Integer).Fail("The declaration is locked. Reopen it before changing it.")
         End If
         Dim check As OperationResult = ValidateAll(employeeId, financialYear, regime, items, rents, prev)
         If Not check.Succeeded Then Return OperationResult(Of Integer).Fail(check.Message)
-        If existing IsNot Nothing Then
-            Dim kept As OperationResult = CheckStoredPans(existing.DeclarationId, rents)
-            If Not kept.Succeeded Then Return OperationResult(Of Integer).Fail(kept.Message)
-        End If
         Dim id As Integer
         Try
-            id = _repository.SaveDeclaration(employeeId, financialYear, regime)
-            _repository.ReplaceItems(id, items)
-            _repository.ReplaceRents(id, Protect(rents, user.CompanyId, id))
-            If prev Is Nothing Then
-                _repository.ClearPrevEmployer(id)
-            Else
-                _repository.SavePrevEmployer(id, prev)
-            End If
+            ' One database transaction for the header, items, rent rows and previous employer: a failure leaves the old declaration as it was.
+            id = _repository.SaveAll(employeeId, financialYear, regime, items, rents, prev)
         Catch ex As PayrollRuleException
             Return OperationResult(Of Integer).Fail(ex.Message)
         End Try
         Dim logged As OperationResult = _audit.Record(New AuditEntry(ModuleKey.Payroll, If(existing Is Nothing, "TdsDeclaration.Add", "TdsDeclaration.Edit"), "TdsDeclaration",
                                                                       id.ToString(CultureInfo.InvariantCulture), $"Employee {employeeId.ToString(CultureInfo.InvariantCulture)}, year {financialYear.ToString(CultureInfo.InvariantCulture)}."))
-        If Not logged.Succeeded Then Return OperationResult(Of Integer).Fail(logged.Message)
+        If Not logged.Succeeded Then Return OperationResult(Of Integer).Fail("The declaration is saved, but the audit entry failed: " & logged.Message)
         Return OperationResult(Of Integer).Ok(id)
     End Function
 
@@ -128,44 +115,6 @@ Public NotInheritable Class TdsDeclarationService
         checks = TdsDeclarationValidator.ValidateRents(rents, financialYear)
         If Not checks.Succeeded Then Return checks
         Return TdsDeclarationValidator.ValidatePrevEmployer(prev)
-    End Function
-
-    ''' <summary>
-    ''' The form never shows a stored PAN, and a blank PAN is saved as no PAN. A landlord whose PAN is stored must not lose it by a blank cell: the PAN is retyped, or another option is chosen on purpose
-    ''' (landlord has no PAN, or no HRA exemption claimed), which removes it. Landlords are matched by name, ignoring case and spaces at the ends.
-    ''' </summary>
-    Private Function CheckStoredPans(declarationId As Integer, rents As IReadOnlyList(Of TdsRentInput)) As OperationResult
-        Dim stored As IReadOnlyList(Of TdsRentView)
-        Try
-            stored = _repository.ListRents(declarationId)
-        Catch ex As PayrollRuleException
-            Return OperationResult.Fail(ex.Message)
-        End Try
-        For Each old As TdsRentView In stored.Where(Function(r) r.HasPan)
-            Dim name As String = If(old.LandlordName, String.Empty).Trim()
-            Dim dropped As Boolean = rents.Any(Function(n) String.Equals(If(n.LandlordName, String.Empty).Trim(), name, StringComparison.OrdinalIgnoreCase) AndAlso
-                                                  n.PanOption = TdsLandlordPanOption.PanGiven AndAlso String.IsNullOrWhiteSpace(n.LandlordPan))
-            If dropped Then
-                Return OperationResult.Fail($"The PAN of landlord {name} is stored but not shown here. Retype it, or choose 'Landlord has no PAN' or 'Do not claim HRA exemption' to remove it.")
-            End If
-        Next
-        Return OperationResult.Ok()
-    End Function
-
-    Private Function Protect(rents As IReadOnlyList(Of TdsRentInput), companyId As Integer, declarationId As Integer) As IReadOnlyList(Of TdsRentWrite)
-        Dim result As New List(Of TdsRentWrite)()
-        For index As Integer = 0 To rents.Count - 1
-            Dim rent As TdsRentInput = rents(index)
-            Dim number As Integer = index + 1
-            If String.IsNullOrWhiteSpace(rent.LandlordPan) Then
-                result.Add(New TdsRentWrite(number, rent, Nothing, Nothing, _crypto.CurrentKeyVersion))
-            Else
-                Dim pan As String = rent.LandlordPan.Replace(" ", String.Empty).Replace("-", String.Empty).Trim().ToUpperInvariant()
-                Dim context As String = FieldContext.Build(companyId, declarationId, LandlordPanField & ":" & number.ToString(CultureInfo.InvariantCulture))
-                result.Add(New TdsRentWrite(number, rent, _crypto.Encrypt(pan, context), pan.Substring(pan.Length - 4), _crypto.CurrentKeyVersion))
-            End If
-        Next
-        Return result
     End Function
 
     Private Function CheckAccess(action As PermissionAction) As OperationResult

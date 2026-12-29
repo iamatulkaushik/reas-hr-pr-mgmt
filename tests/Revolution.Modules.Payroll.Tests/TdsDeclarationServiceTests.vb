@@ -73,11 +73,12 @@ Public Class TdsDeclarationServiceTests
     End Sub
 
     <Fact>
-    Public Sub Save_WritesPartsInOrder_AndAudits()
+    Public Sub Save_WritesEverythingWithOneRepositoryCall_AndAudits()
         Dim r = _service.Save(101, 2026, TdsRegime.Old, New List(Of TdsItem) From {New TdsItem("80C", "", "LIC", 100D, Nothing, Nothing)}, _noRents, Nothing)
         Assert.True(r.Succeeded)
         Assert.Equal(1, r.Value)
-        Assert.Equal("SaveDeclaration,ReplaceItems,ReplaceRents,ClearPrevEmployer", String.Join(",", _repo.Calls))
+        Assert.Equal("SaveAll", String.Join(",", _repo.Calls))
+        Assert.Null(_repo.PrevWritten)
         Assert.Equal("TdsDeclaration.Add", _audit.Entries(0).Action)
     End Sub
 
@@ -85,31 +86,13 @@ Public Class TdsDeclarationServiceTests
     Public Sub Save_WithPrevEmployer_SavesIt()
         Dim prev As New TdsPrevEmployer("ABC Ltd", Nothing, 100000D, 0D, 0D, 0D, 5000D)
         Assert.True(_service.Save(101, 2026, TdsRegime.New, _noItems, _noRents, prev).Succeeded)
-        Assert.Contains("SavePrevEmployer", _repo.Calls)
-        Assert.DoesNotContain("ClearPrevEmployer", _repo.Calls)
-    End Sub
-
-    <Fact>
-    Public Sub Save_EncryptsLandlordPan_WithDeclarationAndRentInContext()
-        Assert.True(_service.Save(101, 2026, TdsRegime.Old, _noItems, BigRent("abcpk 1234-f"), Nothing).Succeeded)
-        Dim written As TdsRentWrite = _repo.RentsWritten(0)
-        Assert.Equal("234F", written.PanLast4)
-        Assert.Equal("enc:ABCPK1234F", System.Text.Encoding.UTF8.GetString(written.PanEnc))
-        Assert.Equal(CByte(3), written.KeyVersion)
-        Assert.Equal("1:1:LandlordPAN:1", _crypto.Contexts(0))
-    End Sub
-
-    <Fact>
-    Public Sub Save_RentWithoutPan_StoresNoCipher()
-        Dim small As New List(Of TdsRentInput) From {New TdsRentInput(202604, 202606, 5000D, "Pune", "A Kumar", "Friend", Nothing, Nothing)}
-        Assert.True(_service.Save(101, 2026, TdsRegime.Old, _noItems, small, Nothing).Succeeded)
-        Assert.Null(_repo.RentsWritten(0).PanEnc)
-        Assert.Empty(_crypto.Contexts)
+        Assert.Equal("ABC Ltd", _repo.PrevWritten.EmployerName)
     End Sub
 
     <Fact>
     Public Sub Save_InvalidData_WritesNothing()
-        Dim r = _service.Save(101, 2026, TdsRegime.Old, _noItems, BigRent(Nothing), Nothing)
+        Dim noCity As New List(Of TdsRentInput) From {New TdsRentInput(202604, 202703, 5000D, "", "A Kumar", "Friend", Nothing, Nothing)}
+        Dim r = _service.Save(101, 2026, TdsRegime.Old, _noItems, noCity, Nothing)
         Assert.False(r.Succeeded)
         Assert.Empty(_repo.Calls)
         Assert.Empty(_audit.Entries)
@@ -126,7 +109,7 @@ Public Class TdsDeclarationServiceTests
         Dim r = _service.Save(101, 2026, TdsRegime.Old, _noItems, _noRents, Nothing)
         Assert.False(r.Succeeded)
         Assert.Contains("locked", r.Message)
-        Assert.DoesNotContain("SaveDeclaration", _repo.Calls)
+        Assert.Empty(_repo.Calls)
         Assert.Empty(_audit.Entries)
     End Sub
 
@@ -140,43 +123,28 @@ Public Class TdsDeclarationServiceTests
         Assert.Empty(_audit.Entries)
     End Sub
 
-    Private Sub StoreRentWithPan()
-        _repo.Existing = Header(TdsDeclarationStatus.Draft)
-        _repo.Rents = New List(Of TdsRentView) From {New TdsRentView(1, 202604, 202606, 5000D, "Pune", "A Kumar", "Friend", Nothing, "234F")}
-    End Sub
-
     <Fact>
-    Public Sub Save_BlankPanForALandlordWhoseStoredPan_IsRefusedBeforeAnyWrite()
-        StoreRentWithPan()
-        Dim small As New List(Of TdsRentInput) From {New TdsRentInput(202604, 202606, 6000D, "Pune", "a kumar ", "Friend", Nothing, Nothing)}
-        Dim r = _service.Save(101, 2026, TdsRegime.Old, _noItems, small, Nothing)
+    Public Sub Save_DatabaseFailureInTheMiddle_ReturnsItsMessage_NothingIsAudited()
+        _repo.SaveFailure = "The rent rows are not valid."
+        Dim r = _service.Save(101, 2026, TdsRegime.Old, _noItems, BigRent("ABCPK1234F"), Nothing)
         Assert.False(r.Succeeded)
-        Assert.Contains("A Kumar", r.Message)
-        Assert.Empty(_repo.Calls)
+        Assert.Equal("The rent rows are not valid.", r.Message)
         Assert.Empty(_audit.Entries)
     End Sub
 
     <Fact>
-    Public Sub Save_StoredPanRetyped_IsSaved()
-        StoreRentWithPan()
-        Dim small As New List(Of TdsRentInput) From {New TdsRentInput(202604, 202606, 6000D, "Pune", "A Kumar", "Friend", Nothing, "ABCPK1234F")}
-        Assert.True(_service.Save(101, 2026, TdsRegime.Old, _noItems, small, Nothing).Succeeded)
+    Public Sub Save_AuditFails_SaysTheDeclarationIsSaved()
+        _audit.Fail = True
+        Dim r = _service.Save(101, 2026, TdsRegime.Old, _noItems, _noRents, Nothing)
+        Assert.False(r.Succeeded)
+        Assert.Contains("is saved", r.Message)
+        Assert.Equal("SaveAll", String.Join(",", _repo.Calls))
     End Sub
 
     <Fact>
-    Public Sub Save_StoredPanRemovedOnPurpose_IsSaved()
-        StoreRentWithPan()
-        Dim small As New List(Of TdsRentInput) From {New TdsRentInput(202604, 202606, 6000D, "Pune", "A Kumar", "Friend", "7 Mall Road", Nothing, TdsLandlordPanOption.NoPanDeclared)}
-        Assert.True(_service.Save(101, 2026, TdsRegime.Old, _noItems, small, Nothing).Succeeded)
-        Assert.Null(_repo.RentsWritten(0).PanEnc)
-    End Sub
-
-    <Fact>
-    Public Sub Save_LandlordWithoutStoredPan_BlankPanIsFine()
-        _repo.Existing = Header(TdsDeclarationStatus.Draft)
-        _repo.Rents = New List(Of TdsRentView) From {New TdsRentView(1, 202604, 202606, 5000D, "Pune", "A Kumar", "Friend", Nothing, Nothing)}
-        Dim small As New List(Of TdsRentInput) From {New TdsRentInput(202604, 202606, 6000D, "Pune", "A Kumar", "Friend", Nothing, Nothing)}
-        Assert.True(_service.Save(101, 2026, TdsRegime.Old, _noItems, small, Nothing).Succeeded)
+    Public Sub Save_LargeRentWithoutLandlordPan_IsSaved()
+        Assert.True(_service.Save(101, 2026, TdsRegime.Old, _noItems, BigRent(Nothing), Nothing).Succeeded)
+        Assert.Single(_repo.RentsWritten)
     End Sub
 
     <Fact>

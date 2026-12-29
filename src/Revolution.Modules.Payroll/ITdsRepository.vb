@@ -4,16 +4,15 @@ Imports Revolution.Core
 Public Interface ITdsRepository
     ''' <summary>Nothing when the employee has no declaration for the year.</summary>
     Function GetDeclaration(employeeId As Integer, financialYear As Integer) As TdsDeclarationHeader
-    ''' <summary>Adds the declaration or changes its regime. Refused when Locked. Returns the declaration id.</summary>
-    Function SaveDeclaration(employeeId As Integer, financialYear As Integer, regime As TdsRegime) As Integer
+    ''' <summary>
+    ''' Saves the whole declaration in ONE database transaction: the header (added or regime changed; refused when Locked), the items (numbered from 1 in the order given), the rent rows
+    ''' (numbered from 1; the landlord PAN is not stored) and the previous employer (Nothing clears it). Any failure undoes all of it. Returns the declaration id.
+    ''' </summary>
+    Function SaveAll(employeeId As Integer, financialYear As Integer, regime As TdsRegime, items As IReadOnlyList(Of TdsItem),
+                     rents As IReadOnlyList(Of TdsRentInput), prev As TdsPrevEmployer) As Integer
     Sub SetStatus(declarationId As Integer, status As TdsDeclarationStatus)
     Function ListItems(declarationId As Integer) As IReadOnlyList(Of TdsItem)
-    ''' <summary>Replaces every item in one transaction. Items are numbered from 1 in the order given.</summary>
-    Sub ReplaceItems(declarationId As Integer, items As IReadOnlyList(Of TdsItem))
     Function ListRents(declarationId As Integer) As IReadOnlyList(Of TdsRentView)
-    Sub ReplaceRents(declarationId As Integer, rents As IReadOnlyList(Of TdsRentWrite))
     ''' <summary>Nothing when there is no previous employer.</summary>
     Function GetPrevEmployer(declarationId As Integer) As TdsPrevEmployer
-    Sub SavePrevEmployer(declarationId As Integer, prev As TdsPrevEmployer)
-    Sub ClearPrevEmployer(declarationId As Integer)
 End Interface

@@ -112,7 +112,7 @@ Partial Class CompanySetting
         ' 
         Label2.AutoSize = True
         Label2.Font = New System.Drawing.Font("Ubuntu", 10F)
-        Label2.Location = New System.Drawing.Point(38, 50)
+        Label2.Location = New System.Drawing.Point(19, 51)
         Label2.Margin = New System.Windows.Forms.Padding(5, 0, 5, 0)
         Label2.Name = "Label2"
         Label2.Size = New System.Drawing.Size(298, 21)
@@ -123,7 +123,7 @@ Partial Class CompanySetting
         ' 
         Label1.AutoSize = True
         Label1.Font = New System.Drawing.Font("Ubuntu", 17F)
-        Label1.Location = New System.Drawing.Point(38, 8)
+        Label1.Location = New System.Drawing.Point(19, 9)
         Label1.Margin = New System.Windows.Forms.Padding(5, 0, 5, 0)
         Label1.Name = "Label1"
         Label1.Size = New System.Drawing.Size(277, 34)

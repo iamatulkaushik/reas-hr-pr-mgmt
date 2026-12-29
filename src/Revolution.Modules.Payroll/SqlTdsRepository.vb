@@ -5,7 +5,7 @@ Imports Microsoft.Data.SqlClient
 Imports Revolution.Core
 Imports Revolution.Data
 
-''' <summary>TDS declaration storage through pay.usp_TdsDeclaration_*, usp_TdsDeclarationItem_*, usp_TdsHraRent_* and usp_TdsPrevEmployer_* (ADR 0001, ADR 0008). Tenant context comes from IConnectionFactory.</summary>
+''' <summary>TDS declaration storage (SaveAll writes everything in one transaction) through pay.usp_TdsDeclaration_*, usp_TdsDeclarationItem_*, usp_TdsHraRent_* and usp_TdsPrevEmployer_* (ADR 0001, ADR 0008). Tenant context comes from IConnectionFactory.</summary>
 Public NotInheritable Class SqlTdsRepository
     Implements ITdsRepository
 
@@ -32,20 +32,74 @@ Public NotInheritable Class SqlTdsRepository
         End Using
     End Function
 
-    Public Function SaveDeclaration(employeeId As Integer, financialYear As Integer, regime As TdsRegime) As Integer Implements ITdsRepository.SaveDeclaration
+    Public Function SaveAll(employeeId As Integer, financialYear As Integer, regime As TdsRegime, items As IReadOnlyList(Of TdsItem),
+                            rents As IReadOnlyList(Of TdsRentInput), prev As TdsPrevEmployer) As Integer Implements ITdsRepository.SaveAll
+        Dim itemRows As New List(Of Object)()
+        For index As Integer = 0 To items.Count - 1
+            Dim item As TdsItem = items(index)
+            itemRows.Add(New With {.No = index + 1, .Section = item.SectionCode, .SubKey = item.SubLimitKey, .Description = item.Description,
+                                   .Declared = item.DeclaredAmount, .Proof = item.ProofRef, .Verified = item.VerifiedAmount})
+        Next
+        Dim rentRows As New List(Of Object)()
+        For index As Integer = 0 To rents.Count - 1
+            Dim rent As TdsRentInput = rents(index)
+            rentRows.Add(New With {.No = index + 1, .From = rent.FromMonthKey, .To = rent.ToMonthKey, .Rent = rent.MonthlyRent, .City = rent.City, .Landlord = rent.LandlordName,
+                                   .Relationship = rent.LandlordRelationship, .Address = rent.LandlordAddress, .PanOption = 0})
+        Next
+        Dim itemsJson As String = JsonSerializer.Serialize(itemRows)
+        Dim rentsJson As String = JsonSerializer.Serialize(rentRows)
         Try
             Using conn As SqlConnection = _factory.Open()
-                Using cmd As SqlCommand = StoredProcedure.CreateCommand(conn, "pay.usp_TdsDeclaration_Save")
-                    cmd.Parameters.Add("@EmployeeID", SqlDbType.Int).Value = employeeId
-                    cmd.Parameters.Add("@FinancialYear", SqlDbType.SmallInt).Value = CShort(financialYear)
-                    cmd.Parameters.Add("@RegimeID", SqlDbType.TinyInt).Value = CByte(regime)
-                    Return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture)
+                Using tx As SqlTransaction = conn.BeginTransaction()
+                    Dim id As Integer
+                    Using cmd As SqlCommand = StoredProcedure.CreateCommand(conn, "pay.usp_TdsDeclaration_Save")
+                        cmd.Transaction = tx
+                        cmd.Parameters.Add("@EmployeeID", SqlDbType.Int).Value = employeeId
+                        cmd.Parameters.Add("@FinancialYear", SqlDbType.SmallInt).Value = CShort(financialYear)
+                        cmd.Parameters.Add("@RegimeID", SqlDbType.TinyInt).Value = CByte(regime)
+                        id = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture)
+                    End Using
+                    Run(conn, tx, "pay.usp_TdsDeclarationItem_Replace",
+                        Sub(cmd)
+                            cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = id
+                            cmd.Parameters.Add("@ItemsJson", SqlDbType.NVarChar, -1).Value = itemsJson
+                        End Sub)
+                    Run(conn, tx, "pay.usp_TdsHraRent_Replace",
+                        Sub(cmd)
+                            cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = id
+                            cmd.Parameters.Add("@RentsJson", SqlDbType.NVarChar, -1).Value = rentsJson
+                        End Sub)
+                    If prev Is Nothing Then
+                        Run(conn, tx, "pay.usp_TdsPrevEmployer_Clear", Sub(cmd) cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = id)
+                    Else
+                        Run(conn, tx, "pay.usp_TdsPrevEmployer_Save",
+                            Sub(cmd)
+                                cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = id
+                                cmd.Parameters.Add("@EmployerName", SqlDbType.NVarChar, 150).Value = prev.EmployerName
+                                cmd.Parameters.Add("@EmployerTan", SqlDbType.Char, 10).Value = If(prev.EmployerTan.Length = 0, CObj(DBNull.Value), prev.EmployerTan)
+                                AddMoney(cmd, "@SalaryIncome", prev.SalaryIncome)
+                                AddMoney(cmd, "@Perquisites", prev.Perquisites)
+                                AddMoney(cmd, "@ProvidentFund", prev.ProvidentFund)
+                                AddMoney(cmd, "@ProfessionalTax", prev.ProfessionalTax)
+                                AddMoney(cmd, "@TaxDeducted", prev.TaxDeducted)
+                            End Sub)
+                    End If
+                    tx.Commit()
+                    Return id
                 End Using
             End Using
         Catch ex As SqlException When PayrollErrorMap.Translate(ex.Number, ex.Message) IsNot Nothing
             Throw New PayrollRuleException(PayrollErrorMap.Translate(ex.Number, ex.Message), ex.Number, ex)
         End Try
     End Function
+
+    Private Shared Sub Run(conn As SqlConnection, tx As SqlTransaction, procedure As String, bind As Action(Of SqlCommand))
+        Using cmd As SqlCommand = StoredProcedure.CreateCommand(conn, procedure)
+            cmd.Transaction = tx
+            bind(cmd)
+            cmd.ExecuteNonQuery()
+        End Using
+    End Sub
 
     Public Sub SetStatus(declarationId As Integer, status As TdsDeclarationStatus) Implements ITdsRepository.SetStatus
         Execute("pay.usp_TdsDeclaration_SetStatus",
@@ -72,21 +126,6 @@ Public NotInheritable Class SqlTdsRepository
         Return items
     End Function
 
-    Public Sub ReplaceItems(declarationId As Integer, items As IReadOnlyList(Of TdsItem)) Implements ITdsRepository.ReplaceItems
-        Dim numbered As New List(Of Object)()
-        For index As Integer = 0 To items.Count - 1
-            Dim item As TdsItem = items(index)
-            numbered.Add(New With {.No = index + 1, .Section = item.SectionCode, .SubKey = item.SubLimitKey, .Description = item.Description,
-                                   .Declared = item.DeclaredAmount, .Proof = item.ProofRef, .Verified = item.VerifiedAmount})
-        Next
-        Dim json As String = JsonSerializer.Serialize(numbered)
-        Execute("pay.usp_TdsDeclarationItem_Replace",
-                Sub(cmd)
-                    cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = declarationId
-                    cmd.Parameters.Add("@ItemsJson", SqlDbType.NVarChar, -1).Value = json
-                End Sub)
-    End Sub
-
     Public Function ListRents(declarationId As Integer) As IReadOnlyList(Of TdsRentView) Implements ITdsRepository.ListRents
         Dim rents As New List(Of TdsRentView)()
         Using conn As SqlConnection = _factory.Open()
@@ -106,23 +145,6 @@ Public NotInheritable Class SqlTdsRepository
         Return rents
     End Function
 
-    Public Sub ReplaceRents(declarationId As Integer, rents As IReadOnlyList(Of TdsRentWrite)) Implements ITdsRepository.ReplaceRents
-        Dim rows As New List(Of Object)()
-        For Each write As TdsRentWrite In rents
-            rows.Add(New With {.No = write.RentNo, .From = write.Rent.FromMonthKey, .To = write.Rent.ToMonthKey, .Rent = write.Rent.MonthlyRent,
-                               .City = write.Rent.City, .Landlord = write.Rent.LandlordName, .Relationship = write.Rent.LandlordRelationship,
-                               .Address = write.Rent.LandlordAddress,
-                               .PanEnc = If(write.PanEnc Is Nothing, Nothing, Convert.ToBase64String(write.PanEnc)),
-                               .PanLast4 = write.PanLast4, .KeyVersion = CInt(write.KeyVersion), .PanOption = CInt(write.Rent.PanOption)})
-        Next
-        Dim json As String = JsonSerializer.Serialize(rows)
-        Execute("pay.usp_TdsHraRent_Replace",
-                Sub(cmd)
-                    cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = declarationId
-                    cmd.Parameters.Add("@RentsJson", SqlDbType.NVarChar, -1).Value = json
-                End Sub)
-    End Sub
-
     Public Function GetPrevEmployer(declarationId As Integer) As TdsPrevEmployer Implements ITdsRepository.GetPrevEmployer
         Using conn As SqlConnection = _factory.Open()
             Using cmd As SqlCommand = StoredProcedure.CreateCommand(conn, "pay.usp_TdsPrevEmployer_Get")
@@ -137,27 +159,6 @@ Public NotInheritable Class SqlTdsRepository
             End Using
         End Using
     End Function
-
-    Public Sub SavePrevEmployer(declarationId As Integer, prev As TdsPrevEmployer) Implements ITdsRepository.SavePrevEmployer
-        Execute("pay.usp_TdsPrevEmployer_Save",
-                Sub(cmd)
-                    cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = declarationId
-                    cmd.Parameters.Add("@EmployerName", SqlDbType.NVarChar, 150).Value = prev.EmployerName
-                    cmd.Parameters.Add("@EmployerTan", SqlDbType.Char, 10).Value = If(prev.EmployerTan.Length = 0, CObj(DBNull.Value), prev.EmployerTan)
-                    AddMoney(cmd, "@SalaryIncome", prev.SalaryIncome)
-                    AddMoney(cmd, "@Perquisites", prev.Perquisites)
-                    AddMoney(cmd, "@ProvidentFund", prev.ProvidentFund)
-                    AddMoney(cmd, "@ProfessionalTax", prev.ProfessionalTax)
-                    AddMoney(cmd, "@TaxDeducted", prev.TaxDeducted)
-                End Sub)
-    End Sub
-
-    Public Sub ClearPrevEmployer(declarationId As Integer) Implements ITdsRepository.ClearPrevEmployer
-        Execute("pay.usp_TdsPrevEmployer_Clear",
-                Sub(cmd)
-                    cmd.Parameters.Add("@DeclarationID", SqlDbType.Int).Value = declarationId
-                End Sub)
-    End Sub
 
     Private Shared Function ReadText(reader As SqlDataReader, column As String) As String
         Dim ordinal As Integer = reader.GetOrdinal(column)

@@ -55,7 +55,7 @@ Partial Class CompanySelection
         ' 
         Label2.AutoSize = True
         Label2.Font = New System.Drawing.Font("Ubuntu", 10F)
-        Label2.Location = New System.Drawing.Point(24, 46)
+        Label2.Location = New System.Drawing.Point(12, 47)
         Label2.Name = "Label2"
         Label2.Size = New System.Drawing.Size(145, 21)
         Label2.TabIndex = 2
@@ -65,7 +65,7 @@ Partial Class CompanySelection
         ' 
         Label1.AutoSize = True
         Label1.Font = New System.Drawing.Font("Ubuntu", 17F)
-        Label1.Location = New System.Drawing.Point(24, 8)
+        Label1.Location = New System.Drawing.Point(12, 9)
         Label1.Name = "Label1"
         Label1.Size = New System.Drawing.Size(225, 34)
         Label1.TabIndex = 1

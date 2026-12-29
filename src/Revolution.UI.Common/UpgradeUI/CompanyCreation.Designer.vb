@@ -116,7 +116,7 @@ Partial Class CompanyCreation
         ' 
         Label2.AutoSize = True
         Label2.Font = New System.Drawing.Font("Ubuntu", 10F)
-        Label2.Location = New System.Drawing.Point(30, 48)
+        Label2.Location = New System.Drawing.Point(13, 49)
         Label2.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Label2.Name = "Label2"
         Label2.Size = New System.Drawing.Size(145, 21)
@@ -127,7 +127,7 @@ Partial Class CompanyCreation
         ' 
         Label1.AutoSize = True
         Label1.Font = New System.Drawing.Font("Ubuntu", 17F)
-        Label1.Location = New System.Drawing.Point(30, 8)
+        Label1.Location = New System.Drawing.Point(13, 9)
         Label1.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Label1.Name = "Label1"
         Label1.Size = New System.Drawing.Size(207, 34)
