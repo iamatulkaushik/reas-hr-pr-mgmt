@@ -83,6 +83,7 @@ Partial Class CompanySetting
         Label9 = New System.Windows.Forms.Label()
         companyInitials = New System.Windows.Forms.TextBox()
         Label8 = New System.Windows.Forms.Label()
+        Label3 = New System.Windows.Forms.Label()
         Panel1.SuspendLayout()
         companyProfile.SuspendLayout()
         profilePage.SuspendLayout()
@@ -675,11 +676,24 @@ Partial Class CompanySetting
         Label8.TabIndex = 0
         Label8.Text = "Initials"
         ' 
+        ' Label3
+        ' 
+        Label3.AutoSize = True
+        Label3.BackColor = Drawing.Color.White
+        Label3.ForeColor = Drawing.Color.Red
+        Label3.Location = New System.Drawing.Point(26, 613)
+        Label3.Name = "Label3"
+        Label3.Padding = New System.Windows.Forms.Padding(5)
+        Label3.Size = New System.Drawing.Size(69, 31)
+        Label3.TabIndex = 27
+        Label3.Text = "Errors"
+        ' 
         ' CompanySetting
         ' 
         AutoScaleDimensions = New System.Drawing.SizeF(10F, 21F)
         AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         ClientSize = New System.Drawing.Size(728, 757)
+        Controls.Add(Label3)
         Controls.Add(companyProfile)
         Controls.Add(Panel1)
         Font = New System.Drawing.Font("Ubuntu", 10F)
@@ -702,6 +716,7 @@ Partial Class CompanySetting
         formatPage.ResumeLayout(False)
         formatPage.PerformLayout()
         ResumeLayout(False)
+        PerformLayout()
     End Sub
 
     Friend WithEvents Panel1 As System.Windows.Forms.Panel
@@ -764,4 +779,5 @@ Partial Class CompanySetting
     Friend WithEvents Label9 As System.Windows.Forms.Label
     Friend WithEvents companyInitials As System.Windows.Forms.TextBox
     Friend WithEvents Label8 As System.Windows.Forms.Label
+    Friend WithEvents Label3 As System.Windows.Forms.Label
 End Class

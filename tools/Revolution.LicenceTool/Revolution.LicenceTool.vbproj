@@ -6,7 +6,7 @@
     <AssemblyName>RevolutionLicenceTool</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup>
     <Import Include="Revolution.Core" />
