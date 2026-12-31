@@ -214,6 +214,10 @@ Friend NotInheritable Class FakeArrearsRunRepository
     Public ReadOnly Saved As New List(Of Tuple(Of Integer, IReadOnlyList(Of RunLineResult)))()
     Public ReplaceFail As String
 
+    Public Function EarlierOpenRun(periodFrom As Date) As PayrollRunHeader Implements IPayrollRunRepository.EarlierOpenRun
+        Return Nothing
+    End Function
+
     Public Function ListLines(runId As Integer) As IReadOnlyList(Of RunLineResult) Implements IPayrollRunRepository.ListLines
         Return If(Lines.ContainsKey(runId), Lines(runId), New List(Of RunLineResult)())
     End Function

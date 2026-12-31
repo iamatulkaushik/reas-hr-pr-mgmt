@@ -189,7 +189,7 @@ Partial Class employee
         Panel1.Location = New System.Drawing.Point(0, 0)
         Panel1.Margin = New System.Windows.Forms.Padding(0)
         Panel1.Name = "Panel1"
-        Panel1.Size = New System.Drawing.Size(721, 93)
+        Panel1.Size = New System.Drawing.Size(917, 93)
         Panel1.TabIndex = 5
         ' 
         ' subtitle
@@ -210,9 +210,9 @@ Partial Class employee
         formTitle.Location = New System.Drawing.Point(48, 11)
         formTitle.Margin = New System.Windows.Forms.Padding(7, 0, 7, 0)
         formTitle.Name = "formTitle"
-        formTitle.Size = New System.Drawing.Size(206, 34)
+        formTitle.Size = New System.Drawing.Size(275, 34)
         formTitle.TabIndex = 1
-        formTitle.Text = "Add Employee"
+        formTitle.Text = "Add New Employee"
         ' 
         ' Label1
         ' 
@@ -285,7 +285,7 @@ Partial Class employee
         TabControl1.Location = New System.Drawing.Point(12, 147)
         TabControl1.Name = "TabControl1"
         TabControl1.SelectedIndex = 0
-        TabControl1.Size = New System.Drawing.Size(691, 586)
+        TabControl1.Size = New System.Drawing.Size(893, 586)
         TabControl1.TabIndex = 13
         ' 
         ' employeePersonal
@@ -574,7 +574,7 @@ Partial Class employee
         employeeOfficial.Location = New System.Drawing.Point(4, 30)
         employeeOfficial.Name = "employeeOfficial"
         employeeOfficial.Padding = New System.Windows.Forms.Padding(3)
-        employeeOfficial.Size = New System.Drawing.Size(683, 552)
+        employeeOfficial.Size = New System.Drawing.Size(885, 552)
         employeeOfficial.TabIndex = 1
         employeeOfficial.Text = "Official"
         employeeOfficial.UseVisualStyleBackColor = True
@@ -823,9 +823,9 @@ Partial Class employee
         employeeKYC.Controls.Add(Label22)
         employeeKYC.Controls.Add(employeeAadhar)
         employeeKYC.Controls.Add(Label21)
-        employeeKYC.Location = New System.Drawing.Point(4, 29)
+        employeeKYC.Location = New System.Drawing.Point(4, 30)
         employeeKYC.Name = "employeeKYC"
-        employeeKYC.Size = New System.Drawing.Size(683, 553)
+        employeeKYC.Size = New System.Drawing.Size(885, 552)
         employeeKYC.TabIndex = 2
         employeeKYC.Text = "Know Your Employee"
         employeeKYC.UseVisualStyleBackColor = True
@@ -1035,7 +1035,7 @@ Partial Class employee
         employeeEduExperiance.Controls.Add(TabControl3)
         employeeEduExperiance.Location = New System.Drawing.Point(4, 30)
         employeeEduExperiance.Name = "employeeEduExperiance"
-        employeeEduExperiance.Size = New System.Drawing.Size(683, 552)
+        employeeEduExperiance.Size = New System.Drawing.Size(885, 552)
         employeeEduExperiance.TabIndex = 3
         employeeEduExperiance.Text = "Education/Experiance"
         employeeEduExperiance.UseVisualStyleBackColor = True
@@ -1048,7 +1048,7 @@ Partial Class employee
         TabControl3.Location = New System.Drawing.Point(0, 0)
         TabControl3.Name = "TabControl3"
         TabControl3.SelectedIndex = 0
-        TabControl3.Size = New System.Drawing.Size(683, 552)
+        TabControl3.Size = New System.Drawing.Size(885, 552)
         TabControl3.TabIndex = 0
         ' 
         ' TabPage3
@@ -1068,7 +1068,7 @@ Partial Class employee
         TabPage3.Location = New System.Drawing.Point(4, 30)
         TabPage3.Name = "TabPage3"
         TabPage3.Padding = New System.Windows.Forms.Padding(3)
-        TabPage3.Size = New System.Drawing.Size(675, 518)
+        TabPage3.Size = New System.Drawing.Size(877, 518)
         TabPage3.TabIndex = 0
         TabPage3.Text = "Education"
         TabPage3.UseVisualStyleBackColor = True
@@ -1089,7 +1089,7 @@ Partial Class employee
         educationGrid.Location = New System.Drawing.Point(3, 236)
         educationGrid.Name = "educationGrid"
         educationGrid.RowHeadersWidth = 51
-        educationGrid.Size = New System.Drawing.Size(669, 279)
+        educationGrid.Size = New System.Drawing.Size(871, 279)
         educationGrid.TabIndex = 10
         ' 
         ' Label29
@@ -1191,7 +1191,7 @@ Partial Class employee
         TabPage4.Location = New System.Drawing.Point(4, 30)
         TabPage4.Name = "TabPage4"
         TabPage4.Padding = New System.Windows.Forms.Padding(3)
-        TabPage4.Size = New System.Drawing.Size(675, 518)
+        TabPage4.Size = New System.Drawing.Size(877, 518)
         TabPage4.TabIndex = 1
         TabPage4.Text = "Experiance"
         TabPage4.UseVisualStyleBackColor = True
@@ -1212,7 +1212,7 @@ Partial Class employee
         experianceGrid.Location = New System.Drawing.Point(3, 327)
         experianceGrid.Name = "experianceGrid"
         experianceGrid.RowHeadersWidth = 51
-        experianceGrid.Size = New System.Drawing.Size(669, 188)
+        experianceGrid.Size = New System.Drawing.Size(871, 188)
         experianceGrid.TabIndex = 8
         ' 
         ' Label44
@@ -1288,9 +1288,9 @@ Partial Class employee
         ' employeeFamilyNominee
         ' 
         employeeFamilyNominee.Controls.Add(TabControl2)
-        employeeFamilyNominee.Location = New System.Drawing.Point(4, 29)
+        employeeFamilyNominee.Location = New System.Drawing.Point(4, 30)
         employeeFamilyNominee.Name = "employeeFamilyNominee"
-        employeeFamilyNominee.Size = New System.Drawing.Size(683, 553)
+        employeeFamilyNominee.Size = New System.Drawing.Size(885, 552)
         employeeFamilyNominee.TabIndex = 4
         employeeFamilyNominee.Text = "Family & Nominee"
         employeeFamilyNominee.UseVisualStyleBackColor = True
@@ -1303,7 +1303,7 @@ Partial Class employee
         TabControl2.Location = New System.Drawing.Point(0, 0)
         TabControl2.Name = "TabControl2"
         TabControl2.SelectedIndex = 0
-        TabControl2.Size = New System.Drawing.Size(683, 553)
+        TabControl2.Size = New System.Drawing.Size(885, 552)
         TabControl2.TabIndex = 0
         ' 
         ' TabPage1
@@ -1321,7 +1321,7 @@ Partial Class employee
         TabPage1.Location = New System.Drawing.Point(4, 30)
         TabPage1.Name = "TabPage1"
         TabPage1.Padding = New System.Windows.Forms.Padding(3)
-        TabPage1.Size = New System.Drawing.Size(675, 519)
+        TabPage1.Size = New System.Drawing.Size(877, 518)
         TabPage1.TabIndex = 0
         TabPage1.Text = "Family"
         TabPage1.UseVisualStyleBackColor = True
@@ -1379,10 +1379,10 @@ Partial Class employee
         ' 
         FamilyGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         FamilyGrid.Dock = System.Windows.Forms.DockStyle.Bottom
-        FamilyGrid.Location = New System.Drawing.Point(3, 190)
+        FamilyGrid.Location = New System.Drawing.Point(3, 189)
         FamilyGrid.Name = "FamilyGrid"
         FamilyGrid.RowHeadersWidth = 51
-        FamilyGrid.Size = New System.Drawing.Size(669, 326)
+        FamilyGrid.Size = New System.Drawing.Size(871, 326)
         FamilyGrid.TabIndex = 3
         ' 
         ' familyRelation
@@ -1431,10 +1431,10 @@ Partial Class employee
         TabPage2.Controls.Add(nomineeadd)
         TabPage2.Controls.Add(Label39)
         TabPage2.Controls.Add(nomineescheme)
-        TabPage2.Location = New System.Drawing.Point(4, 29)
+        TabPage2.Location = New System.Drawing.Point(4, 30)
         TabPage2.Name = "TabPage2"
         TabPage2.Padding = New System.Windows.Forms.Padding(3)
-        TabPage2.Size = New System.Drawing.Size(675, 519)
+        TabPage2.Size = New System.Drawing.Size(877, 518)
         TabPage2.TabIndex = 1
         TabPage2.Text = "Nomination"
         TabPage2.UseVisualStyleBackColor = True
@@ -1443,10 +1443,10 @@ Partial Class employee
         ' 
         nomineeGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         nomineeGrid.Dock = System.Windows.Forms.DockStyle.Bottom
-        nomineeGrid.Location = New System.Drawing.Point(3, 176)
+        nomineeGrid.Location = New System.Drawing.Point(3, 175)
         nomineeGrid.Name = "nomineeGrid"
         nomineeGrid.RowHeadersWidth = 51
-        nomineeGrid.Size = New System.Drawing.Size(669, 340)
+        nomineeGrid.Size = New System.Drawing.Size(871, 340)
         nomineeGrid.TabIndex = 19
         ' 
         ' Label38
@@ -1556,7 +1556,7 @@ Partial Class employee
         AutoScaleDimensions = New System.Drawing.SizeF(10F, 21F)
         AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         CancelButton = cancelbtn
-        ClientSize = New System.Drawing.Size(721, 835)
+        ClientSize = New System.Drawing.Size(917, 835)
         Controls.Add(savebtn)
         Controls.Add(cancelbtn)
         Controls.Add(TabControl1)
